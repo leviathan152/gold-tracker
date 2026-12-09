@@ -8221,8 +8221,8 @@
                     const entitled = exPassed ? sharesHeldBefore(h.code, e.cashEx) : h.shares;
                     const amount = entitled * num(e.cash);
                     const daysToPay = e.cashPay ? daysBetween(today, e.cashPay) : null;
-                    const paySoon = amount > 1e-9 && daysToPay != null && daysToPay >= 0 && daysToPay <= 7;
                     const inMonth = String(e.cashEx).slice(0, 7) === month;
+                    const paySoon = shouldRemindReinvest(e.cashPay, amount, today);
                     if (!inMonth && !paySoon) return;
                     items.push({
                         code: h.code,
@@ -8238,6 +8238,7 @@
                         amount,
                         inMonth,
                         paySoon,
+                        daysToPay,
                         exPassed
                     });
                 });
@@ -8252,22 +8253,19 @@
             });
             return items;
         }
-        function divAlertNeedsPopup(item, state) {
-            const today = localTodayISO();
-            const k = divAlertKey(item);
-            if (item.paySoon && state.paySeen[k] !== today) return true;
-            if (item.inMonth && !item.paySoon && !state.exDismissed[k]) return true;
-            return false;
+        function shouldRemindReinvest(payDate, amount, today) {
+            if (!(amount > 1e-9) || !payDate) return false;
+            const day = today || localTodayISO();
+            const lastDay = isoShift(payDate, 1);
+            if (day > lastDay) return false;
+            return day >= String(payDate).slice(0, 7) + '-01';
         }
-        function markDivAlertsSeen(items) {
-            const state = loadDivAlertState();
-            const today = localTodayISO();
-            (items || []).forEach(item => {
-                const k = divAlertKey(item);
-                if (item.paySoon) state.paySeen[k] = today;
-                if (item.inMonth) state.exDismissed[k] = today;
-            });
-            saveDivAlertState(state);
+        function payCalloutText(item) {
+            const amt = fNum(item.amount);
+            const when = fmtDivDateLong(item.cashPay);
+            if (item.daysToPay < 0) return '已於 ' + when + ' 發放 ' + amt + '。請再投入。';
+            if (item.daysToPay === 0) return '今天發放 ' + amt + '。入帳後請再投入。';
+            return '預計 ' + when + '，' + relDayLabel(item.cashPay) + '發放 ' + amt + '。入帳後請再投入。';
         }
         function shareCountText(n) {
             if (isPrivacyMode) return '****';
@@ -8287,7 +8285,7 @@
             btn.classList.toggle('is-pay', payN > 0);
             const n = payN || divAlertItems.length;
             if (label) label.textContent = (payN ? '發放提醒' : '本月除息') + (n > 1 ? ' ' + n : '');
-            btn.title = payN ? '發放日前一週，提醒入帳與再投入' : '本月除息明細';
+            btn.title = payN ? '本月發放提醒，會留到發放隔天' : '本月除息明細';
             if (divAlertModalOpen) renderDivAlertBody();
         }
         function renderDivAlertBody() {
@@ -8299,8 +8297,8 @@
             const payN = divAlertItems.filter(i => i.paySoon).length;
             if (title) title.textContent = payN ? '股利發放提醒' : '本月除息明細';
             if (lead) {
-                if (payN) lead.textContent = '發放日前一週，每天開啟時會再提醒一次，並請在入帳後把股利再投入。本月其他除息明細關閉後不會再自動跳出，可從右上角按鈕查看。';
-                else lead.textContent = '以下是這個月持倉的除息明細。關閉後不會再自動跳出，可從右上角「本月除息」再打開。預估金額用除息前持股；除息日還沒到則用目前持股。';
+                if (payN) lead.textContent = '每次開啟都會顯示。發放當月會提醒到發放日的隔天，入帳後請再投入。';
+                else lead.textContent = '每次開啟都會顯示這個月的除息明細。預估金額用除息前持股；除息日還沒到則用目前持股。';
             }
             list.innerHTML = divAlertItems.map(item => {
                 const rows = [];
@@ -8319,20 +8317,16 @@
                         ? '股數是除息日前一日收盤時還留著的持股。當天買進不算，當天賣出仍可領。'
                         : '除息日前沒有持股，這一期可能領不到。');
                 const callout = item.paySoon
-                    ? `<p class="div-alert-callout">預計 ${escHtml(fmtDivDateLong(item.cashPay))}，${escHtml(relDayLabel(item.cashPay))}發放 ${escHtml(fNum(item.amount))}。入帳後請再投入。</p>`
-                    : '';
-                const reinvest = item.paySoon
-                    ? `<button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="goReinvest('${escHtml(item.code)}', ${Number(item.amount) || 0})">前往登錄再投入</button>`
+                    ? `<p class="div-alert-callout">${escHtml(payCalloutText(item))}</p>`
                     : '';
                 return `<article class="div-alert-card${item.paySoon ? ' is-pay' : ''}">
                     <div class="div-alert-card-top">
                         <strong class="c-stock text-base">${escHtml(item.code)}</strong>
-                        <span class="div-alert-tag">${item.paySoon ? '即將發放' : '本月除息'}</span>
+                        <span class="div-alert-tag">${item.paySoon ? '請再投入' : '本月除息'}</span>
                     </div>
                     ${callout}
                     <dl class="div-alert-grid">${rows.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>
                     <p class="div-alert-note">${escHtml(note)}</p>
-                    ${reinvest ? `<div class="mt-3">${reinvest}</div>` : ''}
                 </article>`;
             }).join('');
             if (notifyBtn) {
@@ -8348,10 +8342,7 @@
             el.classList.remove('hidden');
             el.classList.add('flex');
             divAlertModalOpen = true;
-            if (fromAuto) {
-                markDivAlertsSeen(divAlertItems);
-                pushDivPayNotifications(divAlertItems, false);
-            }
+            if (fromAuto) pushDivPayNotifications(divAlertItems, false);
         }
         function closeDivAlertModal() {
             const el = document.getElementById('div-alert-modal');
@@ -8392,37 +8383,6 @@
                 renderDivAlertBody();
             }).catch(() => {});
         }
-        function goReinvest(code, amount) {
-            const c = stripTwStockCode(code);
-            if (!c) return;
-            closeDivAlertModal();
-            switchView('stock');
-            switchStockSub('hold');
-            rememberStockCode(c);
-            refreshCodeSelects({ stock: c });
-            const codeEl = document.getElementById('stock-code');
-            if (codeEl) {
-                codeEl.value = c;
-                syncCodePicker(codeEl);
-            }
-            const idxEl = document.getElementById('stock-edit-idx');
-            if (idxEl) idxEl.value = '-1';
-            const typeEl = document.getElementById('stock-type');
-            if (typeEl) {
-                typeEl.value = 'dividend';
-                syncCodePicker(typeEl);
-            }
-            toggleStockDiv();
-            const dateEl = document.getElementById('stock-date');
-            if (dateEl) {
-                dateEl.value = localTodayISO();
-                if (typeof syncDatePicker === 'function') syncDatePicker(dateEl);
-            }
-            const divEl = document.getElementById('stock-div-amount');
-            if (divEl && amount > 0 && !isPrivacyMode) divEl.value = String(Math.round(amount));
-            const card = document.getElementById('stock-input-card');
-            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
         function paintDivAlerts() {
             divAlertItems = buildDivAlertsFromCache();
             renderDivAlertChrome();
@@ -8439,9 +8399,7 @@
             }
             if (gen !== divAlertScanGen) return;
             paintDivAlerts();
-            if (!autoOpen || divAlertModalOpen || !divAlertItems.length) return;
-            const state = loadDivAlertState();
-            if (divAlertItems.some(item => divAlertNeedsPopup(item, state))) openDivAlertModal(true);
+            if (autoOpen && !divAlertModalOpen && divAlertItems.length) openDivAlertModal(true);
         }
         function syncDivAlerts() {
             paintDivAlerts();
