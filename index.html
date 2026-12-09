@@ -1718,14 +1718,28 @@
             flex-direction: column;
             gap: 0.45rem;
         }
+        #view-backtest .bt-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex: none;
+        }
         #view-backtest .bt-row {
-            display: grid;
-            grid-template-columns: 5.2rem repeat(3, minmax(0, 1fr));
-            gap: 0.35rem 0.75rem;
-            align-items: baseline;
-            padding: 0.6rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+            padding: 0.65rem 0.75rem;
             border-radius: 12px;
             background: rgba(255, 255, 255, 0.04);
+        }
+        #view-backtest .bt-row.is-total {
+            box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.28);
+        }
+        #view-backtest .bt-line {
+            display: grid;
+            grid-template-columns: 2.6rem repeat(3, minmax(0, 1fr));
+            gap: 0.3rem 0.65rem;
+            align-items: baseline;
         }
         #view-backtest .bt-row b {
             display: block;
@@ -1746,7 +1760,9 @@
             border: 1px solid rgba(28, 36, 51, 0.1);
         }
         @media (max-width: 720px) {
-            #view-backtest .bt-row { grid-template-columns: 1fr 1fr; }
+            #view-backtest .bt-line { grid-template-columns: 1fr 1fr; }
+            #view-backtest .bt-line > .bt-k { grid-column: 1 / -1; }
+            #view-backtest .bt-actions { flex-wrap: wrap; justify-content: flex-end; }
         }
 
         .live-dot {
@@ -4054,13 +4070,42 @@
                     </div>
                 </article>
             </section>
+            <section class="ov-kpis" aria-label="總額回測">
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="目前持倉的市值，不含已賣出的現金">當日總額</div>
+                        <div id="bt-worth-today" class="kpi-v">--</div>
+                        <div class="kpi-s">持倉現值</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="持有期間每日收盤回測的最高持倉現值">歷史最高總額</div>
+                        <div id="bt-worth-peak" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-worth-peak-date">尚無資料</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="當日總額 − 歷史最高總額">總額差距</div>
+                        <div id="bt-worth-gap" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-worth-gap-sub">相對於歷史最高總額</div>
+                    </div>
+                </article>
+            </section>
             <section class="card">
                 <div class="bt-head">
                     <div>
-                        <h3 class="stat-label mb-0">獲利回測</h3>
-                        <p class="panel-sub">用每日收盤價回推獲利，和歷史最高點相比。獲利＝未實現損益＋已實現損益。</p>
+                        <h3 class="stat-label mb-0">回測曲線</h3>
+                        <p class="panel-sub">用每日收盤價回推。獲利＝未實現損益＋已實現損益。總額＝當天持倉現值。</p>
                     </div>
-                    <button type="button" class="bt-rerun" onclick="runBacktest(true)">重新計算</button>
+                    <div class="bt-actions">
+                        <div class="trend-split" role="group" aria-label="回測曲線">
+                            <button type="button" id="bt-mode-gain" class="is-on" onclick="setBacktestChart('gain')">獲利</button>
+                            <button type="button" id="bt-mode-worth" onclick="setBacktestChart('worth')">總額</button>
+                        </div>
+                        <button type="button" class="bt-rerun" onclick="runBacktest(true)">重新計算</button>
+                    </div>
                 </div>
                 <p class="bt-status" id="bt-status">開啟後會抓取收盤價。</p>
                 <div class="bt-chart"><canvas id="bt-chart"></canvas></div>
@@ -7684,11 +7729,20 @@
         let btChart = null;
         let btToken = 0;
         const btPriceCache = {};
+        let btChartMode = 'gain';
         function btMoney(n) {
             if (isPrivacyMode) return '****';
             const v = Math.round(Number(n) || 0);
             const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
             return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
+        }
+        function btAmount(n) {
+            if (isPrivacyMode) return '****';
+            return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
+        }
+        function setBacktestChart(mode) {
+            btChartMode = mode === 'worth' ? 'worth' : 'gain';
+            if (btPack) paintBacktest(btPack);
         }
         function btSig() {
             const inc = activeInc();
@@ -7698,7 +7752,8 @@
                 ss: stockSells.map(s => [s.date, s.code, s.qty, s.qtyUnit, s.buyCost]),
                 gs: goldSells.map(s => [s.date, s.weight, s.unit, s.buyCost]),
                 stock: !!inc.stockWorth,
-                gold: !!inc.goldWorth
+                gold: !!inc.goldWorth,
+                v: 2
             });
         }
         function btTakeSlices(snap, need, measure) {
@@ -7815,7 +7870,9 @@
         function btLivePoint() {
             const inc = activeInc();
             const by = {};
+            const worthBy = {};
             let total = 0;
+            let worth = 0;
             if (inc.stockWorth) {
                 stockRecs.forEach(r => {
                     if ((r.type || 'buy') === 'cash_div') return;
@@ -7823,9 +7880,11 @@
                     if (!(shares > 1e-9)) return;
                     const code = stripTwStockCode(r.code);
                     const px = num(marketPrices[r.code] || marketPrices[code] || r.buyPrice);
-                    const gain = (px > 0 ? shares * px : netHoldingCashCost(r)) - netHoldingCashCost(r);
-                    by[code] = (by[code] || 0) + gain;
-                    total += gain;
+                    const value = px > 0 ? shares * px : netHoldingCashCost(r);
+                    by[code] = (by[code] || 0) + (value - netHoldingCashCost(r));
+                    worthBy[code] = (worthBy[code] || 0) + value;
+                    total += value - netHoldingCashCost(r);
+                    worth += value;
                 });
                 stockSells.forEach(s => {
                     const code = stripTwStockCode(s.code);
@@ -7838,17 +7897,23 @@
             if (inc.goldWorth) {
                 const gpx = currentGoldTwdPerGram();
                 let gain = 0;
+                let held = 0;
                 goldRecs.forEach(r => {
                     const grams = goldToGrams(r.weight, r.unit);
                     if (!(grams > 1e-9)) return;
                     const value = gpx > 0 ? grams * gpx : num(r.cost);
                     gain += value - num(r.cost);
+                    held += value;
                 });
                 goldSells.forEach(s => { gain += sellProfit(s); });
-                by['黃金'] = gain;
-                total += gain;
+                if (held > 0 || gain !== 0) {
+                    by['黃金'] = gain;
+                    worthBy['黃金'] = held;
+                    total += gain;
+                    worth += held;
+                }
             }
-            return { date: localTodayISO(), total, by };
+            return { date: localTodayISO(), total, by, worth, worthBy };
         }
         function btBuildPoints(dates, stockPx, goldG, models) {
             const openS = [];
@@ -7871,15 +7936,19 @@
                     realized['黃金'] = (realized['黃金'] || 0) + ev.profit;
                 }
                 const by = {};
+                const worthBy = {};
                 let total = 0;
+                let worth = 0;
                 openS.forEach(lot => {
                     if (!(lot.shares > 1e-6)) return;
                     const px = stockPx[lot.code] && stockPx[lot.code][day];
                     const value = px > 0 ? lot.shares * px : lot.cost;
                     by[lot.code] = (by[lot.code] || 0) + (value - lot.cost);
+                    worthBy[lot.code] = (worthBy[lot.code] || 0) + value;
                 });
                 if (gold.lots.length || gold.sells.length) {
                     let unreal = 0;
+                    let heldWorth = 0;
                     let held = false;
                     openG.forEach(lot => {
                         if (!(lot.grams > 1e-6)) return;
@@ -7887,14 +7956,17 @@
                         const px = goldG[day];
                         const value = px > 0 ? lot.grams * px : lot.cost;
                         unreal += value - lot.cost;
+                        heldWorth += value;
                     });
                     if (held || realized['黃金']) by['黃金'] = unreal;
+                    if (held) worthBy['黃金'] = heldWorth;
                 }
                 Object.keys(realized).forEach(name => {
                     by[name] = (by[name] || 0) + realized[name];
                 });
                 Object.keys(by).forEach(name => { total += by[name]; });
-                return { date: day, total, by: { ...by } };
+                Object.keys(worthBy).forEach(name => { worth += worthBy[name]; });
+                return { date: day, total, by: { ...by }, worth, worthBy: { ...worthBy } };
             });
         }
         async function btLoadStockCloses(code, start) {
@@ -7958,33 +8030,41 @@
             const history = (pack.points || []).filter(p => p.date < today.date && p.by && Object.keys(p.by).length);
             const points = history.concat([today]);
             const peak = points.reduce((best, p) => (p.total > best.total + 0.5 ? p : best), points[0] || today);
+            const worthPeak = points.reduce((best, p) => ((Number(p.worth) || 0) > (Number(best.worth) || 0) + 0.5 ? p : best), points[0] || today);
             const gap = today.total - peak.total;
             const atPeak = Math.abs(gap) < 1;
-            const todayEl = document.getElementById('bt-today');
-            const peakEl = document.getElementById('bt-peak');
+            const worthNow = Number(today.worth) || 0;
+            const worthHigh = Number(worthPeak.worth) || 0;
+            const worthGap = worthNow - worthHigh;
+            const worthAtPeak = Math.abs(worthGap) < 1;
+            const paintKpi = (id, text, val, signed) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text;
+                el.classList.remove('c-gain', 'c-drop');
+                if (signed && text !== '持平') el.classList.add(pnlCls(val));
+            };
+            paintKpi('bt-today', btMoney(today.total), today.total, true);
+            paintKpi('bt-peak', btMoney(peak.total), peak.total, true);
+            paintKpi('bt-gap', atPeak ? '持平' : btMoney(gap), gap, !atPeak);
+            paintKpi('bt-worth-today', btAmount(worthNow), worthNow, false);
+            paintKpi('bt-worth-peak', btAmount(worthHigh), worthHigh, false);
+            paintKpi('bt-worth-gap', worthAtPeak ? '持平' : btMoney(worthGap), worthGap, !worthAtPeak);
             const peakDate = document.getElementById('bt-peak-date');
-            const gapEl = document.getElementById('bt-gap');
             const gapSub = document.getElementById('bt-gap-sub');
-            if (todayEl) {
-                todayEl.textContent = btMoney(today.total);
-                todayEl.classList.remove('c-gain', 'c-drop');
-                todayEl.classList.add(pnlCls(today.total));
-            }
-            if (peakEl) {
-                peakEl.textContent = btMoney(peak.total);
-                peakEl.classList.remove('c-gain', 'c-drop');
-                peakEl.classList.add(pnlCls(peak.total));
-            }
+            const worthPeakDate = document.getElementById('bt-worth-peak-date');
+            const worthGapSub = document.getElementById('bt-worth-gap-sub');
             if (peakDate) peakDate.textContent = atPeak ? '當日就是最高' : (fmtDivDate(peak.date) + ' 的收盤');
-            if (gapEl) {
-                gapEl.textContent = atPeak ? '持平' : btMoney(gap);
-                gapEl.classList.remove('c-gain', 'c-drop');
-                if (!atPeak) gapEl.classList.add(pnlCls(gap));
-            }
             if (gapSub) {
                 if (atPeak) gapSub.textContent = '目前站在歷史最高';
                 else if (peak.total > 0) gapSub.textContent = '相當於高點的 ' + Math.round(today.total / peak.total * 100) + '%';
                 else gapSub.textContent = '高點仍未獲利';
+            }
+            if (worthPeakDate) worthPeakDate.textContent = worthAtPeak ? '當日就是最高' : (fmtDivDate(worthPeak.date) + ' 的收盤');
+            if (worthGapSub) {
+                if (worthAtPeak) worthGapSub.textContent = '目前站在歷史最高總額';
+                else if (worthHigh > 0) worthGapSub.textContent = '相當於高點的 ' + Math.round(worthNow / worthHigh * 100) + '%';
+                else worthGapSub.textContent = '尚無總額';
             }
             const names = [];
             const seen = {};
@@ -7994,22 +8074,41 @@
                 names.push(name);
             }));
             names.sort((a, b) => (a === '黃金') - (b === '黃金') || a.localeCompare(b, 'en'));
+            const btMetricLine = (label, now, best, amount) => {
+                const diff = now - best.total;
+                const here = Math.abs(diff) < 1;
+                const level = amount ? btAmount : btMoney;
+                return '<div class="bt-line">' +
+                    '<span class="bt-k">' + label + '</span>' +
+                    '<div><span class="bt-k">當日</span><b class="' + (amount ? '' : pnlCls(now)) + '">' + level(now) + '</b></div>' +
+                    '<div><span class="bt-k">最高' + (here ? '' : ' · ' + fmtDivDate(best.date)) + '</span><b class="' + (amount ? '' : pnlCls(best.total)) + '">' + level(best.total) + '</b></div>' +
+                    '<div><span class="bt-k">' + (here ? '與高點' : '差距') + '</span><b class="' + (here ? '' : pnlCls(diff)) + '">' + (here ? '已在高點' : btMoney(diff)) + '</b></div>' +
+                    '</div>';
+            };
+            const btBest = (pick) => {
+                let best = null;
+                points.forEach(p => {
+                    const v = Number(pick(p)) || 0;
+                    if (!best || v > best.total + 0.5) best = { date: p.date, total: v };
+                });
+                return best || { date: today.date, total: 0 };
+            };
             const list = document.getElementById('bt-list');
             if (list) {
-                list.innerHTML = names.map(name => {
-                    let best = null;
-                    points.forEach(p => {
-                        const v = Number(p.by && p.by[name]) || 0;
-                        if (!best || v > best.total + 0.5) best = { date: p.date, total: v };
-                    });
+                const totalRow = '<li class="bt-row is-total">' +
+                    '<div class="bt-name">合計</div>' +
+                    btMetricLine('獲利', today.total, { date: peak.date, total: peak.total }, false) +
+                    btMetricLine('總額', worthNow, { date: worthPeak.date, total: worthHigh }, true) +
+                    '</li>';
+                list.innerHTML = totalRow + names.map(name => {
+                    const gainBest = btBest(p => p.by && p.by[name]);
+                    const worthBest = btBest(p => p.worthBy && p.worthBy[name]);
                     const now = Number(today.by && today.by[name]) || 0;
-                    const diff = now - (best ? best.total : now);
-                    const here = !best || Math.abs(diff) < 1;
+                    const nowWorth = Number(today.worthBy && today.worthBy[name]) || 0;
                     return '<li class="bt-row">' +
                         '<div class="bt-name">' + escapeHtml(name) + '</div>' +
-                        '<div><span class="bt-k">當日</span><b class="' + pnlCls(now) + '">' + btMoney(now) + '</b></div>' +
-                        '<div><span class="bt-k">最高' + (here ? '' : ' · ' + fmtDivDate(best.date)) + '</span><b class="' + pnlCls(best.total) + '">' + btMoney(best.total) + '</b></div>' +
-                        '<div><span class="bt-k">' + (here ? '與高點' : '差距') + '</span><b class="' + (here ? '' : pnlCls(diff)) + '">' + (here ? '已在高點' : btMoney(diff)) + '</b></div>' +
+                        btMetricLine('獲利', now, gainBest, false) +
+                        btMetricLine('總額', nowWorth, worthBest, true) +
                         '</li>';
                 }).join('');
             }
@@ -8017,9 +8116,18 @@
             if (status) status.textContent = pack.note || '';
             const canvas = document.getElementById('bt-chart');
             if (!canvas || !points.length) return;
-            const shown = points.length <= 420 ? points : points.filter((p, i) => i % Math.ceil(points.length / 360) === 0 || p.date === peak.date || i === points.length - 1);
+            const markDate = btChartMode === 'worth' ? worthPeak.date : peak.date;
+            const shown = points.length <= 420 ? points : points.filter((p, i) => i % Math.ceil(points.length / 360) === 0 || p.date === peak.date || p.date === worthPeak.date || i === points.length - 1);
             const light = document.documentElement.dataset.theme === 'light';
             const ink = light ? '#5b6478' : '#9aafd4';
+            const gainBtn = document.getElementById('bt-mode-gain');
+            const worthBtn = document.getElementById('bt-mode-worth');
+            if (gainBtn) gainBtn.classList.toggle('is-on', btChartMode !== 'worth');
+            if (worthBtn) worthBtn.classList.toggle('is-on', btChartMode === 'worth');
+            const series = btChartMode === 'worth'
+                ? { label: '總額', values: shown.map(p => Math.round(Number(p.worth) || 0)), high: Math.round(worthHigh), color: light ? '#d97706' : '#ffb020', fill: light ? 'rgba(217, 119, 6, 0.1)' : 'rgba(255, 176, 32, 0.14)' }
+                : { label: '獲利', values: shown.map(p => Math.round(p.total)), high: Math.round(peak.total), color: light ? '#2563eb' : '#7eb6ff', fill: light ? 'rgba(37, 99, 235, 0.08)' : 'rgba(126, 182, 255, 0.12)' };
+            const tip = btChartMode === 'worth' ? btAmount : btMoney;
             if (btChart) { btChart.destroy(); btChart = null; }
             btChart = new Chart(canvas.getContext('2d'), {
                 type: 'line',
@@ -8027,19 +8135,19 @@
                     labels: shown.map(p => p.date),
                     datasets: [
                         {
-                            label: '獲利',
-                            data: shown.map(p => Math.round(p.total)),
-                            borderColor: light ? '#2563eb' : '#7eb6ff',
-                            backgroundColor: light ? 'rgba(37, 99, 235, 0.08)' : 'rgba(126, 182, 255, 0.12)',
+                            label: series.label,
+                            data: series.values,
+                            borderColor: series.color,
+                            backgroundColor: series.fill,
                             borderWidth: 2,
-                            pointRadius: shown.map(p => p.date === peak.date ? 4 : 0),
+                            pointRadius: shown.map(p => p.date === markDate ? 4 : 0),
                             pointBackgroundColor: '#f59e0b',
                             tension: 0.28,
                             fill: true
                         },
                         {
                             label: '歷史最高',
-                            data: shown.map(() => Math.round(peak.total)),
+                            data: shown.map(() => series.high),
                             borderColor: '#f59e0b',
                             borderDash: [5, 4],
                             borderWidth: 1.5,
@@ -8057,13 +8165,13 @@
                         tooltip: {
                             callbacks: {
                                 title: items => fmtDivDate(items[0] && items[0].label),
-                                label: item => item.dataset.label + ' ' + btMoney(item.parsed.y)
+                                label: item => item.dataset.label + ' ' + tip(item.parsed.y)
                             }
                         }
                     },
                     scales: {
                         x: { ticks: { color: ink, maxTicksLimit: 6, callback: function(value) { return fmtDivDate(this.getLabelForValue(value)).slice(2); } }, grid: { display: false } },
-                        y: { ticks: { color: ink, callback: v => btMoney(v) }, grid: { color: light ? 'rgba(28,36,51,0.06)' : 'rgba(255,255,255,0.06)' } }
+                        y: { ticks: { color: ink, callback: v => tip(v) }, grid: { color: light ? 'rgba(28,36,51,0.06)' : 'rgba(255,255,255,0.06)' } }
                     }
                 }
             });
