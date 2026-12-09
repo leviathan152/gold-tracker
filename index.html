@@ -1657,6 +1657,37 @@
             gap: 0.85rem;
             padding-bottom: 1.5rem;
         }
+        #view-salary.is-locked .sal-private { display: none; }
+        #view-salary:not(.is-locked) #sal-lock { display: none; }
+        #sal-lock {
+            max-width: 26rem;
+            margin: 1.5rem auto;
+            width: 100%;
+        }
+        #sal-lock h3 { margin-bottom: 0.35rem; }
+        #sal-lock .sal-lock-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.85rem;
+        }
+        .sal-head-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .sal-lock-btn {
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex: none;
+        }
+        .sal-lock-btn:hover { color: var(--ink); }
         #view-salary .sal-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         #view-salary .sal-head { margin-bottom: 0.85rem; }
         #view-salary .sal-form-grid {
@@ -4457,7 +4488,18 @@
                 <div class="bt-boards" id="bt-list"></div>
             </section>
         </div>
-        <div id="view-salary" class="hidden">
+        <div id="view-salary" class="hidden is-locked">
+            <section class="card" id="sal-lock">
+                <h3 class="stat-label mb-0">薪資已鎖定</h3>
+                <p class="panel-sub">輸入管理密碼才能看底薪、調薪和獎金。離開這個頁面會再鎖上。</p>
+                <label class="sal-field" style="margin-top:0.9rem">管理密碼
+                    <input id="sal-lock-input" type="password" autocomplete="current-password" placeholder="管理密碼" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSalaryUnlock();}">
+                </label>
+                <div class="sal-lock-actions">
+                    <button type="button" class="sal-save" onclick="submitSalaryUnlock()">解鎖</button>
+                </div>
+            </section>
+            <div class="sal-private">
             <section class="ov-kpis sal-kpis" aria-label="薪資摘要">
                 <article class="kpi-card">
                     <div class="kpi-copy">
@@ -4489,9 +4531,12 @@
                 </article>
             </section>
             <section class="card" id="sal-form-card">
-                <div class="sal-head">
-                    <h3 class="stat-label mb-0" id="sal-form-title">新增年度</h3>
-                    <p class="panel-sub">直接填數字再按儲存。調薪和加薪幅度會依底薪自動計算。留空的欄位不會蓋掉原本的數字。</p>
+                <div class="sal-head sal-head-row">
+                    <div>
+                        <h3 class="stat-label mb-0" id="sal-form-title">新增年度</h3>
+                        <p class="panel-sub">直接填數字再按儲存。調薪和加薪幅度會依底薪自動計算。留空的欄位不會蓋掉原本的數字。</p>
+                    </div>
+                    <button type="button" class="sal-lock-btn" onclick="lockSalary()">鎖定</button>
                 </div>
                 <div class="sal-form-grid">
                     <label class="sal-field">民國年
@@ -4543,6 +4588,7 @@
                     </table>
                 </div>
             </section>
+            </div>
         </div>
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
@@ -4933,6 +4979,7 @@
         let salaryEditId = '';
         let salaryChart = null;
         let salaryChartSig = '';
+        let salaryUnlocked = false;
         let salaryMonthDraft = Array(12).fill(null);
         let salaryMonthEditorReady = false;
         let salaryBonusDraft = { year: null, ops: null };
@@ -9369,6 +9416,7 @@
             try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
         }
         function renderSalary() {
+            if (!salaryUnlocked) return;
             ensureSalarySeed();
             forgetSalaryMonths();
             const yearEl = document.getElementById('sal-year');
@@ -9424,6 +9472,50 @@
             }
             renderSalaryChart(rows);
         }
+        function blankSalarySurface() {
+            ['sal-kpi-base', 'sal-kpi-raise', 'sal-kpi-perf', 'sal-kpi-bonus'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '--';
+            });
+            ['sal-kpi-base-sub', 'sal-kpi-raise-sub', 'sal-kpi-perf-sub', 'sal-kpi-bonus-sub'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '';
+            });
+            const body = document.getElementById('sal-list');
+            if (body) body.innerHTML = '';
+            const preview = document.getElementById('sal-preview');
+            if (preview) preview.textContent = '填底薪後會顯示跟上一年的調薪。';
+            if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
+            salaryChartSig = '';
+            const wrap = document.getElementById('salary-chart-wrap');
+            const empty = document.getElementById('sal-chart-empty');
+            if (wrap) wrap.classList.add('hidden');
+            if (empty) empty.classList.remove('hidden');
+        }
+        function lockSalary() {
+            salaryUnlocked = false;
+            const view = document.getElementById('view-salary');
+            if (view) view.classList.add('is-locked');
+            const inp = document.getElementById('sal-lock-input');
+            if (inp) inp.value = '';
+            try { clearSalaryForm(); } catch (e) {}
+            blankSalarySurface();
+        }
+        function submitSalaryUnlock() {
+            const inp = document.getElementById('sal-lock-input');
+            const input = inp ? inp.value : '';
+            if (input !== userPassword) {
+                alert('密碼錯誤！');
+                if (inp) { inp.value = ''; inp.focus(); }
+                return;
+            }
+            salaryUnlocked = true;
+            const view = document.getElementById('view-salary');
+            if (view) view.classList.remove('is-locked');
+            if (inp) inp.value = '';
+            salaryChartSig = '';
+            renderSalary();
+        }
         function switchView(t) {
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
@@ -9464,12 +9556,22 @@
             if (t === 'settings') openSettingsModal();
             else closeSettingsModal();
             closeSidebar();
+            if (t === 'salary') {
+                if (!salaryUnlocked) {
+                    lockSalary();
+                    setTimeout(() => {
+                        const inp = document.getElementById('sal-lock-input');
+                        if (inp) inp.focus();
+                    }, 40);
+                } else {
+                    salaryChartSig = '';
+                    renderSalary();
+                }
+            } else if (salaryUnlocked) {
+                lockSalary();
+            }
             if (t === 'overview') setTimeout(resizeOverviewCharts, 40);
             if (t === 'backtest') runBacktest(false);
-            if (t === 'salary') {
-                salaryChartSig = '';
-                renderSalary();
-            }
         }
         function switchTab(t) { switchView(t); }
         function switchStockSub(mode) {
