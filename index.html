@@ -3370,7 +3370,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.85rem;
-            max-height: min(62vh, 36rem);
+            max-height: min(72vh, 42rem);
             overflow: auto;
             padding-right: 0.15rem;
         }
@@ -3421,9 +3421,10 @@
         }
         .div-alert-grid dt { color: var(--muted); }
         .div-alert-grid dd { margin: 0; font-weight: 650; word-break: keep-all; }
+        .div-alert-grid dd.is-emph { color: var(--gold-deep); }
         @media (max-width: 640px) {
             .div-alert-grid { grid-template-columns: 4.6rem minmax(0, 1fr); }
-            .div-alert-list { max-height: min(46vh, 24rem); }
+            .div-alert-list { max-height: min(64vh, 36rem); }
         }
         .div-alert-note {
             margin: 0.65rem 0 0;
@@ -8190,20 +8191,91 @@
                 .sort((a, b) => a.localeCompare(b, 'zh-TW'))
                 .map(code => ({ code, shares: map[code] }));
         }
-        function sharesHeldBefore(code, isoDate) {
+        function lotIdentity(r) {
+            return [
+                String(r.date || ''),
+                r.type || 'buy',
+                num(r.buyPrice).toFixed(4)
+            ].join('|');
+        }
+        function cleanShares(n) {
+            const v = Math.round(Number(n || 0) * 10000) / 10000;
+            return Math.abs(v) < 1e-6 ? 0 : v;
+        }
+        // 賣出會用先進先出改寫庫存股數。可領股數要回推成交日當時的原始股數，不能直接拿現在剩下的股數。
+        function recoverOriginalLots(code) {
             const c = stripTwStockCode(code);
-            let sh = 0;
-            stockRecs.forEach(r => {
-                if (stripTwStockCode(r.code) !== c) return;
-                if (!r.date || String(r.date) >= isoDate) return;
-                sh += num(r.shares);
+            const recovered = [];
+            function absorb(list) {
+                const used = new Set();
+                (list || []).forEach(lot => {
+                    if (stripTwStockCode(lot.code) !== c) return;
+                    const sh = num(lot.shares);
+                    if (!(sh > 1e-9)) return;
+                    const key = lotIdentity(lot);
+                    let match = -1;
+                    for (let i = 0; i < recovered.length; i++) {
+                        if (used.has(i) || recovered[i].key !== key) continue;
+                        if (recovered[i].original + 1e-6 >= sh) { match = i; break; }
+                    }
+                    if (match < 0) {
+                        for (let i = 0; i < recovered.length; i++) {
+                            if (used.has(i) || recovered[i].key !== key) continue;
+                            match = i;
+                            break;
+                        }
+                    }
+                    if (match < 0) {
+                        recovered.push({ key, date: String(lot.date || ''), original: sh });
+                        used.add(recovered.length - 1);
+                    } else {
+                        used.add(match);
+                        if (sh > recovered[match].original) recovered[match].original = sh;
+                    }
+                });
+            }
+            stockSells.forEach(s => {
+                if (stripTwStockCode(s.code) !== c || !Array.isArray(s.deductSnap)) return;
+                absorb(s.deductSnap);
             });
+            absorb(stockRecs);
+            return recovered;
+        }
+        function sharePositionBefore(code, isoDate) {
+            const c = stripTwStockCode(code);
+            const cutoff = String(isoDate || '');
+            let bought = 0;
+            recoverOriginalLots(c).forEach(lot => {
+                if (!lot.date || lot.date >= cutoff) return;
+                bought += lot.original;
+            });
+            let sold = 0;
             stockSells.forEach(r => {
                 if (stripTwStockCode(r.code) !== c) return;
-                if (!r.date || String(r.date) >= isoDate) return;
-                sh -= stockQtyToShares(r.qty, r.qtyUnit || 'share');
+                if (!r.date || String(r.date) >= cutoff) return;
+                sold += stockQtyToShares(r.qty, r.qtyUnit || 'share');
             });
-            return Math.max(0, sh);
+            bought = cleanShares(bought);
+            sold = cleanShares(sold);
+            return { bought, sold, entitled: cleanShares(Math.max(0, bought - sold)) };
+        }
+        function cachedStockPrice(code) {
+            const want = stripTwStockCode(code);
+            if (!want) return 0;
+            const keys = Object.keys(marketPrices || {});
+            for (let i = 0; i < keys.length; i++) {
+                if (stripTwStockCode(keys[i]) !== want) continue;
+                const p = num(marketPrices[keys[i]]);
+                if (p > 0) return p;
+            }
+            return 0;
+        }
+        function reinvestEstimate(amount, price) {
+            if (!(amount > 0) || !(price > 0)) return null;
+            const cash = Math.round(amount);
+            const shares = Math.floor((cash + 1e-6) / price);
+            const left = cleanShares(cash - shares * price);
+            return { cash, price, shares, left };
         }
         function divAlertKey(item) { return item.code + '|' + item.cashEx; }
         function buildDivAlertsFromCache() {
@@ -8218,8 +8290,14 @@
                     if (seen[key]) return;
                     seen[key] = true;
                     const exPassed = String(e.cashEx) <= today;
-                    const entitled = exPassed ? sharesHeldBefore(h.code, e.cashEx) : h.shares;
-                    const amount = entitled * num(e.cash);
+                    const pos = exPassed
+                        ? sharePositionBefore(h.code, e.cashEx)
+                        : { bought: h.shares, sold: 0, entitled: h.shares };
+                    const entitled = pos.entitled;
+                    const amountRaw = entitled * num(e.cash);
+                    const amount = Math.round(amountRaw);
+                    const reinvestPrice = cachedStockPrice(h.code);
+                    const reinvest = reinvestEstimate(amount, reinvestPrice);
                     const daysToPay = e.cashPay ? daysBetween(today, e.cashPay) : null;
                     const inMonth = String(e.cashEx).slice(0, 7) === month;
                     const paySoon = shouldRemindReinvest(e.cashPay, amount, today);
@@ -8234,8 +8312,14 @@
                         stock: num(e.stock),
                         stockEx: e.stockEx || '',
                         sharesNow: h.shares,
+                        sharesBought: pos.bought,
+                        sharesSold: pos.sold,
                         sharesEntitled: entitled,
+                        amountRaw,
                         amount,
+                        reinvestPrice,
+                        reinvestShares: reinvest ? reinvest.shares : null,
+                        reinvestLeft: reinvest ? reinvest.left : null,
                         inMonth,
                         paySoon,
                         daysToPay,
@@ -8269,7 +8353,48 @@
         }
         function shareCountText(n) {
             if (isPrivacyMode) return '****';
-            return Number(n || 0).toLocaleString('zh-TW');
+            const v = Number(n || 0);
+            const shown = Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v;
+            return shown.toLocaleString('zh-TW', { maximumFractionDigits: 4 });
+        }
+        function fmtPx(n) {
+            if (isPrivacyMode) return '****';
+            return Number(n).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        }
+        function reinvestShareText(shares) {
+            if (isPrivacyMode) return '****';
+            const n = Math.max(0, Math.floor(Number(shares) || 0));
+            const lots = (n / 1000).toLocaleString('zh-TW', { maximumFractionDigits: 3 });
+            return shareCountText(n) + ' 股（' + lots + ' 張）';
+        }
+        function divAlertNote(item) {
+            const bits = [];
+            if (!item.exPassed) {
+                bits.push('除息日還沒到，先用目前持股估算。當天買進不算，當天賣出仍可領。');
+            } else if (!(item.sharesEntitled > 0)) {
+                bits.push('除息日前沒有持股，這一期可能領不到。');
+            } else if (item.sharesSold > 1e-9) {
+                bits.push('可領股數＝除息日前買進 ' + shareCountText(item.sharesBought) + ' 股 − 除息日前賣出 ' + shareCountText(item.sharesSold) + ' 股。當天買進不算，當天賣出仍可領。');
+            } else if (Math.abs(num(item.sharesNow) - num(item.sharesEntitled)) > 1e-4) {
+                bits.push('可領股數是除息日前買進的股數。除息之後才賣的會加回來。當天買進不算，當天賣出仍可領。');
+            } else {
+                bits.push('可領股數是除息日前成交、到除息前還留著的持股。當天買進不算，當天賣出仍可領。');
+            }
+            const extra = [];
+            if (!isPrivacyMode && item.cash > 0 && item.sharesEntitled > 0 && Math.abs(num(item.amountRaw) - num(item.amount)) > 0.001) {
+                extra.push('金額四捨五入到元');
+            }
+            if (item.reinvestPrice > 0 && item.amount > 0) {
+                let line = '再投入依目前股價無條件捨去到整股，未扣手續費';
+                if (!isPrivacyMode && item.reinvestLeft >= 0.01) {
+                    line += '，剩下 NT$' + Number(item.reinvestLeft).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+                }
+                extra.push(line);
+            } else if (!(item.reinvestPrice > 0)) {
+                extra.push('還沒有目前股價，還不能算可買幾股');
+            }
+            if (extra.length) bits.push(extra.join('。') + '。');
+            return bits.join('');
         }
         function renderDivAlertChrome() {
             const btn = document.getElementById('div-alert-open');
@@ -8306,16 +8431,17 @@
                 rows.push(['每股現金', fmtCashPerShare(item.cash) + (isPrivacyMode ? '' : ' 元')]);
                 if (item.stock > 0) rows.push(['股票股利', (isPrivacyMode ? '****' : item.stock.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')) + (isPrivacyMode ? '' : ' 股')]);
                 if (item.stockEx) rows.push(['除權日', fmtDivDateLong(item.stockEx)]);
-                rows.push(['估算股數', shareCountText(item.sharesEntitled) + (isPrivacyMode ? '' : ' 股')]);
+                rows.push(['可領股數', shareCountText(item.sharesEntitled) + (isPrivacyMode ? '' : ' 股')]);
+                if (item.exPassed && Math.abs(num(item.sharesNow) - num(item.sharesEntitled)) > 1e-4) {
+                    rows.push(['目前持股', shareCountText(item.sharesNow) + (isPrivacyMode ? '' : ' 股')]);
+                }
                 rows.push(['預估可領', item.amount > 0 ? fNum(item.amount) : (isPrivacyMode ? '****' : 'NT$0')]);
+                rows.push(['目前股價', item.reinvestPrice > 0 ? fmtPx(item.reinvestPrice) : '尚未更新']);
+                rows.push(['再投入可買', item.reinvestShares != null ? reinvestShareText(item.reinvestShares) : '有股價後才能算', true]);
                 rows.push(['發放日', item.cashPay ? (fmtDivDate(item.cashPay) + ' ' + weekdayZh(item.cashPay) + ' · ' + relDayLabel(item.cashPay)) : '尚未公告']);
                 if (!isPrivacyMode && item.beforeCash != null) rows.push(['除息前股價', Number(item.beforeCash).toFixed(2)]);
                 if (item.fillCash != null) rows.push(['填息天數', String(item.fillCash) + ' 天']);
-                const note = !item.exPassed
-                    ? '除息日還沒到，先用目前持股估算。'
-                    : (item.sharesEntitled > 0
-                        ? '股數是除息日前一日收盤時還留著的持股。當天買進不算，當天賣出仍可領。'
-                        : '除息日前沒有持股，這一期可能領不到。');
+                const note = divAlertNote(item);
                 const callout = item.paySoon
                     ? `<p class="div-alert-callout">${escHtml(payCalloutText(item))}</p>`
                     : '';
@@ -8325,7 +8451,7 @@
                         <span class="div-alert-tag">${item.paySoon ? '請再投入' : '本月除息'}</span>
                     </div>
                     ${callout}
-                    <dl class="div-alert-grid">${rows.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>
+                    <dl class="div-alert-grid">${rows.map(([k, v, emph]) => `<dt>${escHtml(k)}</dt><dd${emph ? ' class="is-emph"' : ''}>${escHtml(v)}</dd>`).join('')}</dl>
                     <p class="div-alert-note">${escHtml(note)}</p>
                 </article>`;
             }).join('');
