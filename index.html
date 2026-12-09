@@ -3345,6 +3345,25 @@
                 min-height: 220px !important;
             }
         }
+        @media (min-width: 861px) {
+            body[data-view="overview"]:has(#view-overview .card.is-minis) .app-shell {
+                overflow: auto !important;
+            }
+            #view-overview:not(.hidden):has(.card.is-minis) {
+                overflow: visible !important;
+                flex: none !important;
+                height: auto !important;
+            }
+            #view-overview:has(.card.is-minis) .ov-charts {
+                flex: none !important;
+                height: auto !important;
+                grid-template-rows: auto !important;
+            }
+            #view-overview .ov-charts > .card.is-minis {
+                height: auto !important;
+                overflow: visible !important;
+            }
+        }
 
         .header-btn.hidden { display: none !important; }
         .header-btn.is-alert {
