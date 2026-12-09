@@ -1154,10 +1154,10 @@
         .alloc-panel {
             display: flex;
             flex-direction: column;
-            height: auto;
+            height: 100%;
             min-height: 0;
             min-width: 0;
-            overflow: visible;
+            overflow: hidden;
         }
         .alloc-panel-head {
             display: flex;
@@ -1171,22 +1171,23 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0.15rem 0;
-            flex: 0 0 auto;
-            width: min(46%, 280px);
-            height: 280px;
-            min-width: 160px;
-            min-height: 220px;
-            overflow: visible;
+            padding: 0;
+            flex: 1 1 auto;
+            width: 100%;
+            height: auto;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
         }
         .alloc-body {
             display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 0.75rem;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.35rem;
             min-width: 0;
             min-height: 0;
-            flex: 0 0 auto;
+            flex: 1 1 auto;
+            width: 100%;
         }
         .alloc-side {
             min-width: 0;
@@ -1194,10 +1195,11 @@
         }
         .alloc-chart-wrap {
             position: relative;
-            width: 100%;
-            max-width: 280px;
-            height: 260px;
-            min-height: 220px;
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            min-height: 0;
             margin: 0 auto;
             flex: 0 0 auto;
             overflow: visible;
@@ -2589,15 +2591,15 @@
                 display: contents;
             }
             #view-overview .ov-charts > .card:first-child {
-                grid-column: 1 / span 4;
+                grid-column: 1 / span 3;
                 grid-row: 1;
                 min-height: 0;
             }
             #view-overview .alloc-panel {
-                grid-column: 5 / span 2;
-                grid-row: 1;
-                align-self: start;
-                height: auto;
+                grid-column: 4 / span 3;
+                grid-row: 1 / -1;
+                align-self: stretch;
+                height: 100%;
             }
             #view-overview .ov-charts > .card.alloc-panel {
                 height: auto;
@@ -2613,11 +2615,11 @@
                 grid-column: 1 / span 2;
             }
             #view-overview .stat-card.gold {
-                grid-column: 3 / span 2;
+                grid-column: 3 / span 1;
             }
             body.asset-off-gold:not(.asset-off-stock) #view-overview .stat-card.stock,
             body.asset-off-stock:not(.asset-off-gold) #view-overview .stat-card.gold {
-                grid-column: 1 / span 4;
+                grid-column: 1 / span 3;
             }
         }
         #view-overview .ov-charts > .card,
@@ -3190,9 +3192,10 @@
             min-height: 260px !important;
         }
         #view-overview .alloc-panel {
-            height: auto !important;
-            min-height: 0;
-            overflow: visible;
+            height: 100% !important;
+            min-height: 0 !important;
+            align-self: stretch;
+            overflow: hidden;
         }
         #view-overview .alloc-stage {
             flex: 0 0 auto !important;
@@ -3625,7 +3628,7 @@
         }
         body.asset-off-gold:not(.asset-off-stock) #view-overview .stat-card.stock,
         body.asset-off-stock:not(.asset-off-gold) #view-overview .stat-card.gold {
-            grid-column: 1 / -1 !important;
+            grid-column: 1 / span 3 !important;
         }
         @media (max-width: 1100px) {
             .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3687,30 +3690,43 @@
             height: 100% !important;
             min-height: 0 !important;
         }
-        #view-overview .alloc-panel {
-            height: auto !important;
-            min-height: 0 !important;
-            align-self: start;
-        }
         #view-overview .chart-container {
             flex: 1 1 auto !important;
             height: auto !important;
             min-height: 0 !important;
         }
+        #view-overview .alloc-panel {
+            height: 100% !important;
+            min-height: 0 !important;
+            align-self: stretch;
+        }
+        #view-overview .alloc-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+        }
         #view-overview .alloc-stage {
             display: flex;
             align-items: center;
             justify-content: center;
-            flex: 0 0 auto !important;
-            width: min(48%, 280px) !important;
-            height: 260px !important;
-            min-height: 220px !important;
-            overflow: visible !important;
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            height: auto !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            max-width: none !important;
+            overflow: hidden !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: 100% !important;
-            height: 260px !important;
-            min-height: 220px !important;
+            width: auto !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
         }
         #view-overview .ov-stats { display: none !important; }
         #view-overview .ov-stats.is-open {
