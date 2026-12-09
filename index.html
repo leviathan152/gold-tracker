@@ -1854,73 +1854,54 @@
         }
         #view-salary .sal-table-wrap {
             overflow-x: auto;
-            overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
-            overscroll-behavior-x: contain;
-            padding-bottom: 0.45rem;
-            scrollbar-gutter: stable;
-            scrollbar-width: auto;
-            scrollbar-color: rgba(90, 120, 180, 0.7) rgba(120, 140, 180, 0.14);
-        }
-        #view-salary .sal-table-wrap::-webkit-scrollbar {
-            height: 11px;
-            display: block;
-        }
-        #view-salary .sal-table-wrap::-webkit-scrollbar-track {
-            background: rgba(120, 140, 180, 0.14);
-            border-radius: 999px;
-        }
-        #view-salary .sal-table-wrap::-webkit-scrollbar-thumb {
-            background: rgba(90, 120, 180, 0.7);
-            border-radius: 999px;
-            border: 2px solid transparent;
-            background-clip: padding-box;
-        }
-        #view-salary .sal-table-wrap::-webkit-scrollbar-thumb:hover {
-            background: rgba(70, 100, 170, 0.9);
-            background-clip: padding-box;
         }
         #view-salary .sal-table {
-            width: max-content;
-            min-width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
+            width: 100%;
+            border-collapse: collapse;
             font-size: 0.78rem;
+            table-layout: auto;
         }
         #view-salary .sal-table th {
             text-align: right;
             color: var(--muted);
             font-size: 0.66rem;
             font-weight: 700;
-            padding: 0.2rem 0.55rem 0.45rem;
+            padding: 0.2rem 0.45rem 0.45rem;
             white-space: nowrap;
-            position: sticky;
-            top: 0;
-            background: var(--panel);
-            z-index: 1;
         }
         #view-salary .sal-table th:first-child,
-        #view-salary .sal-table td:first-child {
-            text-align: left;
-            position: sticky;
-            left: 0;
-            background: var(--panel);
-            z-index: 2;
-            min-width: 4.2rem;
-            box-shadow: 1px 0 0 var(--line);
-        }
-        #view-salary .sal-table th:first-child { z-index: 3; }
+        #view-salary .sal-table td.sal-year-cell { text-align: left; }
         #view-salary .sal-table td {
-            padding: 0.62rem 0.55rem;
+            padding: 0.55rem 0.45rem;
             text-align: right;
             font-variant-numeric: tabular-nums;
             border-top: 1px solid var(--line);
             white-space: nowrap;
             vertical-align: middle;
         }
-        #view-salary .sal-table tr.is-total td:first-child {
-            background: rgba(126, 182, 255, 0.12);
+        #view-salary .sal-table tr.sal-row-main td { border-top: 1px solid var(--line); }
+        #view-salary .sal-table tr.sal-row-months td {
+            padding: 0 0.45rem 0.7rem;
+            text-align: left;
+            white-space: normal;
+            border-top: 0;
         }
+        #view-salary .sal-month-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.7rem;
+            color: var(--muted);
+            font-size: 0.7rem;
+            font-weight: 650;
+            line-height: 1.45;
+        }
+        #view-salary .sal-month-line b {
+            color: var(--ink);
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-month-line .is-empty { color: var(--faint); }
         #view-salary .sal-table tr.is-total td {
             font-weight: 800;
             background: rgba(126, 182, 255, 0.08);
@@ -4540,21 +4521,17 @@
             <section class="card">
                 <div class="sal-head">
                     <h3 class="stat-label mb-0">年度紀錄</h3>
-                    <p class="panel-sub">由舊到新。每月是績效淨值，平均只算有填的月份。左右滑動可看全部欄位。</p>
+                    <p class="panel-sub">由舊到新。重點欄位一次看完；每月績效淨值列在各年度下方。</p>
                 </div>
                 <div class="sal-table-wrap" id="sal-table-wrap">
                     <table class="sal-table">
-                        <thead>
+                        <thead id="sal-list-head">
                             <tr>
                                 <th>年度</th>
-                                <th>1月</th><th>2月</th><th>3月</th><th>4月</th><th>5月</th><th>6月</th>
-                                <th>7月</th><th>8月</th><th>9月</th><th>10月</th><th>11月</th><th>12月</th>
                                 <th>淨值平均</th>
                                 <th>底薪</th>
                                 <th>調薪</th>
                                 <th>加薪幅度</th>
-                                <th>年終獎金</th>
-                                <th>營運獎金</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -9340,37 +9317,50 @@
             setText('sal-kpi-bonus', hasBonus ? fNum(bonusSum) : '--');
             setText('sal-kpi-bonus-sub', latest ? ('民國 ' + latest.year + ' 年') : '最近一筆年度');
             const body = document.getElementById('sal-list');
+            const head = document.getElementById('sal-list-head');
             if (body) {
                 let html = '';
                 let sumYear = 0, sumOps = 0, anyYear = false, anyOps = false;
+                rows.forEach(rec => {
+                    if (rec.yearBonus != null) { sumYear += rec.yearBonus; anyYear = true; }
+                    if (rec.opsBonus != null) { sumOps += rec.opsBonus; anyOps = true; }
+                });
+                const showBonus = anyYear || anyOps;
+                const colCount = showBonus ? 8 : 6;
+                if (head) {
+                    head.innerHTML = '<tr>'
+                        + '<th>年度</th><th>淨值平均</th><th>底薪</th><th>調薪</th><th>加薪幅度</th>'
+                        + (showBonus ? '<th>年終獎金</th><th>營運獎金</th>' : '')
+                        + '<th></th></tr>';
+                }
                 rows.forEach((rec, i) => {
                     const prevRec = i > 0 ? rows[i - 1] : null;
                     const diff = salaryRaiseOf(rec, prevRec);
                     const rate = salaryRaisePct(diff, rec.base);
                     const perf = salaryPerfInfo(rec);
-                    if (rec.yearBonus != null) { sumYear += rec.yearBonus; anyYear = true; }
-                    if (rec.opsBonus != null) { sumOps += rec.opsBonus; anyOps = true; }
                     const diffCls = diff == null ? '' : (diff >= 0 ? 'c-gain' : 'c-drop');
                     const rateCls = rate == null ? '' : (rate >= 0 ? 'c-gain' : 'c-drop');
                     const idArg = String(rec.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const monthCells = rec.months.map(v => '<td>' + (v == null ? '<span class="text-faint">—</span>' : fmtSalaryPerf(v)) + '</td>').join('');
-                    html += '<tr>'
-                        + '<td><b>' + rec.year + '</b><span class="sal-ce">' + (rec.year + 1911) + '</span></td>'
-                        + monthCells
+                    const monthBits = rec.months.map((v, mi) => {
+                        if (v == null) return '<span class="is-empty">' + (mi + 1) + '月 —</span>';
+                        return '<span>' + (mi + 1) + '月 <b>' + fmtSalaryPerf(v) + '</b></span>';
+                    }).join('');
+                    html += '<tr class="sal-row-main">'
+                        + '<td class="sal-year-cell"><b>' + rec.year + '</b><span class="sal-ce">' + (rec.year + 1911) + '</span></td>'
                         + '<td>' + fmtSalaryPerf(perf.value) + (perf.note ? '<span class="sal-sub">' + perf.note + '</span>' : '') + '</td>'
                         + '<td>' + fmtSalaryMoney(rec.base) + '</td>'
                         + '<td class="' + diffCls + '">' + (diff == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(diff)) + '</td>'
                         + '<td class="' + rateCls + '">' + fmtSalaryPct(rate) + '</td>'
-                        + '<td>' + fmtSalaryMoney(rec.yearBonus) + '</td>'
-                        + '<td>' + fmtSalaryMoney(rec.opsBonus) + '</td>'
+                        + (showBonus ? ('<td>' + fmtSalaryMoney(rec.yearBonus) + '</td><td>' + fmtSalaryMoney(rec.opsBonus) + '</td>') : '')
                         + '<td><div class="sal-ops"><button type="button" onclick="editSalary(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalary(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
-                        + '</tr>';
+                        + '</tr>'
+                        + '<tr class="sal-row-months"><td colspan="' + colCount + '"><div class="sal-month-line">' + monthBits + '</div></td></tr>';
                 });
                 if (!rows.length) {
-                    html = '<tr><td colspan="20" class="text-center text-faint" style="text-align:center">還沒有年度紀錄。上方填一年後按儲存。</td></tr>';
-                } else {
+                    html = '<tr><td colspan="' + colCount + '" class="text-center text-faint" style="text-align:center">還沒有年度紀錄。上方填一年後按儲存。</td></tr>';
+                } else if (showBonus) {
                     html += '<tr class="is-total"><td>合計</td>'
-                        + '<td colspan="16"><span class="text-faint">—</span></td>'
+                        + '<td colspan="4"><span class="text-faint">—</span></td>'
                         + '<td>' + (anyYear ? fmtSalaryMoney(sumYear) : '<span class="text-faint">—</span>') + '</td>'
                         + '<td>' + (anyOps ? fmtSalaryMoney(sumOps) : '<span class="text-faint">—</span>') + '</td>'
                         + '<td></td></tr>';
