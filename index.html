@@ -1172,22 +1172,22 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0.35rem 0 0.75rem;
-            flex: 1;
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            min-height: 0;
-            overflow: hidden;
+            padding: 0.15rem 0;
+            flex: 0 0 auto;
+            width: min(46%, 280px);
+            height: 280px;
+            min-width: 160px;
+            min-height: 220px;
+            overflow: visible;
         }
         .alloc-body {
             display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0.15rem;
+            flex-direction: row;
+            align-items: center;
+            gap: 0.75rem;
             min-width: 0;
             min-height: 0;
-            flex: 1 1 auto;
+            flex: 0 0 auto;
         }
         .alloc-side {
             min-width: 0;
@@ -1195,16 +1195,15 @@
         }
         .alloc-chart-wrap {
             position: relative;
-            width: min(100%, 16.5rem);
-            max-width: 100%;
-            aspect-ratio: 1 / 1;
-            height: auto;
+            width: 100%;
+            max-width: 280px;
+            height: 260px;
+            min-height: 220px;
             margin: 0 auto;
             flex: 0 0 auto;
             overflow: visible;
             cursor: pointer;
             z-index: 1;
-            container-type: size;
         }
         .alloc-chart-wrap canvas {
             position: relative;
@@ -2676,11 +2675,11 @@
         }
         #view-overview .alloc-panel-head { margin-bottom: 0.2rem; flex-shrink: 0; }
         #view-overview .alloc-stage {
-            flex: 1 1 0;
-            min-height: 7.5rem;
-            height: auto;
+            flex: 0 0 auto;
+            width: min(48%, 280px);
+            height: 260px;
+            min-height: 220px;
             padding: 0;
-            container-type: size;
         }
         #view-overview .alloc-overview {
             position: relative;
@@ -2864,10 +2863,10 @@
                 min-height: 0;
             }
             #view-overview .alloc-stage {
-                flex: 1.4 1 8.5rem;
-                min-height: 8.5rem;
-                height: auto;
-                container-type: size;
+                flex: 0 0 auto;
+                width: min(100%, 260px);
+                height: 240px;
+                min-height: 220px;
             }
             #view-overview .alloc-legend {
                 gap: 0.2rem;
@@ -3197,11 +3196,15 @@
         }
         #view-overview .alloc-stage {
             flex: 0 0 auto !important;
-            height: auto !important;
-            min-height: 0 !important;
+            width: min(48%, 280px) !important;
+            height: 260px !important;
+            min-height: 220px !important;
+            overflow: visible !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(100%, 15.5rem) !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 220px !important;
             margin: 0 auto;
         }
         #view-overview .alloc-chart-center {
@@ -3655,8 +3658,9 @@
                 flex: none !important;
             }
             #view-overview .alloc-stage {
-                height: auto !important;
-                min-height: 0 !important;
+                width: min(100%, 280px) !important;
+                height: 240px !important;
+                min-height: 220px !important;
                 flex: none !important;
             }
             #view-overview .ov-stats { grid-template-columns: 1fr !important; }
@@ -3691,15 +3695,18 @@
         }
         #view-overview .alloc-stage {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: center;
             flex: 0 0 auto !important;
-            height: auto !important;
-            min-height: 0 !important;
+            width: min(48%, 280px) !important;
+            height: 260px !important;
+            min-height: 220px !important;
+            overflow: visible !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(100%, 16.5rem) !important;
-            height: auto !important;
+            width: 100% !important;
+            height: 260px !important;
+            min-height: 220px !important;
         }
         #view-overview .ov-stats { display: none !important; }
         #view-overview .ov-stats.is-open {
@@ -3765,9 +3772,11 @@
             #view-overview .alloc-stage,
             #view-overview.has-detail .alloc-stage {
                 flex: none !important;
-                height: auto !important;
-                min-height: 0 !important;
+                width: min(100%, 280px) !important;
+                height: 240px !important;
+                min-height: 220px !important;
             }
+            #view-overview .alloc-body { flex-direction: column; align-items: stretch; }
         }
         @media (min-width: 861px) {
             #view-overview .ov-charts > .card.is-minis {
