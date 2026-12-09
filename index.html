@@ -1154,11 +1154,10 @@
         .alloc-panel {
             display: flex;
             flex-direction: column;
-            height: 100%;
-            min-height: 100%;
+            height: auto;
+            min-height: 0;
             min-width: 0;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: visible;
         }
         .alloc-panel-head {
             display: flex;
@@ -2596,8 +2595,9 @@
             }
             #view-overview .alloc-panel {
                 grid-column: 5 / span 2;
-                grid-row: 1 / -1;
-                align-self: stretch;
+                grid-row: 1;
+                align-self: start;
+                height: auto;
             }
             #view-overview .ov-charts > .card.alloc-panel {
                 height: auto;
@@ -3683,10 +3683,14 @@
             min-height: 0 !important;
             grid-template-rows: minmax(0, 1fr);
         }
-        #view-overview .ov-charts > .card:first-child,
-        #view-overview .alloc-panel {
+        #view-overview .ov-charts > .card:first-child {
             height: 100% !important;
             min-height: 0 !important;
+        }
+        #view-overview .alloc-panel {
+            height: auto !important;
+            min-height: 0 !important;
+            align-self: start;
         }
         #view-overview .chart-container {
             flex: 1 1 auto !important;
