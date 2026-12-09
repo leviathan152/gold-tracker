@@ -1669,8 +1669,84 @@
                 grid-column: 1 / -1;
             }
         }
-        body[data-view="settings"] .app-shell {
+        body[data-view="settings"] .app-shell,
+        body[data-view="backtest"] .app-shell {
             overflow: auto;
+        }
+        #view-backtest:not(.hidden) {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding-bottom: 1.5rem;
+        }
+        #view-backtest .ov-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        @media (max-width: 860px) {
+            #view-backtest .ov-kpis { grid-template-columns: 1fr; }
+        }
+        #view-backtest .bt-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        #view-backtest .bt-rerun {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.38rem 0.8rem;
+            background: rgba(255, 255, 255, 0.55);
+            color: inherit;
+            font-size: 0.72rem;
+            font-weight: 750;
+            cursor: pointer;
+            flex: none;
+        }
+        #view-backtest .bt-status {
+            margin: 0.35rem 0 0.6rem;
+            color: var(--muted);
+            font-size: 0.72rem;
+            line-height: 1.5;
+        }
+        #view-backtest .bt-chart {
+            position: relative;
+            height: 280px;
+        }
+        #view-backtest .bt-list {
+            list-style: none;
+            margin: 0.85rem 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        #view-backtest .bt-row {
+            display: grid;
+            grid-template-columns: 5.2rem repeat(3, minmax(0, 1fr));
+            gap: 0.35rem 0.75rem;
+            align-items: baseline;
+            padding: 0.6rem 0.75rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        #view-backtest .bt-row b {
+            display: block;
+            margin-top: 0.08rem;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-backtest .bt-k {
+            color: var(--muted);
+            font-size: 0.62rem;
+            font-weight: 650;
+        }
+        #view-backtest .bt-name {
+            font-weight: 800;
+        }
+        html[data-theme="light"] #view-backtest .bt-row { background: #f7f9fc; }
+        html[data-theme="light"] #view-backtest .bt-rerun {
+            background: #fff;
+            border: 1px solid rgba(28, 36, 51, 0.1);
+        }
+        @media (max-width: 720px) {
+            #view-backtest .bt-row { grid-template-columns: 1fr 1fr; }
         }
 
         .live-dot {
@@ -2156,6 +2232,7 @@
         }
         #view-overview.hidden,
         #view-settings.hidden,
+        #view-backtest.hidden,
         #section-stock.hidden,
         #section-gold.hidden,
         #stock-price-bar.hidden {
@@ -3514,6 +3591,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.6"/><rect x="13.3" y="3.5" width="7.2" height="4.6" rx="1.4"/><rect x="13.3" y="10.6" width="7.2" height="9.9" rx="1.6"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.6"/></svg>
                 總覽
             </button>
+            <button type="button" class="app-nav-btn" data-view="backtest" onclick="switchView('backtest')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5c2.2-4.2 4.2-1.2 6.2-4.6 1.6-2.7 2.8-1.4 4.2.2 1.2 1.4 2.2.6 3.4-1.6"/><path d="M4 19.2h16"/><circle cx="17.2" cy="8.2" r="1.3"/></svg>
+                回測
+            </button>
             <p class="sidebar-kicker">資產</p>
             <button type="button" class="app-nav-btn" data-view="stock" onclick="switchView('stock')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5 9.2 11l3.3 3.2L20 6.5"/><path d="M14.5 6.5H20V12"/></svg>
@@ -3948,6 +4029,43 @@
                     </div>
                 </div>
             </div>
+        </div>
+        <div id="view-backtest" class="hidden">
+            <section class="ov-kpis" aria-label="獲利回測">
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="目前未實現損益＋已實現損益">當日獲利</div>
+                        <div id="bt-today" class="kpi-v">--</div>
+                        <div class="kpi-s">未實現＋已實現</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="持有期間每日收盤回測的最高獲利">歷史最高獲利</div>
+                        <div id="bt-peak" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-peak-date">尚無資料</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="當日獲利 − 歷史最高獲利">與高點差距</div>
+                        <div id="bt-gap" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-gap-sub">相對於歷史最高</div>
+                    </div>
+                </article>
+            </section>
+            <section class="card">
+                <div class="bt-head">
+                    <div>
+                        <h3 class="stat-label mb-0">獲利回測</h3>
+                        <p class="panel-sub">用每日收盤價回推獲利，和歷史最高點相比。獲利＝未實現損益＋已實現損益。</p>
+                    </div>
+                    <button type="button" class="bt-rerun" onclick="runBacktest(true)">重新計算</button>
+                </div>
+                <p class="bt-status" id="bt-status">開啟後會抓取收盤價。</p>
+                <div class="bt-chart"><canvas id="bt-chart"></canvas></div>
+                <ul class="bt-list" id="bt-list"></ul>
+            </section>
         </div>
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
@@ -5906,6 +6024,7 @@
 
             renderCharts(gV, sV, cV, inc);
             if (currentView === 'overview') setTimeout(resizeOverviewCharts, 40);
+            if (currentView === 'backtest' && btPack) paintBacktest(btPack);
             refreshCodeSelects();
             if (typeof syncDivAlerts === 'function') syncDivAlerts();
         }
@@ -7561,15 +7680,477 @@
                 } catch (e) {}
             });
         }
+        let btPack = null;
+        let btChart = null;
+        let btToken = 0;
+        const btPriceCache = {};
+        function btMoney(n) {
+            if (isPrivacyMode) return '****';
+            const v = Math.round(Number(n) || 0);
+            const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+            return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
+        }
+        function btSig() {
+            const inc = activeInc();
+            return JSON.stringify({
+                s: stockRecs.map(r => [r.date, r.code, r.shares, r.cost, r.dividend, r.type]),
+                g: goldRecs.map(r => [r.date, r.weight, r.unit, r.cost]),
+                ss: stockSells.map(s => [s.date, s.code, s.qty, s.qtyUnit, s.buyCost]),
+                gs: goldSells.map(s => [s.date, s.weight, s.unit, s.buyCost]),
+                stock: !!inc.stockWorth,
+                gold: !!inc.goldWorth
+            });
+        }
+        function btTakeSlices(snap, need, measure) {
+            const rows = (snap || []).slice().sort((a, b) => {
+                const da = normDay(a.date), db = normDay(b.date);
+                if (da === db) return 0;
+                return da < db ? -1 : 1;
+            });
+            const out = [];
+            let left = need;
+            rows.forEach(lot => {
+                if (left <= 1e-9) return;
+                const size = measure(lot);
+                if (!(size > 0)) return;
+                const take = Math.min(size, left);
+                out.push({ lot, take, ratio: take / size });
+                left -= take;
+            });
+            return out;
+        }
+        function btStockModel() {
+            const lots = [];
+            const sells = [];
+            stockRecs.forEach(r => {
+                if ((r.type || 'buy') === 'cash_div') return;
+                const shares = num(r.shares);
+                const date = normDay(r.date);
+                if (!(shares > 1e-9) || !date) return;
+                lots.push({ code: stripTwStockCode(r.code), date, shares, cost: netHoldingCashCost(r) });
+            });
+            stockSells.forEach(s => {
+                const code = stripTwStockCode(s.code);
+                const date = normDay(s.date);
+                const shares = stockQtyToShares(s.qty, s.qtyUnit || 'share');
+                if (!code || !date || !(shares > 0)) return;
+                const snap = Array.isArray(s.deductSnap) ? s.deductSnap : null;
+                sells.push({ code, date, shares, profit: sellProfit(s), replay: !!snap });
+                if (!snap) return;
+                btTakeSlices(snap, shares, lot => num(lot.shares)).forEach(slice => {
+                    const d = normDay(slice.lot.date);
+                    if (!d) return;
+                    lots.push({
+                        code,
+                        date: d,
+                        shares: slice.take,
+                        cost: netHoldingCashCost(slice.lot) * slice.ratio
+                    });
+                });
+            });
+            lots.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            sells.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            return { lots, sells };
+        }
+        function btGoldModel() {
+            const lots = [];
+            const sells = [];
+            goldRecs.forEach(r => {
+                const grams = goldToGrams(r.weight, r.unit);
+                const date = normDay(r.date);
+                if (!(grams > 1e-9) || !date) return;
+                lots.push({ date, grams, cost: num(r.cost) });
+            });
+            goldSells.forEach(s => {
+                const grams = goldToGrams(s.weight, s.unit);
+                const date = normDay(s.date);
+                if (!date || !(grams > 0)) return;
+                const snap = Array.isArray(s.deductSnap) ? s.deductSnap : null;
+                sells.push({ date, grams, profit: sellProfit(s), replay: !!snap });
+                if (!snap) return;
+                btTakeSlices(snap, grams, lot => goldToGrams(lot.weight, lot.unit)).forEach(slice => {
+                    const d = normDay(slice.lot.date);
+                    if (!d) return;
+                    lots.push({ date: d, grams: slice.take, cost: num(slice.lot.cost) * slice.ratio });
+                });
+            });
+            lots.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            sells.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            return { lots, sells };
+        }
+        function btFifoTake(open, code, qty, key) {
+            let need = qty;
+            open.forEach(lot => {
+                if (need <= 1e-9) return;
+                if (code && lot.code !== code) return;
+                const have = lot[key];
+                if (!(have > 0)) return;
+                const take = Math.min(have, need);
+                const ratio = take / have;
+                lot[key] = have - take;
+                lot.cost *= (1 - ratio);
+                need -= take;
+            });
+        }
+        function btEachDay(start, end) {
+            const out = [];
+            const d = new Date(String(start) + 'T12:00:00');
+            const last = new Date(String(end) + 'T12:00:00');
+            if (isNaN(d.getTime()) || isNaN(last.getTime())) return out;
+            while (d <= last) {
+                out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+                d.setDate(d.getDate() + 1);
+            }
+            return out;
+        }
+        function btForward(map, dates) {
+            const out = {};
+            let last = null;
+            dates.forEach(d => {
+                if (map && map[d] > 0) last = map[d];
+                if (last > 0) out[d] = last;
+            });
+            return out;
+        }
+        function btLivePoint() {
+            const inc = activeInc();
+            const by = {};
+            let total = 0;
+            if (inc.stockWorth) {
+                stockRecs.forEach(r => {
+                    if ((r.type || 'buy') === 'cash_div') return;
+                    const shares = num(r.shares);
+                    if (!(shares > 1e-9)) return;
+                    const code = stripTwStockCode(r.code);
+                    const px = num(marketPrices[r.code] || marketPrices[code] || r.buyPrice);
+                    const gain = (px > 0 ? shares * px : netHoldingCashCost(r)) - netHoldingCashCost(r);
+                    by[code] = (by[code] || 0) + gain;
+                    total += gain;
+                });
+                stockSells.forEach(s => {
+                    const code = stripTwStockCode(s.code);
+                    if (!code) return;
+                    const p = sellProfit(s);
+                    by[code] = (by[code] || 0) + p;
+                    total += p;
+                });
+            }
+            if (inc.goldWorth) {
+                const gpx = currentGoldTwdPerGram();
+                let gain = 0;
+                goldRecs.forEach(r => {
+                    const grams = goldToGrams(r.weight, r.unit);
+                    if (!(grams > 1e-9)) return;
+                    const value = gpx > 0 ? grams * gpx : num(r.cost);
+                    gain += value - num(r.cost);
+                });
+                goldSells.forEach(s => { gain += sellProfit(s); });
+                by['黃金'] = gain;
+                total += gain;
+            }
+            return { date: localTodayISO(), total, by };
+        }
+        function btBuildPoints(dates, stockPx, goldG, models) {
+            const openS = [];
+            const openG = [];
+            const realized = {};
+            let si = 0, ssi = 0, gi = 0, gsi = 0;
+            const stock = models.stock;
+            const gold = models.gold;
+            return dates.map(day => {
+                while (si < stock.lots.length && stock.lots[si].date <= day) openS.push({ ...stock.lots[si++] });
+                while (ssi < stock.sells.length && stock.sells[ssi].date <= day) {
+                    const ev = stock.sells[ssi++];
+                    if (ev.replay) btFifoTake(openS, ev.code, ev.shares, 'shares');
+                    realized[ev.code] = (realized[ev.code] || 0) + ev.profit;
+                }
+                while (gi < gold.lots.length && gold.lots[gi].date <= day) openG.push({ ...gold.lots[gi++] });
+                while (gsi < gold.sells.length && gold.sells[gsi].date <= day) {
+                    const ev = gold.sells[gsi++];
+                    if (ev.replay) btFifoTake(openG, '', ev.grams, 'grams');
+                    realized['黃金'] = (realized['黃金'] || 0) + ev.profit;
+                }
+                const by = {};
+                let total = 0;
+                openS.forEach(lot => {
+                    if (!(lot.shares > 1e-6)) return;
+                    const px = stockPx[lot.code] && stockPx[lot.code][day];
+                    const value = px > 0 ? lot.shares * px : lot.cost;
+                    by[lot.code] = (by[lot.code] || 0) + (value - lot.cost);
+                });
+                if (gold.lots.length || gold.sells.length) {
+                    let unreal = 0;
+                    let held = false;
+                    openG.forEach(lot => {
+                        if (!(lot.grams > 1e-6)) return;
+                        held = true;
+                        const px = goldG[day];
+                        const value = px > 0 ? lot.grams * px : lot.cost;
+                        unreal += value - lot.cost;
+                    });
+                    if (held || realized['黃金']) by['黃金'] = unreal;
+                }
+                Object.keys(realized).forEach(name => {
+                    by[name] = (by[name] || 0) + realized[name];
+                });
+                Object.keys(by).forEach(name => { total += by[name]; });
+                return { date: day, total, by: { ...by } };
+            });
+        }
+        async function btLoadStockCloses(code, start) {
+            const key = code + ':' + start;
+            const hit = btPriceCache[key];
+            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
+            const rows = await fetchFinMindDataset('TaiwanStockPrice', code, start);
+            const map = {};
+            rows.forEach(r => {
+                const d = normDay(r.date);
+                const p = Number(r.close);
+                if (d && p > 0) map[d] = p;
+            });
+            btPriceCache[key] = { at: Date.now(), map };
+            return map;
+        }
+        async function btLoadGoldUsd(start) {
+            const key = 'paxg:' + start;
+            const hit = btPriceCache[key];
+            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
+            const map = {};
+            let cursor = new Date(start + 'T00:00:00').getTime();
+            for (let i = 0; i < 8; i++) {
+                const res = await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=1d&startTime=' + cursor + '&limit=1000');
+                if (!res.ok) throw new Error('金價 HTTP ' + res.status);
+                const rows = await res.json();
+                if (!Array.isArray(rows) || !rows.length) break;
+                rows.forEach(k => {
+                    const dt = new Date(k[0]);
+                    const d = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+                    const p = Number(k[4]);
+                    if (d && p > 0) map[d] = p;
+                });
+                if (rows.length < 1000) break;
+                cursor = rows[rows.length - 1][0] + 1;
+            }
+            btPriceCache[key] = { at: Date.now(), map };
+            return map;
+        }
+        async function btLoadFx(start, end) {
+            const key = 'fx:' + start + ':' + end;
+            const hit = btPriceCache[key];
+            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
+            const url = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=TWD&from=' + start + '&to=' + end;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('匯率 HTTP ' + res.status);
+            const data = await res.json();
+            const map = {};
+            if (Array.isArray(data)) {
+                data.forEach(row => {
+                    const d = normDay(row && row.date);
+                    const v = Number(row && row.rate);
+                    if (d && v > 0) map[d] = v;
+                });
+            }
+            if (Object.keys(map).length) btPriceCache[key] = { at: Date.now(), map };
+            return map;
+        }
+        function paintBacktest(pack) {
+            const today = btLivePoint();
+            const history = (pack.points || []).filter(p => p.date < today.date && p.by && Object.keys(p.by).length);
+            const points = history.concat([today]);
+            const peak = points.reduce((best, p) => (p.total > best.total + 0.5 ? p : best), points[0] || today);
+            const gap = today.total - peak.total;
+            const atPeak = Math.abs(gap) < 1;
+            const todayEl = document.getElementById('bt-today');
+            const peakEl = document.getElementById('bt-peak');
+            const peakDate = document.getElementById('bt-peak-date');
+            const gapEl = document.getElementById('bt-gap');
+            const gapSub = document.getElementById('bt-gap-sub');
+            if (todayEl) {
+                todayEl.textContent = btMoney(today.total);
+                todayEl.classList.remove('c-gain', 'c-drop');
+                todayEl.classList.add(pnlCls(today.total));
+            }
+            if (peakEl) {
+                peakEl.textContent = btMoney(peak.total);
+                peakEl.classList.remove('c-gain', 'c-drop');
+                peakEl.classList.add(pnlCls(peak.total));
+            }
+            if (peakDate) peakDate.textContent = atPeak ? '當日就是最高' : (fmtDivDate(peak.date) + ' 的收盤');
+            if (gapEl) {
+                gapEl.textContent = atPeak ? '持平' : btMoney(gap);
+                gapEl.classList.remove('c-gain', 'c-drop');
+                if (!atPeak) gapEl.classList.add(pnlCls(gap));
+            }
+            if (gapSub) {
+                if (atPeak) gapSub.textContent = '目前站在歷史最高';
+                else if (peak.total > 0) gapSub.textContent = '相當於高點的 ' + Math.round(today.total / peak.total * 100) + '%';
+                else gapSub.textContent = '高點仍未獲利';
+            }
+            const names = [];
+            const seen = {};
+            points.forEach(p => Object.keys(p.by || {}).forEach(name => {
+                if (seen[name]) return;
+                seen[name] = true;
+                names.push(name);
+            }));
+            names.sort((a, b) => (a === '黃金') - (b === '黃金') || a.localeCompare(b, 'en'));
+            const list = document.getElementById('bt-list');
+            if (list) {
+                list.innerHTML = names.map(name => {
+                    let best = null;
+                    points.forEach(p => {
+                        const v = Number(p.by && p.by[name]) || 0;
+                        if (!best || v > best.total + 0.5) best = { date: p.date, total: v };
+                    });
+                    const now = Number(today.by && today.by[name]) || 0;
+                    const diff = now - (best ? best.total : now);
+                    const here = !best || Math.abs(diff) < 1;
+                    return '<li class="bt-row">' +
+                        '<div class="bt-name">' + escapeHtml(name) + '</div>' +
+                        '<div><span class="bt-k">當日</span><b class="' + pnlCls(now) + '">' + btMoney(now) + '</b></div>' +
+                        '<div><span class="bt-k">最高' + (here ? '' : ' · ' + fmtDivDate(best.date)) + '</span><b class="' + pnlCls(best.total) + '">' + btMoney(best.total) + '</b></div>' +
+                        '<div><span class="bt-k">' + (here ? '與高點' : '差距') + '</span><b class="' + (here ? '' : pnlCls(diff)) + '">' + (here ? '已在高點' : btMoney(diff)) + '</b></div>' +
+                        '</li>';
+                }).join('');
+            }
+            const status = document.getElementById('bt-status');
+            if (status) status.textContent = pack.note || '';
+            const canvas = document.getElementById('bt-chart');
+            if (!canvas || !points.length) return;
+            const shown = points.length <= 420 ? points : points.filter((p, i) => i % Math.ceil(points.length / 360) === 0 || p.date === peak.date || i === points.length - 1);
+            const light = document.documentElement.dataset.theme === 'light';
+            const ink = light ? '#5b6478' : '#9aafd4';
+            if (btChart) { btChart.destroy(); btChart = null; }
+            btChart = new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: shown.map(p => p.date),
+                    datasets: [
+                        {
+                            label: '獲利',
+                            data: shown.map(p => Math.round(p.total)),
+                            borderColor: light ? '#2563eb' : '#7eb6ff',
+                            backgroundColor: light ? 'rgba(37, 99, 235, 0.08)' : 'rgba(126, 182, 255, 0.12)',
+                            borderWidth: 2,
+                            pointRadius: shown.map(p => p.date === peak.date ? 4 : 0),
+                            pointBackgroundColor: '#f59e0b',
+                            tension: 0.28,
+                            fill: true
+                        },
+                        {
+                            label: '歷史最高',
+                            data: shown.map(() => Math.round(peak.total)),
+                            borderColor: '#f59e0b',
+                            borderDash: [5, 4],
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: ink, boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: items => fmtDivDate(items[0] && items[0].label),
+                                label: item => item.dataset.label + ' ' + btMoney(item.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: ink, maxTicksLimit: 6, callback: function(value) { return fmtDivDate(this.getLabelForValue(value)).slice(2); } }, grid: { display: false } },
+                        y: { ticks: { color: ink, callback: v => btMoney(v) }, grid: { color: light ? 'rgba(28,36,51,0.06)' : 'rgba(255,255,255,0.06)' } }
+                    }
+                }
+            });
+        }
+        async function runBacktest(force) {
+            const status = document.getElementById('bt-status');
+            const inc = activeInc();
+            const stock = inc.stockWorth ? btStockModel() : { lots: [], sells: [] };
+            const gold = inc.goldWorth ? btGoldModel() : { lots: [], sells: [] };
+            if (!stock.lots.length && !stock.sells.length && !gold.lots.length && !gold.sells.length) {
+                btPack = { points: [], note: '尚無持倉，登帳後才能回測。' };
+                paintBacktest(btPack);
+                return;
+            }
+            const sig = btSig();
+            if (!force && btPack && btPack.sig === sig && btPack.points && btPack.points.length) {
+                paintBacktest(btPack);
+                return;
+            }
+            const dates = [];
+            stock.lots.forEach(l => dates.push(l.date));
+            gold.lots.forEach(l => dates.push(l.date));
+            const start = dates.filter(Boolean).sort()[0];
+            const today = localTodayISO();
+            if (!start) {
+                btPack = { points: [], note: '持倉沒有日期，無法回測。' };
+                paintBacktest(btPack);
+                return;
+            }
+            const token = ++btToken;
+            if (status) status.textContent = '正在抓每日收盤價…';
+            const notes = [];
+            const stockPx = {};
+            const codes = [...new Set(stock.lots.map(l => l.code).concat(stock.sells.map(s => s.code)))].filter(Boolean);
+            await Promise.all(codes.map(async code => {
+                try {
+                    const raw = await btLoadStockCloses(code, start);
+                    if (!Object.keys(raw).length) notes.push(code + ' 沒有收盤價');
+                } catch (e) {
+                    notes.push(code + ' 收盤價抓取失敗');
+                }
+            }));
+            if (token !== btToken) return;
+            codes.forEach(code => {
+                const hit = btPriceCache[code + ':' + start];
+                stockPx[code] = btForward(hit && hit.map, btEachDay(start, today));
+            });
+            let goldG = {};
+            if (gold.lots.length || gold.sells.length) {
+                try {
+                    const usd = await btLoadGoldUsd(start);
+                    let fx = {};
+                    try { fx = await btLoadFx(start, today); }
+                    catch (e) { notes.push('歷史匯率抓取失敗，黃金改用目前匯率'); }
+                    if (!Object.keys(fx).length && rateUSD > 0) {
+                        notes.push('黃金歷史匯率改用目前匯率');
+                        fx = {};
+                        btEachDay(start, today).forEach(d => { fx[d] = rateUSD; });
+                    }
+                    const days = btEachDay(start, today);
+                    const usdFill = btForward(usd, days);
+                    const fxFill = btForward(fx, days);
+                    days.forEach(d => {
+                        if (usdFill[d] > 0 && fxFill[d] > 0) goldG[d] = (usdFill[d] / 31.1035) * fxFill[d];
+                    });
+                    if (!Object.keys(usd).length) notes.push('黃金收盤價抓取失敗');
+                } catch (e) {
+                    notes.push('黃金收盤價抓取失敗');
+                }
+            }
+            if (token !== btToken) return;
+            const points = btBuildPoints(btEachDay(start, today), stockPx, goldG, { stock, gold });
+            const note = (notes.length ? notes.join('。') + '。' : '') + '自 ' + fmtDivDate(start) + ' 起，以每日收盤回測；當日改用目前報價。';
+            btPack = { sig, points, note };
+            paintBacktest(btPack);
+        }
         function switchView(t) {
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
             if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
-            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings') t = 'overview';
+            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings' && t !== 'backtest') t = 'overview';
             currentView = t;
             document.body.dataset.view = t;
             const ov = document.getElementById('view-overview');
             if (ov) ov.classList.toggle('hidden', t !== 'overview');
+            const backtest = document.getElementById('view-backtest');
+            if (backtest) backtest.classList.toggle('hidden', t !== 'backtest');
             const settings = document.getElementById('view-settings');
             if (settings) settings.classList.toggle('hidden', t !== 'settings');
             const stock = document.getElementById('section-stock');
@@ -7583,6 +8164,7 @@
             });
             const titles = {
                 overview: ['總覽', '圖表與持倉摘要'],
+                backtest: ['回測', '歷史最高獲利與當日相比'],
                 stock: ['股票', '持倉、賣出、彙總與股利'],
                 gold: ['黃金', '持倉與已實現損益'],
                 settings: ['設定', '系統與資料設定']
@@ -7596,6 +8178,7 @@
             else closeSettingsModal();
             closeSidebar();
             if (t === 'overview') setTimeout(resizeOverviewCharts, 40);
+            if (t === 'backtest') runBacktest(false);
         }
         function switchTab(t) { switchView(t); }
         function switchStockSub(mode) {
