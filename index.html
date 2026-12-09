@@ -5985,7 +5985,7 @@
             isPrivacyMode = true;
             persistPrivacyMode();
             [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_DIV_ALERT, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP, K_GREET_PX].forEach(k => localStorage.removeItem(k));
-            try { localStorage.setItem(K_SALARY_INIT, '1'); } catch (e) {}
+            try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
             saveAll();
             try { clearStockForm(); } catch (e) {}
             try { clearGoldForm(); } catch (e) {}
@@ -8943,11 +8943,23 @@
             }));
         }
         function ensureSalarySeed() {
-            if (salaryRecs.length) return;
-            try { if (localStorage.getItem(K_SALARY_INIT) === '1') return; } catch (e) {}
-            salaryRecs = salarySeedRows();
-            saveSalaryRecs();
-            try { localStorage.setItem(K_SALARY_INIT, '1'); } catch (e) {}
+            let flag = '';
+            try { flag = localStorage.getItem(K_SALARY_INIT) || ''; } catch (e) {}
+            if (flag === '2') return;
+            if (flag === '1' && !salaryRecs.length) return;
+            const have = {};
+            salaryRecs.forEach(r => {
+                const year = parseInt(r && r.year, 10);
+                if (year) have[year] = true;
+            });
+            let added = false;
+            salarySeedRows().forEach(row => {
+                if (have[row.year]) return;
+                salaryRecs.push(row);
+                added = true;
+            });
+            if (added) saveSalaryRecs();
+            try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
         }
         function renderSalary() {
             ensureSalarySeed();
