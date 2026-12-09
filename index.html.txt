@@ -181,8 +181,6 @@
         body.asset-off-gold #view-overview .stat-card.gold,
         body.asset-off-stock .header-mark-dot.stock,
         body.asset-off-gold .header-mark-dot.gold,
-        body.asset-off-stock .greet-row.is-stock,
-        body.asset-off-gold .greet-row.is-gold,
         body.asset-off-stock #inc-block-stock,
         body.asset-off-gold #inc-block-gold,
         body.asset-off-stock #alloc-wrap-stock,
@@ -870,6 +868,67 @@
             width: 100%;
             cursor: crosshair;
         }
+        .trend-minis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.7rem;
+            align-content: start;
+        }
+        .trend-mini {
+            min-width: 0;
+            padding: 0.7rem 0.75rem 0.45rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .trend-mini-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .trend-mini-name {
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .trend-mini-pnl {
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .trend-mini-meta {
+            margin-top: 0.15rem;
+            font-size: 0.68rem;
+            line-height: 1.4;
+            color: var(--muted);
+        }
+        .trend-mini-key {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.28rem;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .trend-mini-key i {
+            display: inline-block;
+            width: 0.85rem;
+            height: 0;
+            margin-right: 0.28rem;
+            border-top: 2px solid currentColor;
+            vertical-align: middle;
+        }
+        .trend-mini-key i.is-dash { border-top-style: dashed; }
+        .trend-mini-plot {
+            position: relative;
+            height: 132px;
+            margin-top: 0.2rem;
+        }
+        html[data-theme="light"] .trend-mini {
+            background: #f7f9fc;
+            border-color: rgba(28, 36, 51, 0.08);
+        }
         .chart-tip {
             position: absolute;
             z-index: 80;
@@ -1540,29 +1599,27 @@
             line-height: 1.35;
         }
         .settings-fold-chevron {
-            width: 2.05rem;
-            height: 2.05rem;
-            border-radius: 999px;
+            width: 1.35rem;
+            height: 1.35rem;
             display: grid;
             place-items: center;
             flex-shrink: 0;
-            background: rgba(29, 29, 31, 0.06);
-            color: #3d4d68;
+            color: var(--muted);
             font-size: 0;
-            transition: transform 0.3s var(--ease-out), background 0.2s, color 0.2s;
+            transition: transform 0.28s var(--ease-out), color 0.2s;
         }
         .settings-fold-chevron::before {
             content: "";
-            width: 1.15rem;
-            height: 1.15rem;
-            background: currentColor;
-            -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M4.6 8.2 12 15.6 19.4 8.2 17.2 6 12 11.2 6.8 6z'/></svg>") center / contain no-repeat;
-            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='black' d='M4.6 8.2 12 15.6 19.4 8.2 17.2 6 12 11.2 6.8 6z'/></svg>") center / contain no-repeat;
+            width: 0.72rem;
+            height: 0.72rem;
+            border-right: 1.5px solid currentColor;
+            border-bottom: 1.5px solid currentColor;
+            transform: rotate(45deg) translate(-1px, -1px);
+            box-sizing: border-box;
         }
         .settings-fold[open] > summary .settings-fold-chevron {
             transform: rotate(180deg);
-            background: var(--ink);
-            color: #fff;
+            color: var(--ink);
         }
         .settings-fold-body {
             padding: 0 1.05rem 1.15rem;
@@ -1573,8 +1630,32 @@
             from { opacity: 0; transform: translateY(-6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .settings-modal-panel {
-            max-width: 32rem;
+        .settings-page-panel {
+            width: 100%;
+            max-width: none;
+            margin: 0 0 1rem;
+            box-sizing: border-box;
+        }
+        #view-settings {
+            width: 100%;
+        }
+        #view-settings .settings-accordion {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+        @media (min-width: 960px) {
+            #view-settings .settings-accordion {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem 1rem;
+                align-items: start;
+            }
+            #view-settings .settings-accordion > .theme-switch {
+                grid-column: 1 / -1;
+            }
+        }
+        body[data-view="settings"] .app-shell {
+            overflow: auto;
         }
 
         .live-dot {
@@ -1604,36 +1685,6 @@
         }
         .modal-panel-bottom-space {
             margin-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
-        }
-        .greet-modal-card {
-            max-width: 26rem;
-        }
-        .greet-row {
-            padding: 0.85rem 0.95rem;
-            border-radius: 14px;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.55);
-        }
-        .greet-kicker {
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 0.2rem;
-        }
-        .greet-main {
-            font-size: 1.55rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            line-height: 1.15;
-            font-variant-numeric: tabular-nums;
-        }
-        .greet-sub {
-            margin-top: 0.28rem;
-            font-size: 0.72rem;
-            color: var(--muted);
-            line-height: 1.4;
         }
 
         @media (max-width: 640px) {
@@ -1831,60 +1882,6 @@
         .section-rise:nth-child(2) { animation-delay: 0.06s; }
         .section-rise:nth-child(3) { animation-delay: 0.12s; }
 
-        .peer-bar {
-            height: 0.62rem;
-            border-radius: 999px;
-            background: rgba(29, 29, 31, 0.08);
-            overflow: hidden;
-        }
-        .peer-bar-fill {
-            height: 100%;
-            border-radius: 999px;
-            min-width: 0;
-            transition: width 0.5s var(--ease-out);
-        }
-        .peer-bar-fill.is-you { background: linear-gradient(90deg, var(--stock-deep), var(--stock)); }
-        .peer-bar-fill.is-peer { background: linear-gradient(90deg, #8e8e93, #aeaeb2); }
-        .goal-mode {
-            display: inline-flex;
-            padding: 0.16rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.55);
-            border: 1px solid var(--line);
-            gap: 0.1rem;
-        }
-        .goal-mode button {
-            border: 0;
-            background: transparent;
-            padding: 0.42rem 0.85rem;
-            border-radius: 999px;
-            font: inherit;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--ink-soft);
-            cursor: pointer;
-        }
-        .goal-mode button.is-on {
-            background: rgba(10, 90, 212, 0.14);
-            color: var(--stock-deep);
-        }
-        .goal-result {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.85rem 1rem;
-        }
-        @media (min-width: 720px) {
-            .goal-result { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        @media (min-width: 1100px) {
-            .goal-result { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-        }
-        .goal-chart-wrap {
-            position: relative;
-            height: min(280px, 36vh);
-            width: 100%;
-            margin: 0.85rem 0 0.35rem;
-        }
 
         .row-hover { transition: background 0.2s, transform 0.2s; }
         .row-hover:hover { background: rgba(10, 90, 212, 0.05); }
@@ -2143,7 +2140,7 @@
             padding-bottom: 0.55rem;
         }
         #view-overview.hidden,
-        #view-peer.hidden,
+        #view-settings.hidden,
         #section-stock.hidden,
         #section-gold.hidden,
         #stock-price-bar.hidden {
@@ -2229,6 +2226,17 @@
             flex: 1 1 0;
             height: auto;
             min-height: 4.5rem;
+        }
+        #view-overview .ov-charts > .card.is-minis { overflow: auto; }
+        #view-overview .trend-minis { flex: 1 1 auto; min-height: 0; }
+        #view-overview .ov-charts > .card.is-minis > #chart-area,
+        #view-overview .ov-charts > .card.is-minis > #trend-legend,
+        #view-overview .ov-charts > .card.is-minis > #trend-readout {
+            display: none !important;
+        }
+        #view-overview .ov-charts > .card.is-minis > .trend-minis {
+            flex: 0 1 auto;
+            align-content: start;
         }
         #view-overview .chart-hint { display: none; }
         #view-overview .trend-legend { margin-top: 0.25rem; gap: 0.22rem 0.65rem; }
@@ -2409,6 +2417,9 @@
                 min-height: 8rem;
                 overflow: hidden;
             }
+            #view-overview .ov-charts > .card.is-minis {
+                overflow: auto;
+            }
             #view-overview .alloc-panel {
                 flex: 2 1 0;
                 min-height: 0;
@@ -2491,7 +2502,6 @@
         }
         .stat-card::before { width: 3px; }
         .panel-soft,
-        .greet-row,
         .price-row,
         .rebalance-card {
             background: rgba(8, 16, 36, 0.45);
@@ -3098,7 +3108,6 @@
         html[data-theme="light"] .kpi-badge.is-violet .disc { fill: #f3e8ff; }
         html[data-theme="light"] .kpi-badge.is-violet .glyph { stroke: #7c3aed; }
         html[data-theme="light"] .panel-soft,
-        html[data-theme="light"] .greet-row,
         html[data-theme="light"] .price-row,
         html[data-theme="light"] .rebalance-card {
             background: #f7f9fc;
@@ -3336,6 +3345,103 @@
                 min-height: 220px !important;
             }
         }
+
+        .header-btn.hidden { display: none !important; }
+        .header-btn.is-alert {
+            background: var(--sage-soft);
+            color: var(--sage-deep);
+            box-shadow: inset 0 0 0 1px rgba(62, 224, 176, 0.35);
+        }
+        .header-btn.is-alert.is-pay {
+            background: var(--gold-soft);
+            color: var(--gold-deep);
+            box-shadow: inset 0 0 0 1px rgba(255, 176, 32, 0.4);
+        }
+        .header-btn.is-alert:hover { transform: translateY(-1px); }
+        .div-alert-dot {
+            width: 0.45rem;
+            height: 0.45rem;
+            border-radius: 999px;
+            background: currentColor;
+            box-shadow: 0 0 0 0 currentColor;
+            animation: pulse-dot 2.2s ease-out infinite;
+        }
+        .div-alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            max-height: min(62vh, 36rem);
+            overflow: auto;
+            padding-right: 0.15rem;
+        }
+        .div-alert-card {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 0.95rem 1rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .div-alert-card.is-pay {
+            border-color: rgba(255, 176, 32, 0.45);
+            background: var(--gold-soft);
+        }
+        .div-alert-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.55rem;
+        }
+        .div-alert-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: var(--stock-soft);
+            color: var(--stock-deep);
+        }
+        .div-alert-card.is-pay .div-alert-tag {
+            background: rgba(255, 176, 32, 0.22);
+            color: var(--gold-deep);
+        }
+        .div-alert-callout {
+            margin: 0 0 0.7rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            line-height: 1.45;
+            color: var(--gold-deep);
+            word-break: keep-all;
+        }
+        .div-alert-grid {
+            display: grid;
+            grid-template-columns: 7.2rem minmax(0, 1fr);
+            gap: 0.28rem 0.75rem;
+            margin: 0;
+            font-size: 0.78rem;
+        }
+        .div-alert-grid dt { color: var(--muted); }
+        .div-alert-grid dd { margin: 0; font-weight: 650; word-break: keep-all; }
+        @media (max-width: 640px) {
+            .div-alert-grid { grid-template-columns: 4.6rem minmax(0, 1fr); }
+            .div-alert-list { max-height: min(46vh, 24rem); }
+        }
+        .div-alert-note {
+            margin: 0.65rem 0 0;
+            font-size: 0.72rem;
+            line-height: 1.45;
+            color: var(--muted);
+        }
+        .div-alert-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 0.85rem;
+        }
+        html[data-theme="light"] .div-alert-card { background: rgba(255, 255, 255, 0.72); }
+        html[data-theme="light"] .header-btn.is-alert { color: #0f766e; }
+        html[data-theme="light"] .header-btn.is-alert.is-pay,
+        html[data-theme="light"] .div-alert-callout { color: #9a6700; }
     </style>
 </head>
 <body data-view="overview">
@@ -3358,10 +3464,6 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.6"/><rect x="13.3" y="3.5" width="7.2" height="4.6" rx="1.4"/><rect x="13.3" y="10.6" width="7.2" height="9.9" rx="1.6"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.6"/></svg>
                 總覽
             </button>
-            <button type="button" class="app-nav-btn" data-view="peer" onclick="switchView('peer')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
-                目標
-            </button>
             <p class="sidebar-kicker">資產</p>
             <button type="button" class="app-nav-btn" data-view="stock" onclick="switchView('stock')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5 9.2 11l3.3 3.2L20 6.5"/><path d="M14.5 6.5H20V12"/></svg>
@@ -3372,7 +3474,7 @@
                 黃金
             </button>
             <p class="sidebar-kicker">工具</p>
-            <button type="button" class="app-nav-btn" onclick="closeSidebar(); openSettingsModal();">
+            <button type="button" class="app-nav-btn" data-view="settings" onclick="switchView('settings')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.1" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.1" fill="currentColor" stroke="none"/></svg>
                 設定
             </button>
@@ -3397,6 +3499,10 @@
             </div>
             <div class="header-actions">
                 <input type="file" id="import-file" onchange="importData(event)" accept=".json,.JSON,.txt,.jason,application/json,text/plain">
+                <button type="button" id="div-alert-open" class="header-btn is-alert hidden" onclick="openDivAlertModal(false)" aria-haspopup="dialog">
+                    <span class="div-alert-dot" aria-hidden="true"></span>
+                    <span id="div-alert-open-label">本月除息</span>
+                </button>
                 <button type="button" id="formula-open" class="header-btn header-formula" aria-label="計算說明" title="計算說明">
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M8.2 14.2a6 6 0 1 1 7.6 0c-.5.5-.8 1.1-.8 1.8V17H9v-1c0-.7-.3-1.3-.8-1.8z"/></svg>
                 </button>
@@ -3447,7 +3553,7 @@
                 <div class="chart-panel-head">
                     <div>
                         <h3 class="stat-label flex items-center gap-2 mb-0"><span class="live-dot"></span> <span data-i18n="chart.trend">資產成長趨勢</span></h3>
-                        <p class="panel-sub">游標查看當日淨值</p>
+                        <p class="panel-sub" id="trend-panel-sub">每個標的一張圖，各自看本金與現值</p>
                     </div>
                     <div id="trend-split" class="trend-split hidden" role="group" aria-label="股票曲線範圍">
                         <button type="button" id="trend-split-total" onclick="setTrendStockMode('total')">總覽</button>
@@ -3460,6 +3566,7 @@
                 <div class="chart-container" id="chart-area">
                     <canvas id="trendChart"></canvas>
                 </div>
+                <div id="trend-minis" class="trend-minis hidden"></div>
                 <div id="trend-legend" class="trend-legend" aria-label="趨勢圖例"></div>
             </div>
             <div class="card alloc-panel">
@@ -3523,139 +3630,6 @@
                     <div><span>總持倉重量</span><b id="gold-total-weight" class="c-gold">--</b></div>
                     <div><span>已實現損益</span><b id="gold-realized" class="c-sell">--</b></div>
                 </div>
-            </div>
-        </section>
-        </div>
-
-        <div id="view-peer" class="hidden">
-        <section class="card mb-6 section-rise" id="goal-calc-card">
-            <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
-                <div>
-                    <h3 class="stat-label c-stock mb-1">存股目標計算機</h3>
-                    <p class="text-[11px] text-muted">以「每月想領多少台幣」為目標，反推需存股數／張數與完成時間，並畫出時間曲線。期間可切換股利是否再投入。</p>
-                </div>
-                <div class="goal-mode" role="group" aria-label="股利是否再投入">
-                    <button type="button" id="goal-reinvest-off" onclick="setGoalReinvest(false)">領出現金</button>
-                    <button type="button" id="goal-reinvest-on" class="is-on" onclick="setGoalReinvest(true)">股利再投入</button>
-                </div>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-5">
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-code">標的代號</label>
-                    <div class="flex gap-2 items-stretch">
-                        <select id="goal-code" class="w-full flex-1" onchange="onGoalCodeChange(true)">
-                            <option value="">選擇代號</option>
-                        </select>
-                        <button type="button" onclick="promptAddStockCode('goal-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號">＋</button>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-now">目前持股（股）</label>
-                    <input type="number" id="goal-now" min="0" step="1" placeholder="可帶入持倉" oninput="saveGoalPlan(); renderGoalCalc()">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-target">目標月領（台幣）</label>
-                    <input type="number" id="goal-target" min="0" step="1" placeholder="例：10000" oninput="saveGoalPlan(); renderGoalCalc()">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-price">現價</label>
-                    <input type="number" id="goal-price" min="0" step="0.01" placeholder="NT$" oninput="onGoalPriceInput()">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px] formula-lab" for="goal-dps">每股年配息</label>
-                    <input type="number" id="goal-dps" min="0" step="0.0001" placeholder="殖利率 × 現價" title="依完整配息年平均殖利率 × 現價自動帶入，可改" oninput="onGoalDpsInput()">
-                    <span id="goal-dps-hint" class="text-[10px] text-muted"></span>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-monthly">每月投入</label>
-                    <input type="number" id="goal-monthly" min="0" step="1" placeholder="例：10000" oninput="saveGoalPlan(); renderGoalCalc()">
-                </div>
-            </div>
-            <div id="goal-empty" class="text-sm text-muted">請填目標月領與每股年配息，即可反推需存股數與完成時間。</div>
-            <div id="goal-body" class="hidden">
-                <div class="goal-result mb-4">
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">需存股數</div>
-                        <div id="goal-need-shares" class="text-xl font-bold c-stock">--</div>
-                        <div id="goal-need-lot" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">預估本金</div>
-                        <div id="goal-need-capital" class="text-xl font-bold c-stock">--</div>
-                        <div id="goal-need-capital-sub" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">預計完成時間</div>
-                        <div id="goal-eta" class="text-xl font-bold">--</div>
-                        <div id="goal-eta-date" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">還差月領</div>
-                        <div id="goal-remain-div" class="text-xl font-bold">--</div>
-                        <div id="goal-remain" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">目前每月股息</div>
-                        <div id="goal-now-div" class="text-xl font-bold">--</div>
-                        <div id="goal-mode-lab" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <div class="flex justify-between text-[11px] text-muted mb-1"><span class="formula-lab">月領進度</span><span id="goal-progress-lab">--</span></div>
-                    <div class="peer-bar"><div id="goal-progress-bar" class="peer-bar-fill is-you" style="width:0%"></div></div>
-                </div>
-                <div class="stat-label text-[10px] mb-1">月領時間曲線</div>
-                <div class="goal-chart-wrap" id="goal-chart-wrap">
-                    <canvas id="goalChart"></canvas>
-                </div>
-                <p id="goal-note" class="text-[11px] text-muted"></p>
-            </div>
-        </section>
-        <section class="card mb-10 section-rise" id="peer-compare-card">
-            <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
-                <div>
-                    <h3 class="stat-label c-stock mb-1">同齡儲蓄對照</h3>
-                    <p class="text-[11px] text-muted">主計處 113 年家庭收支調查「每人年儲蓄」累加推估。官方沒有個人存款排名，這是同齡基準，不是名次。</p>
-                </div>
-                <div class="flex flex-wrap gap-3 items-end">
-                    <div class="flex flex-col gap-1">
-                        <label class="stat-label text-[10px]" for="peer-birth">出生年</label>
-                        <input type="number" id="peer-birth" min="1930" max="2020" placeholder="例：1995" class="w-[7.5rem]" onchange="savePeerCompare()">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="stat-label text-[10px]" for="peer-cash">銀行存款（選填）</label>
-                        <input type="number" id="peer-cash" min="0" step="1" placeholder="未列入股票／黃金的現金" class="w-[11rem]" onchange="savePeerCompare()">
-                    </div>
-                </div>
-            </div>
-            <div id="peer-compare-empty" class="text-sm text-muted">請先填出生年，即可對照同齡推估累積儲蓄。</div>
-            <div id="peer-compare-body" class="hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">你的資產（含自填存款）</div>
-                        <div id="peer-you" class="text-xl font-bold c-stock">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">同齡推估累積儲蓄</div>
-                        <div id="peer-base" class="text-xl font-bold">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">相對基準</div>
-                        <div id="peer-ratio" class="text-xl font-bold">--</div>
-                        <div id="peer-gap" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                </div>
-                <div class="space-y-3 mb-4">
-                    <div>
-                        <div class="flex justify-between text-[11px] text-muted mb-1"><span>你</span><span id="peer-you-bar-lab">--</span></div>
-                        <div class="peer-bar"><div id="peer-you-bar" class="peer-bar-fill is-you" style="width:0%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-[11px] text-muted mb-1"><span>同齡推估</span><span id="peer-base-bar-lab">--</span></div>
-                        <div class="peer-bar"><div id="peer-base-bar" class="peer-bar-fill is-peer" style="width:0%"></div></div>
-                    </div>
-                </div>
-                <p id="peer-note" class="text-[11px] text-muted"></p>
             </div>
         </section>
         </div>
@@ -3929,21 +3903,10 @@
                 </div>
             </div>
         </div>
-    </div>
-    </div>
-    </div>
-
-    <div id="settings-modal" class="fixed inset-0 z-[100] hidden flex-col items-stretch overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" onclick="if(event.target===this)closeSettingsModal()">
-        <div class="card settings-modal-panel w-full p-5 sm:p-6 mx-auto mt-2 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-4 mb-5">
-                <div>
-                    <h2 id="settings-modal-title" class="stat-label mb-1" data-i18n="settings.title">系統設定</h2>
-                    <p class="text-[11px] text-muted" data-i18n="settings.hint">點標題展開各章，收合雜訊</p>
-                </div>
-                <button type="button" onclick="closeSettingsModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
-            </div>
-
-            <div class="settings-accordion">
+        <div id="view-settings" class="hidden">
+            <div class="card settings-page-panel w-full p-4 sm:p-5">
+                <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開各章，收合雜訊</p>
+                <div class="settings-accordion">
                 <label class="setting-switch theme-switch">
                     <input type="checkbox" id="theme-toggle" checked onchange="saveAppearance()">
                     <span class="setting-switch-ui" aria-hidden="true"></span>
@@ -3956,7 +3919,7 @@
                             <span class="t c-stock" data-i18n="data.title">資料管理</span>
                             <span class="d" data-i18n="data.desc">匯入、匯出、清除資料</span>
                         </div>
-                        <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                        <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
                         <p class="text-xs text-muted mb-3">從備份檔還原，或將股票、黃金與股價快取匯出至檔案（格式為 JSON）。副檔名須為 <code class="c-stock">.json</code>；若系統選不到檔案，請改選「所有檔案」，或展開下方「貼上文字」。</p>
@@ -3970,7 +3933,7 @@
                                     <span class="t" style="letter-spacing:0.08em">進階：貼上 JSON</span>
                                     <span class="d">無法選檔時使用</span>
                                 </div>
-                                <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                                <span class="settings-fold-chevron" aria-hidden="true"></span>
                             </summary>
                             <div class="settings-fold-body">
                                 <label class="stat-label text-[10px] block mb-2">備份純文字（JSON）</label>
@@ -3991,10 +3954,10 @@
                             <span class="t c-stock">啟用資產</span>
                             <span class="d">關閉用不到的類別</span>
                         </div>
-                        <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                        <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-4">關閉後，該資產會從選單、總覽與今日速覽移除，也不能再登帳。原有紀錄會保留，重新打開就會回來。至少要留一項。</p>
+                        <p class="text-xs text-muted mb-4">關閉後，該資產會從選單與總覽移除，也不能再登帳。原有紀錄會保留，重新打開就會回來。至少要留一項。</p>
                         <div class="space-y-3 text-xs">
                             <label class="setting-switch">
                                 <input type="checkbox" id="asset-stock" checked onchange="saveAssetEnabled(this)">
@@ -4018,7 +3981,7 @@
                             <span class="t c-sage" data-i18n="inc.title">總覽計入設定</span>
                             <span class="d" data-i18n="inc.desc">決定哪些資產計入首頁總覽</span>
                         </div>
-                        <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                        <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
                         <p class="text-xs text-muted mb-4">決定各類資產是否計入首頁「總覽」的總資產現值，以及總成本／總報酬率。開關為綠色＝已啟用。</p>
@@ -4063,7 +4026,7 @@
                             <span class="t c-gold" data-i18n="priv.title">數值隱私</span>
                             <span class="d" data-i18n="priv.desc">隱藏／顯示金額</span>
                         </div>
-                        <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                        <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
                         <div class="flex items-center justify-between gap-3 mb-3">
@@ -4083,7 +4046,7 @@
                             <span class="t c-gold" data-i18n="alloc.title">資產配置目標</span>
                             <span class="d" data-i18n="alloc.desc">股票／黃金目標占比（%）</span>
                         </div>
-                        <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                        <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
                         <p class="text-xs text-muted mb-3">兩項合計建議為 100；用於與現況對比。</p>
@@ -4101,7 +4064,7 @@
                             <span class="t c-gold" data-i18n="pwd.title">管理密碼</span>
                             <span class="d" data-i18n="pwd.desc">解除數值遮罩用</span>
                         </div>
-                        <span class="settings-fold-chevron" aria-hidden="true">▾</span>
+                        <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
                         <p class="text-xs text-muted mb-3">用於解除數值遮罩；修改後請記住新密碼。</p>
@@ -4114,7 +4077,11 @@
                     </div>
                 </details>
             </div>
+            </div>
         </div>
+
+    </div>
+    </div>
     </div>
 
     <div id="stock-edit-modal" class="fixed inset-0 z-[102] hidden flex-col items-stretch overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="stock-edit-modal-title" onclick="if(event.target===this)closeStockEditModal()">
@@ -4161,6 +4128,20 @@
         </div>
     </div>
 
+    <div id="div-alert-modal" class="fixed inset-0 z-[104] hidden flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="div-alert-title" onclick="if(event.target===this)closeDivAlertModal()">
+        <div class="card max-w-xl w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-3 mb-2">
+                <h2 id="div-alert-title" class="stat-label c-sage">本月除息</h2>
+                <button type="button" class="stat-close" onclick="closeDivAlertModal()">關閉</button>
+            </div>
+            <p id="div-alert-lead" class="text-[12px] text-muted mb-3"></p>
+            <div id="div-alert-list" class="div-alert-list"></div>
+            <div class="div-alert-actions">
+                <button type="button" id="div-alert-notify" class="hidden btn-surface px-4 py-2 rounded-xl text-xs font-bold" onclick="enableDivPayNotify()">開啟桌面通知</button>
+                <button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="closeDivAlertModal()">知道了</button>
+            </div>
+        </div>
+    </div>
     <div id="clear-data-modal" class="fixed inset-0 z-[103] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="clear-data-modal-title" onclick="if(event.target===this)closeClearDataModal()">
         <div class="card max-w-sm w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
             <h2 id="clear-data-modal-title" class="stat-label mb-2 c-loss">清除全部資料</h2>
@@ -4170,36 +4151,6 @@
                 <button type="button" onclick="closeClearDataModal()" class="flex-1 btn-ghost py-3 rounded-xl font-bold text-sm">取消</button>
                 <button type="button" onclick="submitClearDataPassword()" class="flex-1 py-3 rounded-xl font-bold text-sm text-white" style="background: var(--loss)">確認清除</button>
             </div>
-        </div>
-    </div>
-
-    <div id="greeting-modal" class="fixed inset-0 z-[104] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="greeting-modal-title" onclick="if(event.target===this)closeGreetingModal()">
-        <div class="card greet-modal-card w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-3 mb-4">
-                <div>
-                    <h2 id="greeting-modal-title" class="stat-label mb-1">今日速覽</h2>
-                    <p class="text-[11px] text-muted">最後買入至今漲跌，以及總資產近 30 日變化</p>
-                </div>
-                <button type="button" onclick="closeGreetingModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
-            </div>
-            <div class="space-y-2.5">
-                <div class="greet-row is-stock">
-                    <div class="greet-kicker c-stock">股票</div>
-                    <div class="greet-main" id="greet-stock-pct">--</div>
-                    <div class="greet-sub" id="greet-stock-sub"></div>
-                </div>
-                <div class="greet-row is-gold">
-                    <div class="greet-kicker c-gold">黃金</div>
-                    <div class="greet-main" id="greet-gold-pct">--</div>
-                    <div class="greet-sub" id="greet-gold-sub"></div>
-                </div>
-                <div class="greet-row">
-                    <div class="greet-kicker" id="greet-day-kicker">總資產 · 近 30 日</div>
-                    <div class="greet-main" id="greet-day-pct">--</div>
-                    <div class="greet-sub" id="greet-day-sub"></div>
-                </div>
-            </div>
-            <button type="button" onclick="closeGreetingModal()" class="w-full mt-4 btn-primary py-3 rounded-xl font-bold text-sm">知道了</button>
         </div>
     </div>
 
@@ -4214,10 +4165,11 @@
     <script>
         const K_STK = 'WV20_STK', K_GLD = 'WV20_GLD', K_PRC = 'WV20_PRC', K_PRC_META = 'WV20_PRC_META', K_PWD = 'WV20_PWD', K_PRIV = 'WV20_PRIV';
         const K_COLL = 'WV20_COLL', K_STK_SELL = 'WV20_STK_SELL', K_GLD_SELL = 'WV20_GLD_SELL', K_COLL_SELL = 'WV20_COLL_SELL', K_INC = 'WV20_INC';
-        const K_ALLOC = 'WV20_ALLOC', K_CODES = 'WV20_CODES', K_BIRTH = 'WV20_BIRTH', K_CASH = 'WV20_CASH', K_GOAL = 'WV20_GOAL', K_ASSET = 'WV20_ASSET';
-        const K_DIV_LAST = 'WV20_DIV_LAST', K_DIV_CACHE = 'WV20_DIV_CACHE', K_DIV_META = 'WV20_DIV_META';
+        const K_ALLOC = 'WV20_ALLOC', K_CODES = 'WV20_CODES', K_BIRTH = 'WV20_BIRTH', K_CASH = 'WV20_CASH', K_GOAL = 'WV20_GOAL', K_SALARY = 'WV20_SALARY', K_ASSET = 'WV20_ASSET';
+        const K_DIV_LAST = 'WV20_DIV_LAST', K_DIV_CACHE = 'WV20_DIV_CACHE', K_DIV_META = 'WV20_DIV_META', K_DIV_ALERT = 'WV20_DIV_ALERT';
         const DIV_STALE_MS = 12 * 60 * 60 * 1000;
         const K_WORTH_SNAP = 'WV20_WORTH_SNAP';
+        const K_GREET_PX = 'WV20_GREET_PX';
         const I18N = {
                 'app.title': '資產管理',
                 'header.kicker': 'Portfolio',
@@ -4356,15 +4308,6 @@
         if (!assetOn.stock && !assetOn.gold) assetOn = { ...defaultAssets };
         let allocTargets = { ...defaultAlloc, ...JSON.parse(localStorage.getItem(K_ALLOC) || '{}') };
         allocTargets.coll = 0;
-        let peerBirthYear = parseInt(localStorage.getItem(K_BIRTH) || '', 10) || 0;
-        let peerCash = num(localStorage.getItem(K_CASH) || 0);
-        let goalPlan = (function() {
-            try {
-                const o = JSON.parse(localStorage.getItem(K_GOAL) || '{}');
-                return (o && typeof o === 'object') ? o : {};
-            } catch (e) { return {}; }
-        })();
-        if (goalPlan.reinvest == null) goalPlan.reinvest = true;
         if ((num(allocTargets.stock) + num(allocTargets.gold)) === 0) {
             allocTargets.stock = 50; allocTargets.gold = 50;
         }
@@ -4474,181 +4417,6 @@
             const tV = (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0);
             return { sV, gV, tV, goldTWD_g };
         }
-        function recDateMs(r) {
-            const d = new Date(r && r.date);
-            return isNaN(d.getTime()) ? 0 : d.getTime();
-        }
-        function lastStockBuy() {
-            let best = null, bestT = -1, bestI = -1;
-            stockRecs.forEach((r, i) => {
-                if ((r.type || 'buy') !== 'buy') return;
-                if (!r.code || num(r.buyPrice) <= 0) return;
-                const t = recDateMs(r);
-                if (t > bestT || (t === bestT && i > bestI)) {
-                    best = r; bestT = t; bestI = i;
-                }
-            });
-            return best;
-        }
-        function lastGoldBuy() {
-            let best = null, bestT = -1, bestI = -1;
-            goldRecs.forEach((r, i) => {
-                const t = recDateMs(r);
-                if (t > bestT || (t === bestT && i > bestI)) {
-                    best = r; bestT = t; bestI = i;
-                }
-            });
-            return best;
-        }
-        function pctFrom(from, to) {
-            if (!(from > 0) || to == null || !isFinite(Number(to))) return null;
-            return ((Number(to) - from) / from) * 100;
-        }
-        function fmtGreetPct(p) {
-            if (p == null || !isFinite(p)) return '—';
-            return (p > 0 ? '+' : '') + p.toFixed(2) + '%';
-        }
-        function fmtGreetMoney(n) {
-            if (isPrivacyMode) return '****';
-            return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
-        }
-        function localDateKey(d) {
-            const x = d || new Date();
-            return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-        }
-        function shiftLocalDateKey(deltaDays, fromKey) {
-            const d = fromKey ? new Date(fromKey + 'T12:00:00') : new Date();
-            d.setDate(d.getDate() + deltaDays);
-            return localDateKey(d);
-        }
-        function daysBetweenKeys(a, b) {
-            const da = new Date(String(a) + 'T12:00:00');
-            const db = new Date(String(b) + 'T12:00:00');
-            return Math.round((db - da) / 86400000);
-        }
-        function fmtGreetDate(key) {
-            const m = String(key || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            return m ? (Number(m[2]) + '/' + Number(m[3])) : String(key || '');
-        }
-        function loadWorthSnaps() {
-            try {
-                const o = JSON.parse(localStorage.getItem(K_WORTH_SNAP) || '{}');
-                return (o && typeof o === 'object') ? o : {};
-            } catch (e) { return {}; }
-        }
-        function worthSnapOnOrBefore(snaps, dateKey, beforeKey) {
-            const keys = Object.keys(snaps).filter((k) => k <= dateKey && (!beforeKey || k < beforeKey)).sort();
-            if (!keys.length) return null;
-            const k = keys[keys.length - 1];
-            return { date: k, worth: num((snaps[k] || {}).worth) };
-        }
-        function greetingWorthBaseline(snaps, todayKey) {
-            const target = shiftLocalDateKey(-30, todayKey);
-            let prev = worthSnapOnOrBefore(snaps, target, todayKey);
-            if (!prev || !(prev.worth > 0)) prev = worthSnapOnOrBefore(snaps, shiftLocalDateKey(-1, todayKey), todayKey);
-            return prev && prev.worth > 0 ? prev : null;
-        }
-        function saveWorthSnap(worth) {
-            if (!isFinite(Number(worth))) return;
-            if (!(stockRecs.length || goldRecs.length || Number(worth) > 0)) return;
-            const snaps = loadWorthSnaps();
-            const today = localDateKey();
-            snaps[today] = { worth: Number(worth), at: new Date().toISOString() };
-            Object.keys(snaps).sort().slice(0, Math.max(0, Object.keys(snaps).length - 400)).forEach((k) => { delete snaps[k]; });
-            localStorage.setItem(K_WORTH_SNAP, JSON.stringify(snaps));
-        }
-        function setGreetPct(el, p) {
-            if (!el) return;
-            el.textContent = fmtGreetPct(p);
-            el.classList.remove('c-gain', 'c-drop');
-            if (p != null && isFinite(p) && p !== 0) el.classList.add(p > 0 ? 'c-gain' : 'c-drop');
-        }
-        function fillGreetingModal() {
-            const worth = computeAssetWorth();
-            const snaps = loadWorthSnaps();
-            const today = localDateKey();
-
-            const stockBuy = lastStockBuy();
-            const stockPctEl = document.getElementById('greet-stock-pct');
-            const stockSubEl = document.getElementById('greet-stock-sub');
-            if (!stockBuy) {
-                setGreetPct(stockPctEl, null);
-                if (stockSubEl) stockSubEl.textContent = '尚無股票買入紀錄';
-            } else {
-                const code = String(stockBuy.code || '').toUpperCase();
-                const buyP = num(stockBuy.buyPrice);
-                const nowP = marketPrices[code] != null ? num(marketPrices[code]) : null;
-                const pct = nowP != null && nowP > 0 ? pctFrom(buyP, nowP) : null;
-                setGreetPct(stockPctEl, pct);
-                if (stockSubEl) {
-                    if (nowP == null || !(nowP > 0)) {
-                        stockSubEl.textContent = '最後買入 ' + code + '（' + (stockBuy.date || '—') + '）· 尚無現價，請先刷新';
-                    } else {
-                        stockSubEl.textContent = '最後買入 ' + code + '（' + (stockBuy.date || '—') + '）· 買入 ' + fmtGreetMoney(buyP) + ' → 現價 ' + fmtGreetMoney(nowP);
-                    }
-                }
-            }
-
-            const goldBuy = lastGoldBuy();
-            const goldPctEl = document.getElementById('greet-gold-pct');
-            const goldSubEl = document.getElementById('greet-gold-sub');
-            if (!goldBuy) {
-                setGreetPct(goldPctEl, null);
-                if (goldSubEl) goldSubEl.textContent = '尚無黃金買入紀錄';
-            } else {
-                const grams = goldToGrams(goldBuy.weight, goldBuy.unit);
-                let buyG = num(goldBuy.buyPriceG);
-                if (!(buyG > 0) && grams > 0 && num(goldBuy.cost) > 0) buyG = num(goldBuy.cost) / grams;
-                const nowG = worth.goldTWD_g;
-                const pct = nowG > 0 && buyG > 0 ? pctFrom(buyG, nowG) : null;
-                setGreetPct(goldPctEl, pct);
-                if (goldSubEl) {
-                    if (!(nowG > 0)) {
-                        goldSubEl.textContent = '最後買入（' + (goldBuy.date || '—') + '）· 尚無金價，請先刷新';
-                    } else if (!(buyG > 0)) {
-                        goldSubEl.textContent = '最後買入（' + (goldBuy.date || '—') + '）· 未填購入金價，無法比較';
-                    } else {
-                        goldSubEl.textContent = '最後買入（' + (goldBuy.date || '—') + '）· 購入 ' + fmtGreetMoney(buyG) + '／公克 → 現價 ' + fmtGreetMoney(nowG);
-                    }
-                }
-            }
-
-            const dayPctEl = document.getElementById('greet-day-pct');
-            const daySubEl = document.getElementById('greet-day-sub');
-            const dayKickerEl = document.getElementById('greet-day-kicker');
-            const prev = greetingWorthBaseline(snaps, today);
-            if (!prev || !(prev.worth > 0)) {
-                setGreetPct(dayPctEl, null);
-                if (dayKickerEl) dayKickerEl.textContent = '總資產 · 近 30 日';
-                if (daySubEl) daySubEl.textContent = '尚無對照紀錄。已開始記錄今日淨值，之後開啟即可看近 30 日變化。';
-            } else {
-                const pct = pctFrom(prev.worth, worth.tV);
-                const n = Math.max(1, daysBetweenKeys(prev.date, today));
-                setGreetPct(dayPctEl, pct);
-                if (dayKickerEl) dayKickerEl.textContent = n <= 1 ? '總資產 · 昨至今' : ('總資產 · 近 ' + n + ' 日');
-                let verb = '持平';
-                if (pct > 0.005) verb = '成長';
-                else if (pct < -0.005) verb = '減少';
-                if (daySubEl) {
-                    daySubEl.textContent = '較 ' + fmtGreetDate(prev.date) + ' ' + verb
-                        + (isPrivacyMode ? '' : (' · ' + fmtGreetMoney(prev.worth) + ' → ' + fmtGreetMoney(worth.tV)));
-                }
-            }
-            saveWorthSnap(worth.tV);
-        }
-        function openGreetingModal() {
-            fillGreetingModal();
-            const el = document.getElementById('greeting-modal');
-            if (!el) return;
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-        function closeGreetingModal() {
-            const el = document.getElementById('greeting-modal');
-            if (!el) return;
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
 
         function collectStockCodes() {
             const set = new Set(stockCodes.map(c => String(c).toUpperCase()).filter(Boolean));
@@ -4690,7 +4458,7 @@
             } else el.value = '';
             syncCodePicker(el);
         }
-        const CODE_SELECT_IDS = { 'market-code': 1, 'stock-code': 1, 'stock-sell-code': 1, 'es-stock-code': 1, 'div-code': 1, 'goal-code': 1 };
+        const CODE_SELECT_IDS = { 'market-code': 1, 'stock-code': 1, 'stock-sell-code': 1, 'es-stock-code': 1, 'div-code': 1 };
         function isCodeSelect(el) { return !!(el && CODE_SELECT_IDS[el.id]); }
         let codePickState = null;
         function enhanceAllSelects() {
@@ -5108,13 +4876,11 @@
             const sellEl = document.getElementById('stock-sell-code');
             const esEl = document.getElementById('es-stock-code');
             const divEl = document.getElementById('div-code');
-            const goalEl = document.getElementById('goal-code');
             fillOneCodeSelect('market-code', p.market != null ? p.market : (mEl ? mEl.value : ''));
             fillOneCodeSelect('stock-code', p.stock != null ? p.stock : (sEl ? sEl.value : ''));
             fillOneCodeSelect('stock-sell-code', p.sell != null ? p.sell : (sellEl ? sellEl.value : ''));
             fillOneCodeSelect('es-stock-code', p.es != null ? p.es : (esEl ? esEl.value : ''));
             fillOneCodeSelect('div-code', p.div != null ? p.div : (divEl && divEl.value ? divEl.value : lastDivCode));
-            fillOneCodeSelect('goal-code', p.goal != null ? p.goal : (goalEl && goalEl.value ? goalEl.value : (goalPlan && goalPlan.code) || ''));
         }
         function promptAddStockCode(targetId) {
             const raw = prompt(t('prompt.addCode'));
@@ -5126,8 +4892,7 @@
                 stock: targetId === 'stock-code' ? c : undefined,
                 sell: targetId === 'stock-sell-code' ? c : undefined,
                 es: targetId === 'es-stock-code' ? c : undefined,
-                div: targetId === 'div-code' ? c : undefined,
-                goal: targetId === 'goal-code' ? c : undefined
+                div: targetId === 'div-code' ? c : undefined
             });
             const el = document.getElementById(targetId);
             if (el) {
@@ -5135,7 +4900,6 @@
                 syncCodePicker(el);
             }
             if (targetId === 'market-code') onMarketCodeChange();
-            if (targetId === 'goal-code') onGoalCodeChange(true);
         }
         function manageStockCodes() {
             const list = collectStockCodes();
@@ -5538,7 +5302,7 @@
             document.body.classList.toggle('asset-off-stock', !stockOn);
             document.body.classList.toggle('asset-off-gold', !goldOn);
             document.body.classList.toggle('asset-single', stockOn !== goldOn);
-            document.querySelectorAll('.app-nav-btn[data-view="stock"], .app-nav-btn[data-view="peer"]').forEach((btn) => {
+            document.querySelectorAll('.app-nav-btn[data-view="stock"]').forEach((btn) => {
                 btn.classList.toggle('is-asset-off', !stockOn);
             });
             document.querySelectorAll('.app-nav-btn[data-view="gold"]').forEach((btn) => {
@@ -5606,37 +5370,25 @@
         }
 
         function openSettingsModal() {
-            const el = document.getElementById('settings-modal');
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-            ['pwd-current', 'pwd-new', 'pwd-new2'].forEach(id => { document.getElementById(id).value = ''; });
+            ['pwd-current', 'pwd-new', 'pwd-new2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             syncIncludeToUI();
             syncAllocToUI();
             syncAssetToUI();
             initSettingsAccordion();
         }
         function closeSettingsModal() {
-            const el = document.getElementById('settings-modal');
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-            ['pwd-current', 'pwd-new', 'pwd-new2'].forEach(id => { document.getElementById(id).value = ''; });
+            ['pwd-current', 'pwd-new', 'pwd-new2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             const ta = document.getElementById('import-json-text');
             if (ta) ta.value = '';
         }
         function initSettingsAccordion() {
-            const root = document.querySelector('.settings-accordion');
-            if (!root || root._accordionBound) return;
-            root._accordionBound = true;
-            root.addEventListener('toggle', (e) => {
-                const t = e.target;
-                if (!t || t.tagName !== 'DETAILS') return;
-                if (!t.classList.contains('settings-fold')) return;
-                if (t.parentElement !== root) return;
-                if (!t.open) return;
-                Array.prototype.forEach.call(root.children, (d) => {
-                    if (d !== t && d.tagName === 'DETAILS') d.open = false;
-                });
-            });
+            /* Full-page settings: allow multiple sections open so the layout stays filled. */
         }
         function submitChangePassword() {
             const cur = document.getElementById('pwd-current').value;
@@ -5714,12 +5466,11 @@
             Object.keys(divHistoryCache).forEach(k => { delete divHistoryCache[k]; });
             Object.keys(divFetchAt).forEach(k => { delete divFetchAt[k]; });
             lastDivCode = '';
+            divAlertHoldKey = null;
+            divAlertItems = [];
             isPrivacyMode = true;
             persistPrivacyMode();
-            peerBirthYear = 0;
-            peerCash = 0;
-            goalPlan = { reinvest: true };
-            [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_BIRTH, K_CASH, K_GOAL, K_WORTH_SNAP].forEach(k => localStorage.removeItem(k));
+            [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_DIV_ALERT, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP, K_GREET_PX].forEach(k => localStorage.removeItem(k));
             saveAll();
             try { clearStockForm(); } catch (e) {}
             try { clearGoldForm(); } catch (e) {}
@@ -5766,16 +5517,14 @@
         }
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-            const greetM = document.getElementById('greeting-modal');
+            const divAlertM = document.getElementById('div-alert-modal');
             const editM = document.getElementById('stock-edit-modal');
             const clearM = document.getElementById('clear-data-modal');
             const p = document.getElementById('privacy-modal');
-            const s = document.getElementById('settings-modal');
-            if (greetM && !greetM.classList.contains('hidden')) closeGreetingModal();
+            if (divAlertM && !divAlertM.classList.contains('hidden')) closeDivAlertModal();
             else if (editM && !editM.classList.contains('hidden')) closeStockEditModal();
             else if (clearM && !clearM.classList.contains('hidden')) closeClearDataModal();
-            else if (!p.classList.contains('hidden')) closePrivacyPasswordModal();
-            else if (!s.classList.contains('hidden')) closeSettingsModal();
+            else if (p && !p.classList.contains('hidden')) closePrivacyPasswordModal();
         });
 
         function fNum(val, isPrice = true) {
@@ -5805,677 +5554,13 @@
             el.textContent = next;
             popEl(el);
         }
-        function dgbasAnnualSave(age) {
-            if (age < 30) return 94242;
-            if (age < 35) return 121318;
-            if (age < 40) return 124164;
-            if (age < 45) return 106182;
-            if (age < 55) return 114230;
-            if (age < 65) return 138754;
-            return 61606;
+
+        function daysBetweenKeys(a, b) {
+            const da = new Date(String(a) + 'T12:00:00');
+            const db = new Date(String(b) + 'T12:00:00');
+            return Math.round((db - da) / 86400000);
         }
-        function dgbasAgeBand(age) {
-            if (age < 30) return '未滿 30 歲';
-            if (age < 35) return '30–34 歲';
-            if (age < 40) return '35–39 歲';
-            if (age < 45) return '40–44 歲';
-            if (age < 55) return '45–54 歲';
-            if (age < 65) return '55–64 歲';
-            return '65 歲以上';
-        }
-        function dgbasPeerAccum(age) {
-            if (age < 22) return 0;
-            let s = 0;
-            for (let a = 22; a < age; a++) s += dgbasAnnualSave(a);
-            return s;
-        }
-        function syncPeerCompareToUI() {
-            const b = document.getElementById('peer-birth');
-            const c = document.getElementById('peer-cash');
-            if (b) b.value = peerBirthYear > 1900 ? peerBirthYear : '';
-            if (c) c.value = peerCash > 0 ? peerCash : '';
-        }
-        function savePeerCompare() {
-            const bEl = document.getElementById('peer-birth');
-            const cEl = document.getElementById('peer-cash');
-            const y = parseInt((bEl && bEl.value) || '', 10);
-            peerBirthYear = (y >= 1930 && y <= 2020) ? y : 0;
-            peerCash = Math.max(0, num(cEl && cEl.value));
-            if (peerBirthYear) localStorage.setItem(K_BIRTH, String(peerBirthYear));
-            else localStorage.removeItem(K_BIRTH);
-            if (peerCash > 0) localStorage.setItem(K_CASH, String(peerCash));
-            else localStorage.removeItem(K_CASH);
-            updateUI();
-        }
-        function renderPeerCompare(assetWorth) {
-            const empty = document.getElementById('peer-compare-empty');
-            const body = document.getElementById('peer-compare-body');
-            if (!empty || !body) return;
-            syncPeerCompareToUI();
-            const yearNow = new Date().getFullYear();
-            const age = peerBirthYear ? (yearNow - peerBirthYear) : 0;
-            if (!age || age < 18 || age > 100) {
-                empty.classList.remove('hidden');
-                body.classList.add('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
-            body.classList.remove('hidden');
-            const peer = dgbasPeerAccum(age);
-            const mine = num(assetWorth) + num(peerCash);
-            const ratio = peer > 0 ? mine / peer : 0;
-            const gap = mine - peer;
-            const annual = dgbasAnnualSave(age);
-            const band = dgbasAgeBand(age);
-            document.getElementById('peer-you').innerText = fNum(mine);
-            document.getElementById('peer-base').innerText = fNum(peer);
-            document.getElementById('peer-ratio').innerText = isPrivacyMode ? '****' : (peer > 0 ? (ratio.toFixed(2) + ' 倍') : '--');
-            const gapEl = document.getElementById('peer-gap');
-            if (isPrivacyMode) gapEl.innerText = '****';
-            else if (gap >= 0) gapEl.innerText = '高於推估 ' + fNum(gap);
-            else gapEl.innerText = '低於推估 ' + fNum(-gap);
-            const maxV = Math.max(mine, peer, 1);
-            document.getElementById('peer-you-bar').style.width = Math.min(100, (mine / maxV) * 100) + '%';
-            document.getElementById('peer-base-bar').style.width = Math.min(100, (peer / maxV) * 100) + '%';
-            document.getElementById('peer-you-bar-lab').innerText = fNum(mine);
-            document.getElementById('peer-base-bar-lab').innerText = fNum(peer);
-            let pos = '接近同齡推估';
-            if (ratio >= 2) pos = '明顯高於同齡推估';
-            else if (ratio >= 1) pos = '高於同齡推估';
-            else if (ratio < 0.7) pos = '低於同齡推估';
-            document.getElementById('peer-note').textContent =
-                '以 ' + age + ' 歲（' + band + '）計算：該組每人年儲蓄約 ' +
-                Math.round(annual).toLocaleString('zh-TW') +
-                ' 元。基準＝自 22 歲起每年存下同齡平均值、不含投資報酬與買房等支出。資料來源：行政院主計總處《113 年家庭收支調查》。' +
-                (isPrivacyMode ? '' : '　目前屬於「' + pos + '」。');
-        }
-        function syncGoalReinvestBtns() {
-            const on = !!goalPlan.reinvest;
-            const a = document.getElementById('goal-reinvest-on');
-            const b = document.getElementById('goal-reinvest-off');
-            if (a) a.classList.toggle('is-on', on);
-            if (b) b.classList.toggle('is-on', !on);
-        }
-        function setGoalReinvest(on) {
-            goalPlan.reinvest = !!on;
-            syncGoalReinvestBtns();
-            saveGoalPlan();
-            renderGoalCalc();
-        }
-        function syncGoalFormToUI() {
-            const set = (id, v) => {
-                const el = document.getElementById(id);
-                if (el && (v != null && v !== '')) el.value = v;
-            };
-            if (goalPlan.code) {
-                refreshCodeSelects({ goal: goalPlan.code });
-                const el = document.getElementById('goal-code');
-                if (el) { el.value = goalPlan.code; syncCodePicker(el); }
-            }
-            set('goal-now', goalPlan.now);
-            if (!goalPlan.unit) set('goal-target', goalPlan.target);
-            set('goal-price', goalPlan.price);
-            set('goal-dps', goalPlan.dps);
-            set('goal-monthly', goalPlan.monthly);
-            syncGoalReinvestBtns();
-        }
-        function saveGoalPlan() {
-            const g = (id) => (document.getElementById(id) || {}).value;
-            goalPlan = {
-                code: String(g('goal-code') || '').toUpperCase().trim(),
-                now: g('goal-now'),
-                target: g('goal-target'),
-                price: g('goal-price'),
-                dps: g('goal-dps'),
-                monthly: g('goal-monthly'),
-                reinvest: !!goalPlan.reinvest
-            };
-            try { localStorage.setItem(K_GOAL, JSON.stringify(goalPlan)); } catch (e) {}
-        }
-        let goalDpsMeta = { years: [], avgYield: 0, avgCash: 0, typical: 0 };
-        let goalDivEvents = [];
-        const goalDivFetchAt = {};
-        const GOAL_DIV_STALE_MS = 6 * 60 * 60 * 1000;
-        function cashDivYearRows(events) {
-            const byDate = {};
-            (events || []).forEach(e => {
-                const cash = num(e.cash);
-                const cashEx = String(e.cashEx || '').slice(0, 10);
-                if (!(cash > 0) || cashEx.length < 8) return;
-                const before = num(e.beforeCash) > 0 ? num(e.beforeCash) : 0;
-                const prev = byDate[cashEx];
-                if (!prev || cash > prev.cash) byDate[cashEx] = { cash, before };
-                else if (prev && !(prev.before > 0) && before > 0) prev.before = before;
-            });
-            const byYear = {};
-            Object.keys(byDate).forEach(cashEx => {
-                const y = Number(cashEx.slice(0, 4));
-                if (!y) return;
-                const rec = byDate[cashEx];
-                if (!byYear[y]) byYear[y] = { year: y, cash: 0, count: 0, beforeSum: 0, beforeN: 0, yield: 0 };
-                byYear[y].cash += rec.cash;
-                byYear[y].count += 1;
-                if (rec.before > 0) {
-                    byYear[y].beforeSum += rec.before;
-                    byYear[y].beforeN += 1;
-                }
-            });
-            return Object.keys(byYear).map(Number).sort((a, b) => a - b).map(y => {
-                const r = byYear[y];
-                const avgBefore = r.beforeN ? r.beforeSum / r.beforeN : 0;
-                r.yield = (r.cash > 0 && avgBefore > 0) ? r.cash / avgBefore : 0;
-                return r;
-            });
-        }
-        function typicalCashDivCount(yearRows, thisYear) {
-            const recent = (yearRows || []).filter(r => r.year < thisYear).slice(-3).map(r => r.count);
-            if (!recent.length) return 0;
-            const freq = {};
-            let best = 0, bestN = -1;
-            recent.forEach(c => {
-                freq[c] = (freq[c] || 0) + 1;
-                if (freq[c] > bestN || (freq[c] === bestN && c > best)) {
-                    bestN = freq[c];
-                    best = c;
-                }
-            });
-            return best;
-        }
-        function completeCashDivYears(events) {
-            const rows = cashDivYearRows(events);
-            if (!rows.length) return { complete: [], typical: 0 };
-            const thisYear = new Date().getFullYear();
-            const typical = typicalCashDivCount(rows, thisYear);
-            const minCount = typical >= 2 ? Math.ceil(typical / 2) : 1;
-            let complete = rows.filter(r => {
-                if (!(r.cash > 0) || r.count < minCount) return false;
-                if (r.year < thisYear) return true;
-                return typical > 0 && r.count >= typical;
-            });
-            if (!complete.length) complete = rows.filter(r => r.year < thisYear && r.cash > 0);
-            if (!complete.length) complete = rows.slice(-1);
-            return { complete, typical };
-        }
-        function goalDivStatsFromEvents(events) {
-            const { complete, typical } = completeCashDivYears(events);
-            const yieldRows = complete.filter(r => r.yield > 0);
-            const avgYield = yieldRows.length
-                ? yieldRows.reduce((s, r) => s + r.yield, 0) / yieldRows.length
-                : 0;
-            const avgCash = complete.length
-                ? complete.reduce((s, r) => s + r.cash, 0) / complete.length
-                : 0;
-            const years = (yieldRows.length ? yieldRows : complete).map(r => r.year);
-            goalDpsMeta = { years, avgYield, avgCash, typical };
-            return goalDpsMeta;
-        }
-        function autoGoalDps(price) {
-            if (goalDpsMeta.avgYield > 0 && price > 0) return price * goalDpsMeta.avgYield;
-            return goalDpsMeta.avgCash || 0;
-        }
-        function updateGoalDpsHint() {
-            const el = document.getElementById('goal-dps-hint');
-            if (!el) return;
-            const ys = (goalDpsMeta && goalDpsMeta.years) || [];
-            const yTxt = !ys.length ? ''
-                : (ys.length === 1 ? (ys[0] + ' 年') : (ys[0] + '–' + ys[ys.length - 1] + ' 共 ' + ys.length + ' 年'));
-            if (goalDpsMeta.avgYield > 0) {
-                el.textContent = '平均殖利率 ' + (goalDpsMeta.avgYield * 100).toFixed(2) + '%' + (yTxt ? '（' + yTxt + '）' : '');
-                return;
-            }
-            if (yTxt && goalDpsMeta.avgCash > 0) {
-                el.textContent = yTxt + '平均配息';
-                return;
-            }
-            el.textContent = '';
-        }
-        function onGoalDpsInput() {
-            const hint = document.getElementById('goal-dps-hint');
-            if (hint && (goalDpsMeta.avgYield > 0 || goalDpsMeta.avgCash > 0)) {
-                const cur = num(document.getElementById('goal-dps') && document.getElementById('goal-dps').value);
-                const price = num(document.getElementById('goal-price') && document.getElementById('goal-price').value);
-                const auto = Math.round(autoGoalDps(price) * 10000) / 10000;
-                if (auto > 0 && Math.abs(cur - auto) > 1e-9) hint.textContent = '已手動調整';
-                else updateGoalDpsHint();
-            }
-            saveGoalPlan();
-            renderGoalCalc();
-        }
-        function onGoalPriceInput() {
-            saveGoalPlan();
-            if (goalDivEvents && goalDivEvents.length) applyGoalDpsFromEvents(goalDivEvents);
-            else renderGoalCalc();
-        }
-        function applyGoalDpsFromEvents(events, code) {
-            const cur = stripTwStockCode((document.getElementById('goal-code') || {}).value);
-            if (code && cur && cur !== stripTwStockCode(code)) return 0;
-            goalDivEvents = events || [];
-            goalDivStatsFromEvents(goalDivEvents);
-            const price = num(document.getElementById('goal-price') && document.getElementById('goal-price').value);
-            const dps = autoGoalDps(price);
-            const dpsEl = document.getElementById('goal-dps');
-            if (dpsEl && dps > 0) dpsEl.value = String(Math.round(dps * 10000) / 10000);
-            updateGoalDpsHint();
-            saveGoalPlan();
-            renderGoalCalc();
-            return dps;
-        }
-        async function refreshGoalDps(code) {
-            const c = stripTwStockCode(code);
-            if (!c) {
-                goalDpsMeta = { years: [], avgYield: 0, avgCash: 0, typical: 0 };
-                goalDivEvents = [];
-                updateGoalDpsHint();
-                return;
-            }
-            let events = [];
-            if (typeof flattenDivEvents === 'function' && divHistoryCache[c]) {
-                events = flattenDivEvents(divHistoryCache[c]);
-            }
-            if (events.length) applyGoalDpsFromEvents(events, c);
-            const hasBefore = events.some(e => num(e.beforeCash) > 0);
-            const stale = !goalDivFetchAt[c] || (Date.now() - goalDivFetchAt[c] > GOAL_DIV_STALE_MS);
-            if (!looksLikeTwStock(c) || (!stale && events.length && hasBefore)) return;
-            const hint = document.getElementById('goal-dps-hint');
-            if (hint && !events.length) hint.textContent = '載入股利中…';
-            try {
-                const start = String(new Date().getFullYear() - 8) + '-01-01';
-                const [policy, results] = await Promise.all([
-                    fetchFinMindDataset('TaiwanStockDividend', c, start),
-                    fetchFinMindDataset('TaiwanStockDividendResult', c, start)
-                ]);
-                events = policyToLightEvents(policy, results);
-                goalDivFetchAt[c] = Date.now();
-                applyGoalDpsFromEvents(events, c);
-            } catch (e) {
-                if (!events.length && hint) hint.textContent = '股利資料載入失敗';
-            }
-        }
-        function monthDivFromShares(shares, annualDps) {
-            return annualDps > 0 ? shares * annualDps / 12 : 0;
-        }
-        function simulateGoalPath(shares, targetMonthly, price, annualDps, monthly, reinvest) {
-            const labels = [];
-            const divSeries = [];
-            const shareSeries = [];
-            const start = new Date();
-            const addPoint = (m, s) => {
-                const d = new Date(start.getFullYear(), start.getMonth() + m, 1);
-                labels.push(d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0'));
-                divSeries.push(monthDivFromShares(s, annualDps));
-                shareSeries.push(s);
-            };
-            addPoint(0, shares);
-            if (monthDivFromShares(shares, annualDps) + 1e-9 >= targetMonthly) {
-                for (let m = 1; m <= 12; m++) addPoint(m, shares);
-                return { months: 0, labels, divSeries, shareSeries, reached: true };
-            }
-            const canBuy = monthly > 0 && price > 0;
-            const canDrip = reinvest && annualDps > 0 && price > 0 && shares > 0;
-            if (!canBuy && !canDrip) {
-                return { months: null, labels, divSeries, shareSeries, reached: false };
-            }
-            let s = shares;
-            const MAX = 600;
-            for (let m = 1; m <= MAX; m++) {
-                if (canBuy) s += monthly / price;
-                if (m % 12 === 0 && annualDps > 0) {
-                    const cash = s * annualDps;
-                    if (reinvest && price > 0) s += cash / price;
-                }
-                addPoint(m, s);
-                if (monthDivFromShares(s, annualDps) + 1e-9 >= targetMonthly) {
-                    return { months: m, labels, divSeries, shareSeries, reached: true };
-                }
-            }
-            return { months: null, labels, divSeries, shareSeries, reached: false };
-        }
-        function fmtGoalMoney(n) {
-            if (isPrivacyMode) return '****';
-            return fNum(n);
-        }
-        function destroyGoalChart() {
-            if (goalChartObj) {
-                try { goalChartObj.destroy(); } catch (e) {}
-                goalChartObj = null;
-            }
-        }
-        function resizeGoalChart() {
-            requestAnimationFrame(() => {
-                try { if (goalChartObj) goalChartObj.resize(); } catch (e) {}
-            });
-        }
-        function drawGoalPersonIcon(ctx, cx, cy, s, color) {
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(cx, cy - s * 0.28, s * 0.22, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(cx - s * 0.38, cy + s * 0.48);
-            ctx.quadraticCurveTo(cx - s * 0.38, cy + s * 0.02, cx, cy + s * 0.02);
-            ctx.quadraticCurveTo(cx + s * 0.38, cy + s * 0.02, cx + s * 0.38, cy + s * 0.48);
-            ctx.closePath();
-            ctx.fill();
-        }
-        function drawGoalMapPin(ctx, x, y) {
-            const r = 10;
-            const cy = y - 15;
-            ctx.beginPath();
-            ctx.arc(x, cy, r, 0, Math.PI * 2);
-            ctx.moveTo(x - 6.5, cy + 7.2);
-            ctx.lineTo(x, y + 1);
-            ctx.lineTo(x + 6.5, cy + 7.2);
-            ctx.closePath();
-            ctx.fillStyle = '#0a5ad4';
-            ctx.fill();
-            ctx.lineWidth = 1.6;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(x, cy, 6.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            drawGoalPersonIcon(ctx, x, cy + 0.4, 11, '#0a5ad4');
-        }
-        const goalNowMarkerPlugin = {
-            id: 'goalNowMarker',
-            afterDatasetsDraw(chart) {
-                const cfg = chart.options.plugins && chart.options.plugins.goalNowMarker;
-                if (!cfg || !cfg.enabled) return;
-                const meta = chart.getDatasetMeta(0);
-                const pt = meta && meta.data && meta.data[0];
-                const area = chart.chartArea;
-                if (!pt || !area) return;
-                const ctx = chart.ctx;
-                const x = pt.x;
-                const y = pt.y;
-                ctx.save();
-                ctx.beginPath();
-                ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = 'rgba(10, 90, 212, 0.38)';
-                ctx.lineWidth = 1.2;
-                ctx.moveTo(x, area.top);
-                ctx.lineTo(x, area.bottom);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                drawGoalMapPin(ctx, x, y);
-                const nowVal = Number(cfg.now) || 0;
-                const target = Number(cfg.target) || 0;
-                const pct = target > 0 ? Math.min(999, (nowVal / target) * 100) : 0;
-                const money = cfg.privacy ? '****' : ('NT$' + Math.round(nowVal).toLocaleString('zh-TW'));
-                const pctStr = cfg.privacy ? '****' : ((pct >= 99.95 ? '100' : (pct >= 10 ? pct.toFixed(0) : pct.toFixed(1))) + '%');
-                const text = '目前  ' + money + ' · ' + pctStr;
-                ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
-                const icon = 18;
-                const gap = 6;
-                const padL = 5;
-                const padR = 9;
-                const boxH = 26;
-                const boxW = padL + icon + gap + ctx.measureText(text).width + padR;
-                let boxX = x + 14;
-                let boxY = y - 42;
-                if (boxX + boxW > area.right - 4) boxX = Math.max(area.left + 4, x - boxW - 14);
-                if (boxY < area.top + 2) boxY = Math.min(area.bottom - boxH - 2, y + 10);
-                const r = 13;
-                ctx.beginPath();
-                if (typeof ctx.roundRect === 'function') ctx.roundRect(boxX, boxY, boxW, boxH, r);
-                else ctx.rect(boxX, boxY, boxW, boxH);
-                ctx.fillStyle = 'rgba(29, 29, 31, 0.9)';
-                ctx.fill();
-                const icx = boxX + padL + icon / 2;
-                const icy = boxY + boxH / 2;
-                ctx.beginPath();
-                ctx.arc(icx, icy, icon / 2, 0, Math.PI * 2);
-                ctx.fillStyle = '#0a5ad4';
-                ctx.fill();
-                drawGoalPersonIcon(ctx, icx, icy + 0.5, 15, '#ffffff');
-                ctx.fillStyle = '#f5f5f7';
-                ctx.textBaseline = 'middle';
-                ctx.textAlign = 'left';
-                ctx.fillText(text, boxX + padL + icon + gap, icy);
-                ctx.restore();
-            }
-        };
-        function renderGoalChart(path, targetMonthly) {
-            const canvas = document.getElementById('goalChart');
-            const wrap = document.getElementById('goal-chart-wrap');
-            if (!canvas || !path || !path.labels.length) {
-                destroyGoalChart();
-                return;
-            }
-            if (wrap) wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-            const ctx = canvas.getContext('2d');
-            if (goalChartObj) { try { goalChartObj.destroy(); } catch (e) {} }
-            const targetLine = path.labels.map(() => targetMonthly);
-            const nowDiv = Number(path.divSeries[0]) || 0;
-            const fmtAxisMoney = (v) => isPrivacyMode ? '****' : Math.round(Number(v) || 0).toLocaleString('zh-TW');
-            goalChartObj = new Chart(ctx, {
-                type: 'line',
-                plugins: [goalNowMarkerPlugin],
-                data: {
-                    labels: path.labels,
-                    datasets: [
-                        {
-                            label: '每月股息',
-                            data: path.divSeries,
-                            borderColor: '#0a5ad4',
-                            backgroundColor: 'rgba(10, 90, 212, 0.12)',
-                            borderWidth: 2.2,
-                            fill: true,
-                            tension: 0.18,
-                            pointRadius: 0,
-                            pointHoverRadius: 4,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '目標月領',
-                            data: targetLine,
-                            borderColor: '#e08600',
-                            borderWidth: 1.8,
-                            borderDash: [6, 4],
-                            fill: false,
-                            pointRadius: 0,
-                            pointHoverRadius: 0,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '持股',
-                            data: path.shareSeries,
-                            borderColor: '#86868b',
-                            borderWidth: 1.6,
-                            borderDash: [2, 3],
-                            fill: false,
-                            pointRadius: 0,
-                            pointHoverRadius: 3,
-                            yAxisID: 'y1'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    layout: { padding: { top: 28, right: 4 } },
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        goalNowMarker: {
-                            enabled: true,
-                            now: nowDiv,
-                            target: targetMonthly,
-                            privacy: !!isPrivacyMode
-                        },
-                        legend: {
-                            display: true,
-                            position: 'bottom',
-                            labels: {
-                                usePointStyle: true,
-                                pointStyleWidth: 16,
-                                padding: 10,
-                                font: { size: 11 },
-                                color: '#3a3a3c'
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => {
-                                    const name = ctx.dataset.label || '';
-                                    if (isPrivacyMode) return ' ' + name + '：****';
-                                    const v = Number(ctx.raw) || 0;
-                                    if (name === '持股') return ' ' + name + '：' + Math.round(v).toLocaleString('zh-TW') + ' 股';
-                                    return ' ' + name + '：NT$' + Math.round(v).toLocaleString('zh-TW');
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            offset: true,
-                            ticks: { maxTicksLimit: 8, color: chartInk(), font: { size: 10 } },
-                            grid: { color: 'rgba(150, 180, 255, 0.1)' }
-                        },
-                        y: {
-                            position: 'left',
-                            beginAtZero: true,
-                            title: { display: true, text: '每月股息', color: chartInk(), font: { size: 10 } },
-                            ticks: { color: chartInk(), font: { size: 10 }, callback: fmtAxisMoney },
-                            grid: { color: 'rgba(150, 180, 255, 0.1)' }
-                        },
-                        y1: {
-                            position: 'right',
-                            beginAtZero: true,
-                            title: { display: true, text: '持股（股）', color: chartInk(), font: { size: 10 } },
-                            ticks: {
-                                color: chartInk(),
-                                font: { size: 10 },
-                                callback: (v) => isPrivacyMode ? '****' : Math.round(Number(v) || 0).toLocaleString('zh-TW')
-                            },
-                            grid: { drawOnChartArea: false }
-                        }
-                    }
-                }
-            });
-            setTimeout(resizeGoalChart, 40);
-        }
-        function renderGoalCalc() {
-            const empty = document.getElementById('goal-empty');
-            const body = document.getElementById('goal-body');
-            if (!empty || !body) return;
-            const nowSh = num(document.getElementById('goal-now') && document.getElementById('goal-now').value);
-            const targetMonthly = num(document.getElementById('goal-target') && document.getElementById('goal-target').value);
-            const price = num(document.getElementById('goal-price') && document.getElementById('goal-price').value);
-            const dps = num(document.getElementById('goal-dps') && document.getElementById('goal-dps').value);
-            const monthly = num(document.getElementById('goal-monthly') && document.getElementById('goal-monthly').value);
-            if (!(targetMonthly > 0) || !(dps > 0)) {
-                empty.classList.remove('hidden');
-                body.classList.add('hidden');
-                destroyGoalChart();
-                empty.textContent = !(targetMonthly > 0)
-                    ? '請填目標月領（台幣），即可反推需存股數與完成時間。'
-                    : ((goalDpsMeta.avgYield > 0 && !(price > 0))
-                        ? '請填現價，才能用平均殖利率推估每股年配息。'
-                        : '請填每股年配息，才能從月領目標反推需存股數。');
-                return;
-            }
-            empty.classList.add('hidden');
-            body.classList.remove('hidden');
-            const targetShares = targetMonthly * 12 / dps;
-            const nowDiv = monthDivFromShares(nowSh, dps);
-            const remainDiv = Math.max(0, targetMonthly - nowDiv);
-            const remainSh = Math.max(0, targetShares - nowSh);
-            const path = simulateGoalPath(nowSh, targetMonthly, price, dps, monthly, !!goalPlan.reinvest);
-            const months = path.months;
-            const needEl = document.getElementById('goal-need-shares');
-            const lotEl = document.getElementById('goal-need-lot');
-            if (needEl) needEl.innerText = isPrivacyMode ? '****' : (Math.ceil(targetShares).toLocaleString('zh-TW') + ' 股');
-            if (lotEl) lotEl.innerText = isPrivacyMode ? '****' : ('約 ' + (targetShares / 1000).toFixed(2) + ' 張');
-            const capEl = document.getElementById('goal-need-capital');
-            const capSubEl = document.getElementById('goal-need-capital-sub');
-            if (price > 0) {
-                const needCap = targetShares * price;
-                const remainCap = remainSh * price;
-                if (capEl) capEl.innerText = fmtGoalMoney(needCap);
-                if (capSubEl) capSubEl.innerText = remainSh <= 0
-                    ? '目前持股已達標'
-                    : (isPrivacyMode ? '****' : ('還差 ' + fNum(remainCap)));
-            } else {
-                if (capEl) capEl.innerText = '--';
-                if (capSubEl) capSubEl.innerText = '請填現價';
-            }
-            document.getElementById('goal-now-div').innerText = fmtGoalMoney(nowDiv);
-            const remainDivEl = document.getElementById('goal-remain-div');
-            const remainEl = document.getElementById('goal-remain');
-            if (remainDivEl) remainDivEl.innerText = remainDiv <= 0 ? '已達標' : fmtGoalMoney(remainDiv);
-            if (remainEl) remainEl.innerText = remainSh <= 0
-                ? '可依目前持股領息'
-                : (isPrivacyMode ? '****' : ('還差 ' + Math.ceil(remainSh).toLocaleString('zh-TW') + ' 股'));
-            const eta = document.getElementById('goal-eta');
-            const etaDate = document.getElementById('goal-eta-date');
-            if (remainDiv <= 0) {
-                eta.innerText = '已達標';
-                etaDate.innerText = '目前月領已達目標';
-            } else if (months == null) {
-                eta.innerText = '無法估算';
-                etaDate.innerText = monthly > 0 ? '50 年內仍未達標' : '請填每月投入或開啟再投入';
-            } else {
-                const y = Math.floor(months / 12);
-                const mo = months % 12;
-                eta.innerText = y && mo ? (y + ' 年 ' + mo + ' 個月') : (y ? (y + ' 年') : (mo + ' 個月'));
-                const d = new Date();
-                d.setMonth(d.getMonth() + months);
-                etaDate.innerText = '約 ' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0');
-            }
-            document.getElementById('goal-mode-lab').innerText = goalPlan.reinvest ? '期間：股利再投入' : '期間：領出現金';
-            const pct = targetMonthly > 0 ? Math.min(100, (nowDiv / targetMonthly) * 100) : 0;
-            document.getElementById('goal-progress-bar').style.width = pct + '%';
-            document.getElementById('goal-progress-lab').innerText = isPrivacyMode
-                ? '****'
-                : (fNum(nowDiv) + ' / ' + fNum(targetMonthly));
-            let note = '需存股數＝目標月領 × 12 ÷ 每股年配息。預估本金＝需存股數 × 現價。1 張＝1000 股。完成時間以每月投入買進、每年配息一次估算。';
-            const dpsYears = (goalDpsMeta && goalDpsMeta.years) || [];
-            if (goalDpsMeta.avgYield > 0 && dpsYears.length) {
-                const yTxt = dpsYears.length === 1
-                    ? (dpsYears[0] + ' 年')
-                    : (dpsYears[0] + '–' + dpsYears[dpsYears.length - 1] + ' 共 ' + dpsYears.length + ' 個完整配息年');
-                note += '每股年配息＝現價 × 平均殖利率（' + yTxt + '，' + (goalDpsMeta.avgYield * 100).toFixed(2) + '%）。';
-            } else if (dpsYears.length > 1) note += '每股年配息依 ' + dpsYears[0] + '–' + dpsYears[dpsYears.length - 1] + ' 共 ' + dpsYears.length + ' 個完整配息年平均。';
-            else if (dpsYears.length === 1) note += '每股年配息依 ' + dpsYears[0] + ' 年現金股利。';
-            if (goalPlan.reinvest) note += '再投入時，年度現金股利會以現價加買股數，達標通常較快。';
-            else note += '領出現金時，股利不增加持股，達標只靠每月投入。';
-            document.getElementById('goal-note').textContent = note;
-            renderGoalChart(path, targetMonthly);
-        }
-        async function onGoalCodeChange(overwrite) {
-            const codeEl = document.getElementById('goal-code');
-            const c = rememberStockCode(codeEl && codeEl.value);
-            if (c && codeEl) {
-                codeEl.value = c;
-                syncCodePicker(codeEl);
-            }
-            if (c) {
-                const hold = (typeof getHoldingSharesByCode === 'function' ? getHoldingSharesByCode() : [])
-                    .find(h => h.code === c);
-                const nowEl = document.getElementById('goal-now');
-                if (nowEl && hold && (overwrite || !num(nowEl.value))) nowEl.value = String(Math.round(hold.shares * 1000) / 1000);
-                const priceEl = document.getElementById('goal-price');
-                if (priceEl && marketPrices[c] != null && (overwrite || !num(priceEl.value))) priceEl.value = marketPrices[c];
-                await refreshGoalDps(c);
-            } else {
-                await refreshGoalDps('');
-            }
-            saveGoalPlan();
-            renderGoalCalc();
-        }
-        function openGoalPage() {
-            refreshCodeSelects();
-            enhanceAllSelects();
-            syncGoalFormToUI();
-            if (goalPlan.code) {
-                const el = document.getElementById('goal-code');
-                if (el && !el.value) el.value = goalPlan.code;
-                onGoalCodeChange();
-            } else {
-                renderGoalCalc();
-            }
-        }
+
         function setUnrealText(id, val) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -6553,7 +5638,6 @@
                 </button>`;
             }).join('');
 
-            // trigger bar width paint after mount
             requestAnimationFrame(() => {
                 panel.querySelectorAll('.alloc-bar > i').forEach((el) => {
                     const w = el.style.width;
@@ -6700,10 +5784,8 @@
                 pill.textContent = isPrivacyMode ? t('priv.on') : t('priv.off');
                 pill.className = 'privacy-status-pill ' + (isPrivacyMode ? 'is-on' : 'is-off');
             }
-            document.getElementById('chart-area').className = isPrivacyMode ? "chart-container privacy-masked" : "chart-container";
-            const goalWrap = document.getElementById('goal-chart-wrap');
-            if (goalWrap) goalWrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-
+            const chartArea = document.getElementById('chart-area');
+            if (chartArea) chartArea.classList.toggle('privacy-masked', !!isPrivacyMode);
             const sSoldCost = sumSellBuyCost(stockSells);
             const gSoldCost = sumSellBuyCost(goldSells);
             const cSoldCost = sumSellBuyCost(collSells);
@@ -6786,13 +5868,15 @@
             renderCharts(gV, sV, cV, inc);
             if (currentView === 'overview') setTimeout(resizeOverviewCharts, 40);
             refreshCodeSelects();
-            if (currentView === 'peer') {
-                renderPeerCompare(tV);
-                renderGoalCalc();
-            }
+            if (typeof syncDivAlerts === 'function') syncDivAlerts();
         }
 
-        let trendChartObj, allocChartObj, goalChartObj;
+        let trendChartObj, allocChartObj;
+        let trendMiniCharts = [];
+        let trendPainted = false;
+        let trendEachLayout = false;
+        const TREND_WORTH = '現值';
+        const TREND_COST = '本金';
         let trendStockView = 'each';
         let allocStockView = 'total';
         let lastChartArgs = null;
@@ -6833,7 +5917,7 @@
         function resetTrendReadout() {
             const el = document.getElementById('trend-readout');
             if (!el) return;
-            el.innerHTML = '<div class="chart-readout-hint" id="trend-readout-hint">將游標移到圖表上，即可檢視當日淨值、投入與漲跌；點圖例可開關系列。</div>';
+            el.innerHTML = '<div class="chart-readout-hint" id="trend-readout-hint">將游標移到圖上，可看當天的本金、現值與收益。</div>';
         }
         function updateTrendReadout(chart, dataIndex) {
             const el = document.getElementById('trend-readout');
@@ -6851,10 +5935,10 @@
                 if (!ds || !chart.isDatasetVisible(chart.data.datasets.indexOf(ds))) return null;
                 return Number(ds.data[dataIndex]) || 0;
             };
-            const worth = findVal(t('chart.totalWorth'));
-            const cost = findVal(t('chart.totalCost'));
+            const worth = findVal(TREND_WORTH);
+            const cost = findVal(TREND_COST);
             const prevWorth = dataIndex > 0 ? (() => {
-                const ds = chart.data.datasets.find((d) => d.label === t('chart.totalWorth'));
+                const ds = chart.data.datasets.find((d) => d.label === TREND_WORTH);
                 return ds ? Number(ds.data[dataIndex - 1]) || 0 : null;
             })() : null;
             let deltaHtml = '';
@@ -6866,12 +5950,16 @@
             const pnl = (worth != null && cost != null && cost > 0 && !isPrivacyMode)
                 ? ((worth - cost) / cost * 100)
                 : null;
+            const gain = (worth != null && cost != null) ? (worth - cost) : null;
+            const gainTxt = gain == null || isPrivacyMode
+                ? '****'
+                : ((gain > 0 ? '+' : gain < 0 ? '-' : '') + fmtMoney(Math.abs(gain)));
             el.innerHTML =
                 '<div class="chart-readout-item"><span class="k">日期</span><span class="v">' + fmtTickDate(String(dateLbl || '')) + '</span></div>' +
-                '<div class="chart-readout-item"><span class="k">總現值</span><span class="v">' + (isPrivacyMode || worth == null ? '****' : fmtMoney(worth)) + '</span></div>' +
-                '<div class="chart-readout-item"><span class="k">累計投入</span><span class="v">' + (isPrivacyMode || cost == null ? '****' : fmtMoney(cost)) + '</span></div>' +
-                (pnl != null
-                    ? '<div class="chart-readout-item"><span class="k">浮盈虧</span><span class="v">' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%</span></div>'
+                '<div class="chart-readout-item"><span class="k">現值</span><span class="v">' + (isPrivacyMode || worth == null ? '****' : fmtMoney(worth)) + '</span></div>' +
+                '<div class="chart-readout-item"><span class="k">本金</span><span class="v">' + (isPrivacyMode || cost == null ? '****' : fmtMoney(cost)) + '</span></div>' +
+                (gain != null
+                    ? '<div class="chart-readout-item"><span class="k">收益</span><span class="v">' + gainTxt + (pnl != null ? ('（' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%）') : '') + '</span></div>'
                     : '') +
                 deltaHtml;
         }
@@ -7243,6 +6331,189 @@
                 eachBtn.setAttribute('aria-pressed', splitOn ? 'true' : 'false');
             }
         }
+        function destroyTrendMinis() {
+            trendMiniCharts.forEach((chart) => { try { chart.destroy(); } catch (e) {} });
+            trendMiniCharts = [];
+            const host = document.getElementById('trend-minis');
+            if (host) host.innerHTML = '';
+        }
+        function setTrendLayout(each) {
+            const area = document.getElementById('chart-area');
+            const legend = document.getElementById('trend-legend');
+            const minis = document.getElementById('trend-minis');
+            const readout = document.getElementById('trend-readout');
+            const card = area && area.closest('.card');
+            const sub = document.getElementById('trend-panel-sub');
+            if (area) area.classList.toggle('hidden', !!each);
+            if (legend) legend.classList.toggle('hidden', !!each);
+            if (readout) readout.classList.toggle('hidden', !!each);
+            if (minis) minis.classList.toggle('hidden', !each);
+            if (card) card.classList.toggle('is-minis', !!each);
+            if (sub) {
+                sub.textContent = each
+                    ? '每個標的一張圖，各自看本金與現值'
+                    : '所有投資的本金與目前現值，兩線差距就是收益';
+            }
+        }
+        function trendMoneyText(n) {
+            if (isPrivacyMode) return '****';
+            const v = Math.round(Number(n) || 0);
+            const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+            return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
+        }
+        function renderTrendMinis(labels, items, fmtTickDate, chartMotion) {
+            destroyTrendMinis();
+            const host = document.getElementById('trend-minis');
+            if (!host) return;
+            if (!items.length || !labels.length) {
+                host.innerHTML = '<div class="trend-mini-meta">尚無持倉，登帳後會依標的各畫一張。</div>';
+                return;
+            }
+            const axisStart = labels.length ? String(labels[0]).slice(0, 10) : '';
+            const axisEnd = labels.length ? String(labels[labels.length - 1]).slice(0, 10) : '';
+            const axisSpan = (axisStart && axisEnd) ? Math.abs(daysBetweenKeys(axisStart, axisEnd)) : 0;
+            const fmtMiniAxis = (raw) => {
+                const m = String(raw || '').slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                if (!m) return '';
+                if (axisSpan > 370) return m[1].slice(2) + '/' + Number(m[2]);
+                return Number(m[2]) + '/' + Number(m[3]);
+            };
+            const fmtMiniMoneyTick = (v) => {
+                if (isPrivacyMode) return '****';
+                const n = Number(v) || 0;
+                const sign = n < 0 ? '-' : '';
+                const abs = Math.abs(n);
+                if (abs >= 10000) {
+                    const wan = abs / 10000;
+                    const body = wan >= 100 ? String(Math.round(wan)) : String(Math.round(wan * 10) / 10).replace(/\.0$/, '');
+                    return sign + body + '萬';
+                }
+                return sign + Math.round(abs).toLocaleString('zh-TW');
+            };
+            host.innerHTML = items.map((item, i) => {
+                const worth = Number(item.worth[item.worth.length - 1]) || 0;
+                const cost = Number(item.cost[item.cost.length - 1]) || 0;
+                const gain = worth - cost;
+                const pct = cost > 0 ? (gain / cost) * 100 : null;
+                const tone = gain > 0 ? 'c-gain' : (gain < 0 ? 'c-drop' : '');
+                const pctTxt = pct == null ? '—' : ((pct > 0 ? '+' : '') + pct.toFixed(2) + '%');
+                return '<article class="trend-mini">' +
+                    '<div class="trend-mini-head"><span class="trend-mini-name" style="color:' + item.color + '">' + escapeHtml(item.name) + '</span>' +
+                    '<span class="trend-mini-pnl ' + tone + '">' + escapeHtml(pctTxt) + '</span></div>' +
+                    '<div class="trend-mini-meta">現值 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) +
+                    ' · 本金 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) +
+                    ' · 收益 ' + escapeHtml(trendMoneyText(gain)) + '</div>' +
+                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + item.color + '"><i class="is-dash"></i>本金</span></div>' +
+                    '<div class="trend-mini-plot"><canvas id="trend-mini-' + i + '"></canvas></div>' +
+                    '</article>';
+            }).join('');
+            items.forEach((item, i) => {
+                const canvas = document.getElementById('trend-mini-' + i);
+                if (!canvas) return;
+                const chart = new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: TREND_WORTH,
+                                data: item.worth,
+                                borderColor: item.color,
+                                backgroundColor: item.color,
+                                borderWidth: 2.2,
+                                pointRadius: 0,
+                                pointHoverRadius: 4,
+                                tension: 0.42,
+                                fill: false
+                            },
+                            {
+                                label: TREND_COST,
+                                data: item.cost,
+                                borderColor: item.color,
+                                backgroundColor: item.color,
+                                borderWidth: 1.6,
+                                borderDash: [4, 3],
+                                pointRadius: 0,
+                                pointHoverRadius: 3,
+                                tension: 0.42,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: false,
+                                external: renderSolidChartTip,
+                                callbacks: {
+                                    title: (points) => {
+                                        const lbl = points[0] && points[0].label;
+                                        return lbl ? fmtTickDate(String(lbl)) : '';
+                                    },
+                                    label: (ctx) => {
+                                        const name = ctx.dataset.label || '';
+                                        if (isPrivacyMode) return ' ' + name + '：****';
+                                        return ' ' + name + '：NT$' + Math.round(Number(ctx.raw) || 0).toLocaleString('zh-TW');
+                                    },
+                                    afterBody: (points) => {
+                                        if (isPrivacyMode || !points.length) return [];
+                                        const idx = points[0].dataIndex;
+                                        const worth = Number(item.worth[idx]) || 0;
+                                        const cost = Number(item.cost[idx]) || 0;
+                                        if (!(cost > 0)) return [];
+                                        const gain = worth - cost;
+                                        const pct = gain / cost * 100;
+                                        const money = (gain > 0 ? '+' : gain < 0 ? '-' : '') + 'NT$' + Math.abs(Math.round(gain)).toLocaleString('zh-TW');
+                                        return ['', '收益 ' + money + '（' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%）'];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: chartInk(),
+                                    autoSkip: true,
+                                    maxTicksLimit: 4,
+                                    maxRotation: 0,
+                                    minRotation: 0,
+                                    font: { size: 10 },
+                                    callback(value) {
+                                        let label = value;
+                                        if (this && typeof this.getLabelForValue === 'function') {
+                                            const got = this.getLabelForValue(value);
+                                            if (got != null && got !== '') label = got;
+                                        }
+                                        return fmtMiniAxis(label);
+                                    }
+                                },
+                                grid: { display: false },
+                                border: { display: false }
+                            },
+                            y: {
+                                ticks: {
+                                    color: chartInk(),
+                                    maxTicksLimit: 4,
+                                    font: { size: 10 },
+                                    callback: (v) => fmtMiniMoneyTick(v)
+                                },
+                                grid: { color: 'rgba(150, 180, 255, 0.12)' },
+                                border: { display: false }
+                            }
+                        },
+                        animation: { duration: chartMotion, easing: 'easeOutQuart' }
+                    }
+                });
+                trendMiniCharts.push(chart);
+            });
+            requestAnimationFrame(() => {
+                trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
+            });
+        }
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
                 gV, sV, cV, inc, p: !!isPrivacyMode,
@@ -7253,14 +6524,16 @@
                 s: stockRecs.map((r) => [r.date, r.code, r.cost, r.shares, r.type, r.buyPrice]),
                 g: goldRecs.map((r) => [r.date, r.weight, r.unit, r.cost])
             });
-            if (sig === lastChartSig && allocChartObj && trendChartObj) {
+            if (sig === lastChartSig && allocChartObj && trendPainted) {
+                setTrendLayout(trendEachLayout);
                 renderAllocTargets(sV, gV, cV, inc);
                 return;
             }
+            trendPainted = false;
             hideSolidChartTip();
             lastChartArgs = { gV, sV, cV, inc };
             lastChartSig = sig;
-            const chartMotion = (allocChartObj && trendChartObj) ? 0 : 280;
+            const chartMotion = (allocChartObj && (trendChartObj || trendMiniCharts.length)) ? 0 : 280;
             Chart.defaults.color = chartInk();
             Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
             const chartTooltipTheme = {
@@ -7414,8 +6687,6 @@
             let curS = 0, curG = 0, curC = 0;
             const incS = !!inc.stockWorth, incG = !!inc.goldWorth, incC = !!inc.collWorth;
             const stockCodes = incS ? heldStockCodes() : [];
-            const splitStocks = stockCodes.length > 1 && trendStockView !== 'total';
-            syncTrendSplitUI(stockCodes.length > 1, splitStocks);
             const codeCost = {};
             const codeWorthSeries = {};
             const codeCostSeries = {};
@@ -7480,6 +6751,25 @@
                 });
             });
 
+            const miniItems = [];
+            stockCodes.forEach((code, i) => {
+                const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
+                miniItems.push({ name: code, worth: codeWorthSeries[code], cost: codeCostSeries[code], color: pair[0] });
+            });
+            if (incG && (gWorthData.some((v) => v > 0) || gData.some((v) => v > 0))) {
+                miniItems.push({ name: '黃金', worth: gWorthData, cost: gData, color: '#ffb020' });
+            }
+            const showEach = trendStockView === 'each' && miniItems.length > 1;
+            trendEachLayout = showEach;
+            syncTrendSplitUI(miniItems.length > 1, showEach);
+            setTrendLayout(showEach);
+            if (showEach) {
+                if (trendChartObj) { trendChartObj.destroy(); trendChartObj = null; }
+                renderTrendMinis(labels, miniItems, fmtTickDate, chartMotion);
+                trendPainted = true;
+                return;
+            }
+            destroyTrendMinis();
             const ctxT = document.getElementById('trendChart').getContext('2d');
             if (trendChartObj) trendChartObj.destroy();
             const lineBase = {
@@ -7497,7 +6787,7 @@
             const trendDatasets = [
                 {
                     ...lineBase,
-                    label: t('chart.totalWorth'),
+                    label: TREND_WORTH,
                     data: worthData,
                     borderColor: '#5ce1ff',
                     borderWidth: 3,
@@ -7507,73 +6797,13 @@
                 },
                 {
                     ...lineBase,
-                    label: t('chart.totalCost'),
+                    label: TREND_COST,
                     data: tData,
                     borderColor: '#3ddc84',
                     borderWidth: 2.4,
                     pointHoverBackgroundColor: '#3ddc84'
                 }
             ];
-            if (incS && splitStocks) {
-                stockCodes.forEach((code, i) => {
-                    const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
-                    trendDatasets.push({
-                        ...lineBase,
-                        label: code + '（現值）',
-                        data: codeWorthSeries[code],
-                        borderColor: pair[0],
-                        borderWidth: 2.4,
-                        pointHoverBackgroundColor: pair[0]
-                    });
-                    trendDatasets.push({
-                        ...lineBase,
-                        label: code + '（成本）',
-                        data: codeCostSeries[code],
-                        borderColor: pair[1],
-                        borderWidth: 1.7,
-                        borderDash: [2, 4],
-                        pointHoverBackgroundColor: pair[1]
-                    });
-                });
-            } else if (incS) {
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.stockWorth'),
-                    data: sWorthData,
-                    borderColor: '#4c8dff',
-                    borderWidth: 2.4,
-                    pointHoverBackgroundColor: '#4c8dff'
-                });
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.stockCost'),
-                    data: sData,
-                    borderColor: '#b06bff',
-                    borderWidth: 1.7,
-                    borderDash: [2, 4],
-                    pointHoverBackgroundColor: '#b06bff'
-                });
-            }
-            if (incG) {
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.goldWorth'),
-                    data: gWorthData,
-                    borderColor: '#ffb020',
-                    borderWidth: 2.4,
-                    pointHoverBackgroundColor: '#ffb020'
-                });
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.goldCost'),
-                    data: gData,
-                    borderColor: '#ff4d8d',
-                    borderWidth: 1.7,
-                    borderDash: [2, 4],
-                    pointHoverBackgroundColor: '#ff4d8d'
-                });
-            }
-
             resetTrendReadout();
 
             trendChartObj = new Chart(ctxT, {
@@ -7612,14 +6842,16 @@
                                     if (isPrivacyMode || !items.length) return [];
                                     const idx = items[0].dataIndex;
                                     const chart = items[0].chart;
-                                    const worthDs = chart.data.datasets.find((d) => d.label === t('chart.totalWorth'));
-                                    const costDs = chart.data.datasets.find((d) => d.label === t('chart.totalCost'));
+                                    const worthDs = chart.data.datasets.find((d) => d.label === TREND_WORTH);
+                                    const costDs = chart.data.datasets.find((d) => d.label === TREND_COST);
                                     if (!worthDs || !costDs) return [];
                                     const worth = Number(worthDs.data[idx]) || 0;
                                     const cost = Number(costDs.data[idx]) || 0;
                                     if (cost <= 0) return [];
-                                    const pct = ((worth - cost) / cost) * 100;
-                                    return ['', '浮盈虧 ' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%'];
+                                    const gain = worth - cost;
+                                    const pct = (gain / cost) * 100;
+                                    const money = (gain > 0 ? '+' : gain < 0 ? '-' : '') + 'NT$' + Math.abs(Math.round(gain)).toLocaleString('zh-TW');
+                                    return ['', '收益 ' + money + '（' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%）'];
                                 }
                             }
                         }
@@ -7661,6 +6893,7 @@
             }
             renderTrendLegend(trendChartObj);
             if (trendChartObj) trendChartObj.resize();
+            trendPainted = true;
         }
 
         function resolveStockCost(type, shares, buyPrice, costRaw, divRaw) {
@@ -7912,7 +7145,6 @@
                 collects: collRecs,
                 stockSells, goldSells, collSells,
                 prices: marketPrices, priceMeta, includeFlags, allocTargets, assetEnabled: { stock: assetEnabled('stock'), gold: assetEnabled('gold') },
-                peerBirthYear, peerCash,
                 stockCodes: collectStockCodes(),
                 goldBuyPricesByDate
             };
@@ -7964,14 +7196,6 @@
                 stockCodes = data.stockCodes.map(c => String(c).toUpperCase()).filter(Boolean);
                 touched = true;
             }
-            if ('peerBirthYear' in data) {
-                peerBirthYear = parseInt(data.peerBirthYear, 10) || 0;
-                touched = true;
-            }
-            if ('peerCash' in data) {
-                peerCash = num(data.peerCash);
-                touched = true;
-            }
             if (data.goldBuyPricesByDate && typeof data.goldBuyPricesByDate === 'object') {
                 let n = 0;
                 goldRecs.forEach(r => {
@@ -7994,6 +7218,7 @@
             syncAllocToUI();
             syncAssetToUI();
             applyAssetVisibility();
+            divAlertHoldKey = null;
             updateUI();
             if (!silent) {
                 alert('資料匯入成功！');
@@ -8289,6 +7514,7 @@
             requestAnimationFrame(() => {
                 try {
                     if (trendChartObj) trendChartObj.resize();
+                    trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
                     if (allocChartObj) allocChartObj.resize();
                     if (typeof fitAllocCenterText === 'function') fitAllocCenterText();
                 } catch (e) {}
@@ -8297,14 +7523,14 @@
         function switchView(t) {
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
-            if ((t === 'stock' || t === 'peer') && !assetEnabled('stock')) t = 'overview';
-            if (t !== 'overview' && t !== 'peer' && t !== 'stock' && t !== 'gold') t = 'overview';
+            if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
+            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings') t = 'overview';
             currentView = t;
             document.body.dataset.view = t;
             const ov = document.getElementById('view-overview');
             if (ov) ov.classList.toggle('hidden', t !== 'overview');
-            const peer = document.getElementById('view-peer');
-            if (peer) peer.classList.toggle('hidden', t !== 'peer');
+            const settings = document.getElementById('view-settings');
+            if (settings) settings.classList.toggle('hidden', t !== 'settings');
             const stock = document.getElementById('section-stock');
             const gold = document.getElementById('section-gold');
             const price = document.getElementById('stock-price-bar');
@@ -8316,20 +7542,17 @@
             });
             const titles = {
                 overview: ['總覽', '圖表與持倉摘要'],
-                peer: ['目標', '目標月領、需存張數與時間曲線'],
                 stock: ['股票', '持倉、賣出、彙總與股利'],
-                gold: ['黃金', '持倉與已實現損益']
+                gold: ['黃金', '持倉與已實現損益'],
+                settings: ['設定', '系統與資料設定']
             };
             const pair = titles[t] || ['資產管理', ''];
             const titleEl = document.getElementById('page-title');
             const subEl = document.getElementById('page-sub');
             if (titleEl) titleEl.textContent = pair[0];
             if (subEl) subEl.textContent = pair[1];
-            if (t === 'peer') {
-                openGoalPage();
-                renderPeerCompare(computeAssetWorth().tV);
-                setTimeout(resizeGoalChart, 40);
-            }
+            if (t === 'settings') openSettingsModal();
+            else closeSettingsModal();
             closeSidebar();
             if (t === 'overview') setTimeout(resizeOverviewCharts, 40);
         }
@@ -8401,11 +7624,6 @@
             localStorage.setItem(K_ALLOC, JSON.stringify(allocTargets));
             localStorage.setItem(K_ASSET, JSON.stringify({ stock: assetEnabled('stock'), gold: assetEnabled('gold') }));
             localStorage.setItem(K_CODES, JSON.stringify(stockCodes));
-            if (peerBirthYear) localStorage.setItem(K_BIRTH, String(peerBirthYear));
-            else localStorage.removeItem(K_BIRTH);
-            if (peerCash > 0) localStorage.setItem(K_CASH, String(peerCash));
-            else localStorage.removeItem(K_CASH);
-            try { localStorage.setItem(K_GOAL, JSON.stringify(goalPlan)); } catch (e) {}
             if (lastDivCode) localStorage.setItem(K_DIV_LAST, lastDivCode);
             try { localStorage.setItem(K_DIV_CACHE, JSON.stringify(divHistoryCache)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_DIV_META, JSON.stringify(divFetchAt)); } catch (e) { /* quota */ }
@@ -8685,11 +7903,8 @@
                 divHistoryCache[code] = groups;
                 divFetchAt[code] = Date.now();
                 persistDividendState();
-                goalDivFetchAt[code] = Date.now();
                 renderDividendTable(groups);
                 renderHoldingPeriodDividendsFromCache();
-                const goalCode = stripTwStockCode((document.getElementById('goal-code') || {}).value);
-                if (goalCode === code) applyGoalDpsFromEvents(flattenDivEvents(groups), code);
                 if (status) status.textContent = code + ' · 共 ' + groups.reduce((s, g) => s + g.rows.length, 0) + ' 筆';
             } catch (e) {
                 console.error(e);
@@ -8775,7 +7990,6 @@
             divHistoryCache[c] = groups;
             divFetchAt[c] = Date.now();
             persistDividendState();
-            goalDivFetchAt[c] = Date.now();
             return flattenDivEvents(groups);
         }
         function renderExpectDividendRows(rows) {
@@ -8893,6 +8107,349 @@
             } finally {
                 if (btn) { btn.disabled = false; btn.textContent = '計算當期股息'; }
             }
+        }
+
+        let divAlertItems = [];
+        let divAlertHoldKey = null;
+        let divAlertScanGen = 0;
+        let divAlertModalOpen = false;
+        function localTodayISO() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function isoShift(iso, days) {
+            const d = new Date(String(iso) + 'T00:00:00');
+            d.setDate(d.getDate() + days);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function daysBetween(fromIso, toIso) {
+            const a = new Date(String(fromIso) + 'T00:00:00');
+            const b = new Date(String(toIso) + 'T00:00:00');
+            return Math.round((b.getTime() - a.getTime()) / 86400000);
+        }
+        function weekdayZh(iso) {
+            const names = ['日', '一', '二', '三', '四', '五', '六'];
+            const d = new Date(String(iso) + 'T00:00:00');
+            return '週' + names[d.getDay()];
+        }
+        function fmtDivDateLong(iso) {
+            if (!iso) return '尚未公告';
+            return fmtDivDate(iso) + '（' + weekdayZh(iso) + '）';
+        }
+        function relDayLabel(iso) {
+            if (!iso) return '';
+            const d = daysBetween(localTodayISO(), iso);
+            if (d === 0) return '今天';
+            if (d === 1) return '明天';
+            if (d > 1) return d + ' 天後';
+            if (d === -1) return '昨天';
+            return Math.abs(d) + ' 天前';
+        }
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+        function fmtCashPerShare(n) {
+            if (isPrivacyMode) return '****';
+            if (!(n > 0)) return '--';
+            return Number(n).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+        }
+        function loadDivAlertState() {
+            const empty = { exDismissed: {}, paySeen: {}, payNotified: {} };
+            try {
+                const o = JSON.parse(localStorage.getItem(K_DIV_ALERT) || '{}');
+                if (!o || typeof o !== 'object' || Array.isArray(o)) return empty;
+                return {
+                    exDismissed: o.exDismissed && typeof o.exDismissed === 'object' ? o.exDismissed : {},
+                    paySeen: o.paySeen && typeof o.paySeen === 'object' ? o.paySeen : {},
+                    payNotified: o.payNotified && typeof o.payNotified === 'object' ? o.payNotified : {}
+                };
+            } catch (e) { return empty; }
+        }
+        function saveDivAlertState(state) {
+            const today = localTodayISO();
+            const cut = isoShift(today, -400);
+            ['exDismissed', 'paySeen', 'payNotified'].forEach(bucket => {
+                Object.keys(state[bucket] || {}).forEach(k => {
+                    const date = String(k).split('|')[1] || '';
+                    if (date && date < cut) delete state[bucket][k];
+                });
+            });
+            try { localStorage.setItem(K_DIV_ALERT, JSON.stringify(state)); } catch (e) {}
+        }
+        function holdingTwShares() {
+            const map = {};
+            getHoldingSharesByCode().forEach(h => {
+                const c = stripTwStockCode(h.code);
+                if (!looksLikeTwStock(c)) return;
+                map[c] = (map[c] || 0) + h.shares;
+            });
+            return Object.keys(map)
+                .filter(c => map[c] > 1e-9)
+                .sort((a, b) => a.localeCompare(b, 'zh-TW'))
+                .map(code => ({ code, shares: map[code] }));
+        }
+        function sharesHeldBefore(code, isoDate) {
+            const c = stripTwStockCode(code);
+            let sh = 0;
+            stockRecs.forEach(r => {
+                if (stripTwStockCode(r.code) !== c) return;
+                if (!r.date || String(r.date) >= isoDate) return;
+                sh += num(r.shares);
+            });
+            stockSells.forEach(r => {
+                if (stripTwStockCode(r.code) !== c) return;
+                if (!r.date || String(r.date) >= isoDate) return;
+                sh -= stockQtyToShares(r.qty, r.qtyUnit || 'share');
+            });
+            return Math.max(0, sh);
+        }
+        function divAlertKey(item) { return item.code + '|' + item.cashEx; }
+        function buildDivAlertsFromCache() {
+            const today = localTodayISO();
+            const month = today.slice(0, 7);
+            const items = [];
+            holdingTwShares().forEach(h => {
+                const seen = {};
+                flattenDivEvents(divHistoryCache[h.code] || []).forEach(e => {
+                    if (!(num(e.cash) > 0) || !e.cashEx) return;
+                    const key = h.code + '|' + e.cashEx;
+                    if (seen[key]) return;
+                    seen[key] = true;
+                    const exPassed = String(e.cashEx) <= today;
+                    const entitled = exPassed ? sharesHeldBefore(h.code, e.cashEx) : h.shares;
+                    const amount = entitled * num(e.cash);
+                    const daysToPay = e.cashPay ? daysBetween(today, e.cashPay) : null;
+                    const paySoon = amount > 1e-9 && daysToPay != null && daysToPay >= 0 && daysToPay <= 7;
+                    const inMonth = String(e.cashEx).slice(0, 7) === month;
+                    if (!inMonth && !paySoon) return;
+                    items.push({
+                        code: h.code,
+                        cash: num(e.cash),
+                        cashEx: e.cashEx,
+                        cashPay: e.cashPay || '',
+                        beforeCash: e.beforeCash,
+                        fillCash: e.fillCash,
+                        stock: num(e.stock),
+                        stockEx: e.stockEx || '',
+                        sharesNow: h.shares,
+                        sharesEntitled: entitled,
+                        amount,
+                        inMonth,
+                        paySoon,
+                        exPassed
+                    });
+                });
+            });
+            items.sort((a, b) => {
+                if (a.paySoon !== b.paySoon) return a.paySoon ? -1 : 1;
+                const byEx = String(a.cashEx).localeCompare(String(b.cashEx));
+                if (byEx) return byEx;
+                const byPay = String(a.cashPay).localeCompare(String(b.cashPay));
+                if (byPay) return byPay;
+                return a.code.localeCompare(b.code, 'zh-TW');
+            });
+            return items;
+        }
+        function divAlertNeedsPopup(item, state) {
+            const today = localTodayISO();
+            const k = divAlertKey(item);
+            if (item.paySoon && state.paySeen[k] !== today) return true;
+            if (item.inMonth && !item.paySoon && !state.exDismissed[k]) return true;
+            return false;
+        }
+        function markDivAlertsSeen(items) {
+            const state = loadDivAlertState();
+            const today = localTodayISO();
+            (items || []).forEach(item => {
+                const k = divAlertKey(item);
+                if (item.paySoon) state.paySeen[k] = today;
+                if (item.inMonth) state.exDismissed[k] = today;
+            });
+            saveDivAlertState(state);
+        }
+        function shareCountText(n) {
+            if (isPrivacyMode) return '****';
+            return Number(n || 0).toLocaleString('zh-TW');
+        }
+        function renderDivAlertChrome() {
+            const btn = document.getElementById('div-alert-open');
+            const label = document.getElementById('div-alert-open-label');
+            if (!btn) return;
+            if (!divAlertItems.length) {
+                btn.classList.add('hidden');
+                if (divAlertModalOpen) closeDivAlertModal();
+                return;
+            }
+            const payN = divAlertItems.filter(i => i.paySoon).length;
+            btn.classList.remove('hidden');
+            btn.classList.toggle('is-pay', payN > 0);
+            const n = payN || divAlertItems.length;
+            if (label) label.textContent = (payN ? '發放提醒' : '本月除息') + (n > 1 ? ' ' + n : '');
+            btn.title = payN ? '發放日前一週，提醒入帳與再投入' : '本月除息明細';
+            if (divAlertModalOpen) renderDivAlertBody();
+        }
+        function renderDivAlertBody() {
+            const title = document.getElementById('div-alert-title');
+            const lead = document.getElementById('div-alert-lead');
+            const list = document.getElementById('div-alert-list');
+            const notifyBtn = document.getElementById('div-alert-notify');
+            if (!list) return;
+            const payN = divAlertItems.filter(i => i.paySoon).length;
+            if (title) title.textContent = payN ? '股利發放提醒' : '本月除息明細';
+            if (lead) {
+                if (payN) lead.textContent = '發放日前一週，每天開啟時會再提醒一次，並請在入帳後把股利再投入。本月其他除息明細關閉後不會再自動跳出，可從右上角按鈕查看。';
+                else lead.textContent = '以下是這個月持倉的除息明細。關閉後不會再自動跳出，可從右上角「本月除息」再打開。預估金額用除息前持股；除息日還沒到則用目前持股。';
+            }
+            list.innerHTML = divAlertItems.map(item => {
+                const rows = [];
+                rows.push(['除息日', fmtDivDate(item.cashEx) + ' ' + weekdayZh(item.cashEx) + ' · ' + relDayLabel(item.cashEx)]);
+                rows.push(['每股現金', fmtCashPerShare(item.cash) + (isPrivacyMode ? '' : ' 元')]);
+                if (item.stock > 0) rows.push(['股票股利', (isPrivacyMode ? '****' : item.stock.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')) + (isPrivacyMode ? '' : ' 股')]);
+                if (item.stockEx) rows.push(['除權日', fmtDivDateLong(item.stockEx)]);
+                rows.push(['估算股數', shareCountText(item.sharesEntitled) + (isPrivacyMode ? '' : ' 股')]);
+                rows.push(['預估可領', item.amount > 0 ? fNum(item.amount) : (isPrivacyMode ? '****' : 'NT$0')]);
+                rows.push(['發放日', item.cashPay ? (fmtDivDate(item.cashPay) + ' ' + weekdayZh(item.cashPay) + ' · ' + relDayLabel(item.cashPay)) : '尚未公告']);
+                if (!isPrivacyMode && item.beforeCash != null) rows.push(['除息前股價', Number(item.beforeCash).toFixed(2)]);
+                if (item.fillCash != null) rows.push(['填息天數', String(item.fillCash) + ' 天']);
+                const note = !item.exPassed
+                    ? '除息日還沒到，先用目前持股估算。'
+                    : (item.sharesEntitled > 0
+                        ? '股數是除息日前一日收盤時還留著的持股。當天買進不算，當天賣出仍可領。'
+                        : '除息日前沒有持股，這一期可能領不到。');
+                const callout = item.paySoon
+                    ? `<p class="div-alert-callout">預計 ${escHtml(fmtDivDateLong(item.cashPay))}，${escHtml(relDayLabel(item.cashPay))}發放 ${escHtml(fNum(item.amount))}。入帳後請再投入。</p>`
+                    : '';
+                const reinvest = item.paySoon
+                    ? `<button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="goReinvest('${escHtml(item.code)}', ${Number(item.amount) || 0})">前往登錄再投入</button>`
+                    : '';
+                return `<article class="div-alert-card${item.paySoon ? ' is-pay' : ''}">
+                    <div class="div-alert-card-top">
+                        <strong class="c-stock text-base">${escHtml(item.code)}</strong>
+                        <span class="div-alert-tag">${item.paySoon ? '即將發放' : '本月除息'}</span>
+                    </div>
+                    ${callout}
+                    <dl class="div-alert-grid">${rows.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>
+                    <p class="div-alert-note">${escHtml(note)}</p>
+                    ${reinvest ? `<div class="mt-3">${reinvest}</div>` : ''}
+                </article>`;
+            }).join('');
+            if (notifyBtn) {
+                const canAsk = payN > 0 && typeof Notification !== 'undefined' && Notification.permission === 'default';
+                notifyBtn.classList.toggle('hidden', !canAsk);
+            }
+        }
+        function openDivAlertModal(fromAuto) {
+            if (!divAlertItems.length) return;
+            renderDivAlertBody();
+            const el = document.getElementById('div-alert-modal');
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            divAlertModalOpen = true;
+            if (fromAuto) {
+                markDivAlertsSeen(divAlertItems);
+                pushDivPayNotifications(divAlertItems, false);
+            }
+        }
+        function closeDivAlertModal() {
+            const el = document.getElementById('div-alert-modal');
+            if (el) {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+            divAlertModalOpen = false;
+        }
+        function pushDivPayNotifications(items, force) {
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+            const state = loadDivAlertState();
+            const today = localTodayISO();
+            let changed = false;
+            (items || []).filter(i => i.paySoon).forEach(item => {
+                const k = divAlertKey(item);
+                if (!force && state.payNotified[k] === today) return;
+                const when = fmtDivDateLong(item.cashPay) + '（' + relDayLabel(item.cashPay) + '）';
+                const body = isPrivacyMode
+                    ? (item.code + ' 將於 ' + when + ' 發放股利，入帳後記得再投入。')
+                    : (item.code + ' 預計 ' + when + ' 發放 ' + fNum(item.amount) + '，入帳後記得再投入。');
+                try {
+                    const n = new Notification('股利發放提醒', { body, tag: 'div-pay-' + k });
+                    n.onclick = () => { window.focus(); openDivAlertModal(false); };
+                } catch (e) { console.warn(e); }
+                state.payNotified[k] = today;
+                changed = true;
+            });
+            if (changed) saveDivAlertState(state);
+        }
+        function enableDivPayNotify() {
+            if (typeof Notification === 'undefined') {
+                alert('這個瀏覽器不支援桌面通知，仍會在頁面裡提醒。');
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') pushDivPayNotifications(divAlertItems, true);
+                renderDivAlertBody();
+            }).catch(() => {});
+        }
+        function goReinvest(code, amount) {
+            const c = stripTwStockCode(code);
+            if (!c) return;
+            closeDivAlertModal();
+            switchView('stock');
+            switchStockSub('hold');
+            rememberStockCode(c);
+            refreshCodeSelects({ stock: c });
+            const codeEl = document.getElementById('stock-code');
+            if (codeEl) {
+                codeEl.value = c;
+                syncCodePicker(codeEl);
+            }
+            const idxEl = document.getElementById('stock-edit-idx');
+            if (idxEl) idxEl.value = '-1';
+            const typeEl = document.getElementById('stock-type');
+            if (typeEl) {
+                typeEl.value = 'dividend';
+                syncCodePicker(typeEl);
+            }
+            toggleStockDiv();
+            const dateEl = document.getElementById('stock-date');
+            if (dateEl) {
+                dateEl.value = localTodayISO();
+                if (typeof syncDatePicker === 'function') syncDatePicker(dateEl);
+            }
+            const divEl = document.getElementById('stock-div-amount');
+            if (divEl && amount > 0 && !isPrivacyMode) divEl.value = String(Math.round(amount));
+            const card = document.getElementById('stock-input-card');
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function paintDivAlerts() {
+            divAlertItems = buildDivAlertsFromCache();
+            renderDivAlertChrome();
+        }
+        async function scanDividendAlerts(gen, autoOpen) {
+            const holdings = holdingTwShares();
+            for (let i = 0; i < holdings.length; i++) {
+                if (gen !== divAlertScanGen) return;
+                const h = holdings[i];
+                if (isDivCacheFresh(h.code) && divHistoryCache[h.code]) continue;
+                try { await ensureDivEventsForCode(h.code); }
+                catch (e) { console.warn(h.code, e); }
+                if (i < holdings.length - 1) await new Promise(r => setTimeout(r, 220));
+            }
+            if (gen !== divAlertScanGen) return;
+            paintDivAlerts();
+            if (!autoOpen || divAlertModalOpen || !divAlertItems.length) return;
+            const state = loadDivAlertState();
+            if (divAlertItems.some(item => divAlertNeedsPopup(item, state))) openDivAlertModal(true);
+        }
+        function syncDivAlerts() {
+            paintDivAlerts();
+            const key = holdingTwShares().map(h => h.code + ':' + Math.round(h.shares * 1000)).join('|');
+            if (key === divAlertHoldKey) return;
+            divAlertHoldKey = key;
+            const gen = ++divAlertScanGen;
+            scanDividendAlerts(gen, true);
         }
         const FORMULAS = {
             worth: {
@@ -9035,56 +8592,6 @@
                 eq: '公克 × 即時每公克金價',
                 body: '<p>下面的小字＝現值 − 金料成本。金料成本＝公克 × 購入金價；沒填購入金價時，改用總購入成本。</p>'
             },
-            'goal-dps': {
-                title: '每股年配息',
-                eq: '有殖利率時：現價 × 歷史平均殖利率',
-                body: '<p>平均殖利率用完整配息年的「全年現金股利 ÷ 除息前價平均」。沒有前價時，改用那些年的平均現金股利。</p><p>這是估計的未來一年配息，不是最近四季實發加總。股價漲了，估出來的配息會跟著變高。可以手動改。</p>'
-            },
-            'goal-shares': {
-                title: '需存股數',
-                eq: '目標月領 × 12 ÷ 每股年配息',
-                body: '<p>張數＝股數 ÷ 1000。顯示的股數會無條件進位到整股，預估本金仍用未進位的股數。</p>'
-            },
-            'goal-cap': {
-                title: '預估本金',
-                eq: '需存股數 × 現價',
-                body: '<p>還差本金＝還差股數 × 現價。現價、配息都假設之後不變。</p>'
-            },
-            'goal-eta': {
-                title: '預計完成時間',
-                eq: '每月加買，每 12 個月結一次股利',
-                body: '<p>每個月持股先加「每月投入 ÷ 現價」。每滿 12 個月，年度股利＝當時持股 × 每股年配息；有開再投入就用現價加買。</p><p>月領＝持股 × 年配息 ÷ 12，達到目標就停。年中才買的也領整年，所以達標時間會比實際快一點。沒有投入、也不能靠再投入增加持股時，顯示無法估算。</p>'
-            },
-            'goal-remain': {
-                title: '還差月領',
-                eq: '目標月領 − 目前每月股息',
-                body: '<p>小於或等於 0 就顯示已達標。底下的股數是還差的股數。</p>'
-            },
-            'goal-now': {
-                title: '目前每月股息',
-                eq: '目前持股 × 每股年配息 ÷ 12',
-                body: '<p>用畫面上的持股和年配息，不是券商實際入帳金額。</p>'
-            },
-            'goal-progress': {
-                title: '月領進度',
-                eq: '目前每月股息 ÷ 目標月領',
-                body: '<p>超過 100% 時進度條停在滿格。</p>'
-            },
-            'peer-you': {
-                title: '你的資產',
-                eq: '總覽淨值 ＋ 手填銀行存款',
-                body: '<p>總覽淨值是有計入的股票現值加黃金現值。銀行存款不要把已經算進股票、黃金的錢再填一次。</p>'
-            },
-            'peer-base': {
-                title: '同齡推估累積儲蓄',
-                eq: '從 22 歲加到「今年年齡 − 1」',
-                body: '<p>每一年用該年齡組的主計處「每人年儲蓄」。這是同齡基準，不含投資報酬，也不是官方排名。</p>'
-            },
-            'peer-ratio': {
-                title: '相對基準',
-                eq: '你的資產 ÷ 同齡累積基準',
-                body: '<p>差距＝你的資產 − 基準。2 倍以上標明顯高於，1 倍以上標高於，低於 0.7 倍標低於，其餘接近。</p>'
-            },
             'div-expect': {
                 title: '當期可領股息',
                 eq: '目前股數 × 這一期每股現金',
@@ -9192,7 +8699,6 @@
         window.addEventListener('resize', () => {
             if (typeof fitAllocCenterText === 'function') fitAllocCenterText();
             if (currentView === 'overview') resizeOverviewCharts();
-            if (currentView === 'peer') resizeGoalChart();
         });
     </script>
     <script src="./app-extras.js"></script>
@@ -9200,21 +8706,7 @@
         updateUI();
         enhanceAllSelects();
         enhanceAllDateInputs();
-        (function bootGreeting() {
-            let opened = false;
-            const show = () => {
-                if (!opened) {
-                    opened = true;
-                    openGreetingModal();
-                    return;
-                }
-                const el = document.getElementById('greeting-modal');
-                if (el && !el.classList.contains('hidden')) fillGreetingModal();
-                else saveWorthSnap(computeAssetWorth().tV);
-            };
-            fetchAllPrices().finally(show);
-            setTimeout(show, 1800);
-        })();
+        fetchAllPrices();
         if (typeof initExtras === 'function') initExtras();
     </script>
 
