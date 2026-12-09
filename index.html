@@ -8191,73 +8191,61 @@
                 .sort((a, b) => a.localeCompare(b, 'zh-TW'))
                 .map(code => ({ code, shares: map[code] }));
         }
-        function lotIdentity(r) {
-            return [
-                String(r.date || ''),
-                r.type || 'buy',
-                num(r.buyPrice).toFixed(4)
-            ].join('|');
-        }
         function cleanShares(n) {
             const v = Math.round(Number(n || 0) * 10000) / 10000;
             return Math.abs(v) < 1e-6 ? 0 : v;
         }
-        // 賣出會用先進先出改寫庫存股數。可領股數要回推成交日當時的原始股數，不能直接拿現在剩下的股數。
-        function recoverOriginalLots(code) {
-            const c = stripTwStockCode(code);
-            const recovered = [];
-            function absorb(list) {
-                const used = new Set();
-                (list || []).forEach(lot => {
-                    if (stripTwStockCode(lot.code) !== c) return;
-                    const sh = num(lot.shares);
-                    if (!(sh > 1e-9)) return;
-                    const key = lotIdentity(lot);
-                    let match = -1;
-                    for (let i = 0; i < recovered.length; i++) {
-                        if (used.has(i) || recovered[i].key !== key) continue;
-                        if (recovered[i].original + 1e-6 >= sh) { match = i; break; }
-                    }
-                    if (match < 0) {
-                        for (let i = 0; i < recovered.length; i++) {
-                            if (used.has(i) || recovered[i].key !== key) continue;
-                            match = i;
-                            break;
-                        }
-                    }
-                    if (match < 0) {
-                        recovered.push({ key, date: String(lot.date || ''), original: sh });
-                        used.add(recovered.length - 1);
-                    } else {
-                        used.add(match);
-                        if (sh > recovered[match].original) recovered[match].original = sh;
-                    }
-                });
-            }
-            stockSells.forEach(s => {
-                if (stripTwStockCode(s.code) !== c || !Array.isArray(s.deductSnap)) return;
-                absorb(s.deductSnap);
+        function normDay(v) {
+            const m = String(v == null ? '' : v).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (!m) return '';
+            return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+        }
+        // 除息當天或之後的賣出，庫存已被先進先出扣掉，但那些股在除息前還在。只把從除息前批次扣走的部分加回。
+        function preExSoldBack(sell, cutoff) {
+            const qty = stockQtyToShares(sell.qty, sell.qtyUnit || 'share');
+            if (!(qty > 0)) return 0;
+            const snap = Array.isArray(sell.deductSnap) ? sell.deductSnap.slice() : null;
+            if (!snap) return qty;
+            snap.sort((a, b) => {
+                const da = normDay(a.date);
+                const db = normDay(b.date);
+                if (da === db) return 0;
+                return da < db ? -1 : 1;
             });
-            absorb(stockRecs);
-            return recovered;
+            let need = qty;
+            let fromPre = 0;
+            snap.forEach(lot => {
+                if (need <= 1e-9) return;
+                const sh = num(lot.shares);
+                if (!(sh > 0)) return;
+                const take = Math.min(sh, need);
+                const d = normDay(lot.date);
+                if (d && d < cutoff) fromPre += take;
+                need -= take;
+            });
+            return cleanShares(fromPre);
         }
         function sharePositionBefore(code, isoDate) {
             const c = stripTwStockCode(code);
-            const cutoff = String(isoDate || '');
-            let bought = 0;
-            recoverOriginalLots(c).forEach(lot => {
-                if (!lot.date || lot.date >= cutoff) return;
-                bought += lot.original;
-            });
-            let sold = 0;
-            stockSells.forEach(r => {
+            const cutoff = normDay(isoDate);
+            let held = 0;
+            let latest = '';
+            stockRecs.forEach(r => {
                 if (stripTwStockCode(r.code) !== c) return;
-                if (!r.date || String(r.date) >= cutoff) return;
-                sold += stockQtyToShares(r.qty, r.qtyUnit || 'share');
+                const d = normDay(r.date);
+                const sh = num(r.shares);
+                if (!(sh > 1e-9) || !d || !cutoff || d >= cutoff) return;
+                held += sh;
+                if (d > latest) latest = d;
             });
-            bought = cleanShares(bought);
-            sold = cleanShares(sold);
-            return { bought, sold, entitled: cleanShares(Math.max(0, bought - sold)) };
+            stockSells.forEach(s => {
+                if (stripTwStockCode(s.code) !== c) return;
+                const d = normDay(s.date);
+                if (!d || !cutoff || d < cutoff) return;
+                held += preExSoldBack(s, cutoff);
+            });
+            held = cleanShares(held);
+            return { bought: held, sold: 0, entitled: held, latest };
         }
         function cachedStockPrice(code) {
             const want = stripTwStockCode(code);
@@ -8292,7 +8280,7 @@
                     const exPassed = String(e.cashEx) <= today;
                     const pos = exPassed
                         ? sharePositionBefore(h.code, e.cashEx)
-                        : { bought: h.shares, sold: 0, entitled: h.shares };
+                        : { bought: h.shares, sold: 0, entitled: h.shares, latest: '' };
                     const entitled = pos.entitled;
                     const amountRaw = entitled * num(e.cash);
                     const amount = Math.round(amountRaw);
@@ -8315,6 +8303,7 @@
                         sharesBought: pos.bought,
                         sharesSold: pos.sold,
                         sharesEntitled: entitled,
+                        latestTrade: pos.latest || '',
                         amountRaw,
                         amount,
                         reinvestPrice,
@@ -8370,15 +8359,18 @@
         function divAlertNote(item) {
             const bits = [];
             if (!item.exPassed) {
-                bits.push('除息日還沒到，先用目前持股估算。當天買進不算，當天賣出仍可領。');
+                bits.push('除息日還沒到，先用目前持股估算。成交日早於除息日的都算，不是只算除息前一天。');
             } else if (!(item.sharesEntitled > 0)) {
-                bits.push('除息日前沒有持股，這一期可能領不到。');
-            } else if (item.sharesSold > 1e-9) {
-                bits.push('可領股數＝除息日前買進 ' + shareCountText(item.sharesBought) + ' 股 − 除息日前賣出 ' + shareCountText(item.sharesSold) + ' 股。當天買進不算，當天賣出仍可領。');
-            } else if (Math.abs(num(item.sharesNow) - num(item.sharesEntitled)) > 1e-4) {
-                bits.push('可領股數是除息日前買進的股數。除息之後才賣的會加回來。當天買進不算，當天賣出仍可領。');
+                bits.push('除息日之前沒有持股，這一期可能領不到。');
             } else {
-                bits.push('可領股數是除息日前成交、到除息前還留著的持股。當天買進不算，當天賣出仍可領。');
+                const last = item.latestTrade ? fmtDivDate(item.latestTrade) : '';
+                let line = '可領股數是除息日 ' + fmtDivDate(item.cashEx) + ' 之前就持有的股數';
+                if (last) line += '，最近一筆算進去的成交是 ' + last;
+                line += '。早於除息日的買進都算，不是只算除息前一天。除息當天買進不算，當天賣出仍可領。';
+                bits.push(line);
+                if (Math.abs(num(item.sharesNow) - num(item.sharesEntitled)) > 1e-4) {
+                    bits.push('目前持股和可領股數不同，是因為除息日當天或之後還有買賣。');
+                }
             }
             const extra = [];
             if (!isPrivacyMode && item.cash > 0 && item.sharesEntitled > 0 && Math.abs(num(item.amountRaw) - num(item.amount)) > 0.001) {
