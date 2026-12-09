@@ -1733,11 +1733,81 @@
             font-size: 1rem;
             margin-left: 0.25rem;
         }
-        #view-salary .sal-months {
+        #view-salary .sal-month-edit {
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) auto;
             gap: 0.55rem;
+            align-items: end;
             margin-top: 0.65rem;
+        }
+        #view-salary .sal-month-edit select {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 0.7rem;
+            background: var(--panel-2, var(--panel));
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.84rem;
+            padding: 0.55rem 0.7rem;
+        }
+        #view-salary .sal-month-apply {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.5rem 0.9rem;
+            background: rgba(122, 162, 255, 0.16);
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.74rem;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        #view-salary .sal-month-apply:hover { filter: brightness(1.06); }
+        #view-salary .sal-month-filled {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.7rem;
+            min-height: 1.6rem;
+        }
+        #view-salary .sal-month-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            border: 1px solid var(--line);
+            border-radius: 0.55rem;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.28rem 0.28rem 0.28rem 0.55rem;
+            cursor: pointer;
+        }
+        #view-salary .sal-month-chip.is-on {
+            border-color: rgba(122, 162, 255, 0.55);
+            background: rgba(122, 162, 255, 0.12);
+        }
+        #view-salary .sal-month-chip span {
+            font-variant-numeric: tabular-nums;
+            color: var(--muted);
+            font-weight: 650;
+        }
+        #view-salary .sal-month-chip button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.78rem;
+            line-height: 1;
+            padding: 0.15rem 0.35rem;
+            cursor: pointer;
+            border-radius: 0.35rem;
+        }
+        #view-salary .sal-month-chip button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+        #view-salary .sal-month-empty {
+            color: var(--faint);
+            font-size: 0.74rem;
         }
         #view-salary .sal-actions {
             display: flex;
@@ -1828,14 +1898,14 @@
         @media (max-width: 1100px) {
             #view-salary .sal-kpis,
             #view-salary .sal-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            #view-salary .sal-months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
         @media (max-width: 640px) {
             #view-salary .sal-kpis,
-            #view-salary .sal-form-grid,
-            #view-salary .sal-months { grid-template-columns: 1fr 1fr; }
+            #view-salary .sal-form-grid { grid-template-columns: 1fr 1fr; }
             #view-salary .sal-months-head { flex-direction: column; align-items: stretch; }
             #view-salary .sal-avg-read { align-self: flex-start; }
+            #view-salary .sal-month-edit { grid-template-columns: 1fr 1fr; }
+            #view-salary .sal-month-apply { grid-column: 1 / -1; }
         }
         #view-backtest:not(.hidden) {
             display: flex;
@@ -4371,8 +4441,17 @@
                     <span>每月績效淨值</span>
                     <span class="sal-avg-read">平均 <b id="sal-avg">—</b></span>
                 </div>
-                <div class="sal-months" id="sal-months"></div>
-                <p class="sal-hint" id="sal-perf-hint">空白月份不計入平均。</p>
+                <div class="sal-month-edit" id="sal-month-edit">
+                    <label class="sal-field">月份
+                        <select id="sal-month-pick" onchange="onSalaryMonthPick()"></select>
+                    </label>
+                    <label class="sal-field">績效淨值
+                        <input id="sal-month-val" type="number" inputmode="decimal" step="0.001" placeholder="例如 1.225" onkeydown="if(event.key==='Enter'){event.preventDefault();applySalaryMonthVal();}">
+                    </label>
+                    <button type="button" class="sal-month-apply" onclick="applySalaryMonthVal()">寫入這個月</button>
+                </div>
+                <div class="sal-month-filled" id="sal-month-filled" aria-live="polite"></div>
+                <p class="sal-hint" id="sal-perf-hint">先選月份再填淨值；空白月份不計入平均。</p>
                 <div class="sal-actions">
                     <button type="button" class="bt-rerun" onclick="clearSalaryForm()">清空</button>
                     <button type="button" class="sal-save" id="sal-save" onclick="saveSalaryForm()">儲存這個年度</button>
@@ -4802,6 +4881,8 @@
         let salaryEditId = '';
         let salaryChart = null;
         let salaryChartSig = '';
+        let salaryMonthDraft = Array(12).fill(null);
+        let salaryMonthEditorReady = false;
         let stockRecs = JSON.parse(localStorage.getItem(K_STK)) || [];
         let goldRecs = JSON.parse(localStorage.getItem(K_GLD)) || [];
         let collRecs = JSON.parse(localStorage.getItem(K_COLL)) || [];
@@ -8705,42 +8786,139 @@
             try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) {}
         }
         function ensureSalaryMonths() {
-            const host = document.getElementById('sal-months');
-            if (!host || host.childElementCount) return;
+            if (salaryMonthEditorReady) return;
+            const pick = document.getElementById('sal-month-pick');
+            if (!pick) return;
+            pick.innerHTML = '';
             for (let i = 0; i < 12; i++) {
-                const lab = document.createElement('label');
-                lab.className = 'sal-field';
-                lab.appendChild(document.createTextNode((i + 1) + '月'));
-                const input = document.createElement('input');
-                input.id = 'sal-m-' + i;
-                input.type = 'number';
-                input.inputMode = 'decimal';
-                input.step = '0.001';
-                input.addEventListener('input', syncSalaryPerfField);
-                lab.appendChild(input);
-                host.appendChild(lab);
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = (i + 1) + '月';
+                pick.appendChild(opt);
             }
+            salaryMonthEditorReady = true;
+            if (!salaryMonthDraft || salaryMonthDraft.length !== 12) salaryMonthDraft = Array(12).fill(null);
+            syncSalaryMonthEditor();
         }
         function salaryFormMonths() {
-            const months = [];
-            for (let i = 0; i < 12; i++) {
-                const el = document.getElementById('sal-m-' + i);
-                months.push(el ? el.value.trim() : '');
+            return salaryMonthDraft.map(v => (v == null || v === '') ? '' : String(v));
+        }
+        function salaryMonthLabel(i) {
+            return (i + 1) + '月';
+        }
+        function salaryMonthFmt(n) {
+            return (Math.round(n * 1000) / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+        }
+        function currentSalaryMonthIndex() {
+            const pick = document.getElementById('sal-month-pick');
+            const i = pick ? parseInt(pick.value, 10) : 0;
+            return (i >= 0 && i < 12) ? i : 0;
+        }
+        function onSalaryMonthPick() {
+            const i = currentSalaryMonthIndex();
+            const val = document.getElementById('sal-month-val');
+            if (val) val.value = salaryMonthDraft[i] == null ? '' : salaryMonthDraft[i];
+            renderSalaryMonthFilled();
+            if (val) val.focus();
+        }
+        function applySalaryMonthVal() {
+            ensureSalaryMonths();
+            const i = currentSalaryMonthIndex();
+            const val = document.getElementById('sal-month-val');
+            const raw = val ? val.value.trim() : '';
+            if (raw === '') {
+                salaryMonthDraft[i] = null;
+            } else {
+                const n = Number(raw);
+                if (!isFinite(n)) {
+                    alert(salaryMonthLabel(i) + '的績效淨值不是數字。');
+                    return;
+                }
+                salaryMonthDraft[i] = n;
             }
-            return months;
+            let next = -1;
+            for (let j = i + 1; j < 12; j++) {
+                if (salaryMonthDraft[j] == null) { next = j; break; }
+            }
+            if (next < 0) {
+                for (let j = 0; j < i; j++) {
+                    if (salaryMonthDraft[j] == null) { next = j; break; }
+                }
+            }
+            const pick = document.getElementById('sal-month-pick');
+            if (next >= 0 && pick) {
+                pick.value = String(next);
+                if (val) val.value = '';
+            } else if (val) {
+                val.value = salaryMonthDraft[i] == null ? '' : salaryMonthDraft[i];
+            }
+            syncSalaryPerfField();
+            if (val) val.focus();
+        }
+        function selectSalaryMonth(i) {
+            ensureSalaryMonths();
+            const pick = document.getElementById('sal-month-pick');
+            if (pick) pick.value = String(i);
+            onSalaryMonthPick();
+        }
+        function clearSalaryMonth(i, ev) {
+            if (ev) ev.stopPropagation();
+            ensureSalaryMonths();
+            salaryMonthDraft[i] = null;
+            if (currentSalaryMonthIndex() === i) {
+                const val = document.getElementById('sal-month-val');
+                if (val) val.value = '';
+            }
+            syncSalaryPerfField();
+        }
+        function renderSalaryMonthFilled() {
+            const host = document.getElementById('sal-month-filled');
+            if (!host) return;
+            const cur = currentSalaryMonthIndex();
+            const items = [];
+            for (let i = 0; i < 12; i++) {
+                if (salaryMonthDraft[i] == null) continue;
+                items.push({ i: i, v: salaryMonthDraft[i] });
+            }
+            if (!items.length) {
+                host.innerHTML = '<span class="sal-month-empty">還沒有寫入任何月份。</span>';
+                return;
+            }
+            host.innerHTML = items.map(it => {
+                const on = it.i === cur ? ' is-on' : '';
+                return '<div class="sal-month-chip' + on + '" role="button" tabindex="0" onclick="selectSalaryMonth(' + it.i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();selectSalaryMonth(' + it.i + ');}">'
+                    + salaryMonthLabel(it.i) + ' <span>' + salaryMonthFmt(it.v) + '</span>'
+                    + '<button type="button" aria-label="清除' + salaryMonthLabel(it.i) + '" onclick="clearSalaryMonth(' + it.i + ', event)">✕</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function syncSalaryMonthEditor() {
+            ensureSalaryMonths();
+            const pick = document.getElementById('sal-month-pick');
+            const val = document.getElementById('sal-month-val');
+            let i = currentSalaryMonthIndex();
+            if (!salaryMonthDraft.some(v => v != null)) {
+                i = 0;
+                if (pick) pick.value = '0';
+            }
+            if (val) val.value = salaryMonthDraft[i] == null ? '' : salaryMonthDraft[i];
+            renderSalaryMonthFilled();
         }
         function syncSalaryPerfField() {
             const avgEl = document.getElementById('sal-avg');
             const hint = document.getElementById('sal-perf-hint');
-            const filled = salaryFormMonths().filter(v => v !== '').map(Number).filter(n => isFinite(n));
+            const filled = salaryMonthDraft.filter(v => v != null && isFinite(v));
             if (avgEl) {
                 if (!filled.length) avgEl.textContent = '—';
                 else {
                     const avg = filled.reduce((a, b) => a + b, 0) / filled.length;
-                    avgEl.textContent = (Math.round(avg * 1000) / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+                    avgEl.textContent = salaryMonthFmt(avg);
                 }
             }
-            if (hint) hint.textContent = filled.length ? ('已用 ' + filled.length + ' 個月份計算平均。') : '空白月份不計入平均。';
+            if (hint) hint.textContent = filled.length
+                ? ('已用 ' + filled.length + ' 個月份計算平均。先選月份再填淨值。')
+                : '先選月份再填淨值；空白月份不計入平均。';
+            renderSalaryMonthFilled();
             refreshSalaryPreview();
         }
         function refreshSalaryPreview() {
@@ -8782,10 +8960,10 @@
                 if (el) el.value = '';
             });
             ensureSalaryMonths();
-            for (let i = 0; i < 12; i++) {
-                const el = document.getElementById('sal-m-' + i);
-                if (el) el.value = '';
-            }
+            salaryMonthDraft = Array(12).fill(null);
+            const pick = document.getElementById('sal-month-pick');
+            if (pick) pick.value = '0';
+            syncSalaryMonthEditor();
             syncSalaryPerfField();
         }
         function editSalary(id) {
@@ -8801,10 +8979,14 @@
             document.getElementById('sal-base').value = rec.base == null ? '' : rec.base;
             document.getElementById('sal-year-bonus').value = rec.yearBonus == null ? '' : rec.yearBonus;
             document.getElementById('sal-ops-bonus').value = rec.opsBonus == null ? '' : rec.opsBonus;
-            rec.months.forEach((v, i) => {
-                const el = document.getElementById('sal-m-' + i);
-                if (el) el.value = v == null ? '' : v;
-            });
+            salaryMonthDraft = rec.months.map(v => v == null ? null : v);
+            let first = 0;
+            for (let i = 0; i < 12; i++) {
+                if (salaryMonthDraft[i] != null) { first = i; break; }
+            }
+            const pick = document.getElementById('sal-month-pick');
+            if (pick) pick.value = String(first);
+            syncSalaryMonthEditor();
             syncSalaryPerfField();
             const card = document.getElementById('sal-form-card');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -8844,16 +9026,12 @@
             }
             const months = [];
             for (let i = 0; i < 12; i++) {
-                const raw = document.getElementById('sal-m-' + i).value.trim();
-                if (raw === '') months.push(null);
-                else {
-                    const n = Number(raw);
-                    if (!isFinite(n)) {
-                        alert((i + 1) + ' 月的績效淨值不是數字。');
-                        return;
-                    }
-                    months.push(n);
-                }
+                const n = salaryMonthDraft[i];
+                if (n == null || n === '') months.push(null);
+                else if (!isFinite(Number(n))) {
+                    alert((i + 1) + ' 月的績效淨值不是數字。');
+                    return;
+                } else months.push(Number(n));
             }
             const yearBonus = readOptionalSalaryMoney('sal-year-bonus', '年終獎金');
             const opsBonus = readOptionalSalaryMoney('sal-ops-bonus', '營運獎金');
