@@ -1710,58 +1710,93 @@
             position: relative;
             height: 280px;
         }
-        #view-backtest .bt-list {
-            list-style: none;
-            margin: 0.85rem 0 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 0.45rem;
-        }
         #view-backtest .bt-actions {
             display: flex;
             align-items: center;
             gap: 0.45rem;
             flex: none;
         }
-        #view-backtest .bt-row {
+        #view-backtest .bt-boards {
             display: flex;
             flex-direction: column;
-            gap: 0.28rem;
-            padding: 0.65rem 0.75rem;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
+            gap: 1.1rem;
+            margin-top: 0.9rem;
         }
-        #view-backtest .bt-row.is-total {
-            box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.28);
-        }
-        #view-backtest .bt-line {
-            display: grid;
-            grid-template-columns: 2.6rem repeat(3, minmax(0, 1fr));
-            gap: 0.3rem 0.65rem;
-            align-items: baseline;
-        }
-        #view-backtest .bt-row b {
-            display: block;
-            margin-top: 0.08rem;
-            font-variant-numeric: tabular-nums;
-        }
-        #view-backtest .bt-k {
-            color: var(--muted);
-            font-size: 0.62rem;
-            font-weight: 650;
-        }
-        #view-backtest .bt-name {
+        #view-backtest .bt-board h4 {
+            margin: 0;
+            font-size: 0.92rem;
             font-weight: 800;
         }
-        html[data-theme="light"] #view-backtest .bt-row { background: #f7f9fc; }
+        #view-backtest .bt-board .bt-hint {
+            margin: 0.15rem 0 0.45rem;
+            color: var(--muted);
+            font-size: 0.7rem;
+        }
+        #view-backtest .bt-table-wrap { overflow-x: auto; }
+        #view-backtest .bt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+        #view-backtest .bt-table th {
+            text-align: right;
+            color: var(--muted);
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 0.28rem 0.5rem 0.4rem;
+            white-space: nowrap;
+        }
+        #view-backtest .bt-table th:first-child,
+        #view-backtest .bt-table td:first-child { text-align: left; }
+        #view-backtest .bt-table td {
+            padding: 0.58rem 0.5rem;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            white-space: nowrap;
+        }
+        #view-backtest .bt-table tr.is-total td {
+            font-weight: 800;
+            background: rgba(126, 182, 255, 0.08);
+        }
+        #view-backtest .bt-board.is-worth .bt-table tr.is-total td { background: rgba(255, 176, 32, 0.1); }
+        #view-backtest .bt-date { color: var(--muted); font-weight: 650; }
+        #view-backtest .bt-meter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.4rem;
+            min-width: 6.8rem;
+        }
+        #view-backtest .bt-meter i {
+            position: relative;
+            display: inline-block;
+            width: 4.4rem;
+            height: 0.42rem;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+        #view-backtest .bt-meter i::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--w, 0%);
+            background: #3b6cff;
+            border-radius: inherit;
+        }
+        #view-backtest .bt-board.is-worth .bt-meter i::after { background: #e09000; }
+        html[data-theme="light"] #view-backtest .bt-table td { border-top-color: rgba(28, 36, 51, 0.07); }
+        html[data-theme="light"] #view-backtest .bt-table tr.is-total td { background: rgba(37, 99, 235, 0.05); }
+        html[data-theme="light"] #view-backtest .bt-board.is-worth .bt-table tr.is-total td { background: rgba(217, 119, 6, 0.08); }
+        html[data-theme="light"] #view-backtest .bt-meter i { background: rgba(28, 36, 51, 0.1); }
         html[data-theme="light"] #view-backtest .bt-rerun {
             background: #fff;
             border: 1px solid rgba(28, 36, 51, 0.1);
         }
         @media (max-width: 720px) {
-            #view-backtest .bt-line { grid-template-columns: 1fr 1fr; }
-            #view-backtest .bt-line > .bt-k { grid-column: 1 / -1; }
             #view-backtest .bt-actions { flex-wrap: wrap; justify-content: flex-end; }
         }
 
@@ -4109,7 +4144,7 @@
                 </div>
                 <p class="bt-status" id="bt-status">開啟後會抓取收盤價。</p>
                 <div class="bt-chart"><canvas id="bt-chart"></canvas></div>
-                <ul class="bt-list" id="bt-list"></ul>
+                <div class="bt-boards" id="bt-list"></div>
             </section>
         </div>
         <div id="view-settings" class="hidden">
@@ -8074,16 +8109,11 @@
                 names.push(name);
             }));
             names.sort((a, b) => (a === '黃金') - (b === '黃金') || a.localeCompare(b, 'en'));
-            const btMetricLine = (label, now, best, amount) => {
-                const diff = now - best.total;
-                const here = Math.abs(diff) < 1;
-                const level = amount ? btAmount : btMoney;
-                return '<div class="bt-line">' +
-                    '<span class="bt-k">' + label + '</span>' +
-                    '<div><span class="bt-k">當日</span><b class="' + (amount ? '' : pnlCls(now)) + '">' + level(now) + '</b></div>' +
-                    '<div><span class="bt-k">最高' + (here ? '' : ' · ' + fmtDivDate(best.date)) + '</span><b class="' + (amount ? '' : pnlCls(best.total)) + '">' + level(best.total) + '</b></div>' +
-                    '<div><span class="bt-k">' + (here ? '與高點' : '差距') + '</span><b class="' + (here ? '' : pnlCls(diff)) + '">' + (here ? '已在高點' : btMoney(diff)) + '</b></div>' +
-                    '</div>';
+            const btShortDate = (iso) => {
+                const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+                if (!m) return '—';
+                const md = Number(m[2]) + '/' + Number(m[3]);
+                return m[1] === String(new Date().getFullYear()) ? md : (m[1].slice(2) + '/' + md);
             };
             const btBest = (pick) => {
                 let best = null;
@@ -8093,24 +8123,47 @@
                 });
                 return best || { date: today.date, total: 0 };
             };
+            const btShare = (now, high) => {
+                if (!(high > 0)) return null;
+                if (Math.abs(now - high) < 1) return { pct: 100, text: '100%' };
+                const pct = Math.round(now / high * 100);
+                if (pct < 0) return { pct: 0, text: '轉虧', loss: true };
+                return { pct, text: pct + '%' };
+            };
+            const btBar = (share) => {
+                if (!share) return '<span class="bt-date">—</span>';
+                const w = Math.max(0, Math.min(100, share.pct));
+                return '<span class="bt-meter"><i style="--w:' + w + '%"></i><b class="' + (share.loss ? 'c-drop' : '') + '">' + share.text + '</b></span>';
+            };
+            const btRow = (name, now, best, amount, isTotal) => {
+                const diff = now - best.total;
+                const here = Math.abs(diff) < 1;
+                const level = amount ? btAmount : btMoney;
+                return '<tr class="' + (isTotal ? 'is-total' : '') + '">' +
+                    '<td>' + escapeHtml(name) + '</td>' +
+                    '<td class="' + (amount ? '' : pnlCls(now)) + '">' + level(now) + '</td>' +
+                    '<td>' + level(best.total) + '</td>' +
+                    '<td class="bt-date">' + (here ? '今天' : (best.total > 0 ? btShortDate(best.date) : '—')) + '</td>' +
+                    '<td class="' + (here ? '' : pnlCls(diff)) + '">' + (here ? '已在高點' : btMoney(diff)) + '</td>' +
+                    '<td>' + btBar(btShare(now, best.total)) + '</td>' +
+                    '</tr>';
+            };
+            const btBoard = (title, hint, rows, worth) => {
+                return '<section class="bt-board' + (worth ? ' is-worth' : '') + '">' +
+                    '<h4>' + title + '</h4>' +
+                    '<p class="bt-hint">' + hint + '</p>' +
+                    '<div class="bt-table-wrap"><table class="bt-table"><thead><tr>' +
+                    '<th>標的</th><th>今天</th><th>歷史最高</th><th>日期</th><th>還差</th><th>佔高點</th>' +
+                    '</tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+            };
             const list = document.getElementById('bt-list');
             if (list) {
-                const totalRow = '<li class="bt-row is-total">' +
-                    '<div class="bt-name">合計</div>' +
-                    btMetricLine('獲利', today.total, { date: peak.date, total: peak.total }, false) +
-                    btMetricLine('總額', worthNow, { date: worthPeak.date, total: worthHigh }, true) +
-                    '</li>';
-                list.innerHTML = totalRow + names.map(name => {
-                    const gainBest = btBest(p => p.by && p.by[name]);
-                    const worthBest = btBest(p => p.worthBy && p.worthBy[name]);
-                    const now = Number(today.by && today.by[name]) || 0;
-                    const nowWorth = Number(today.worthBy && today.worthBy[name]) || 0;
-                    return '<li class="bt-row">' +
-                        '<div class="bt-name">' + escapeHtml(name) + '</div>' +
-                        btMetricLine('獲利', now, gainBest, false) +
-                        btMetricLine('總額', nowWorth, worthBest, true) +
-                        '</li>';
-                }).join('');
+                const gainRows = btRow('合計', today.total, { date: peak.date, total: peak.total }, false, true) +
+                    names.map(name => btRow(name, Number(today.by && today.by[name]) || 0, btBest(p => p.by && p.by[name]), false, false)).join('');
+                const worthRows = btRow('合計', worthNow, { date: worthPeak.date, total: worthHigh }, true, true) +
+                    names.map(name => btRow(name, Number(today.worthBy && today.worthBy[name]) || 0, btBest(p => p.worthBy && p.worthBy[name]), true, false)).join('');
+                list.innerHTML = btBoard('獲利', '今天對上這段期間的最高。100% 表示還在最高，轉虧表示已從獲利變成虧損。', gainRows, false) +
+                    btBoard('總額', '今天的持倉市值，對上曾經到過的最高市值。', worthRows, true);
             }
             const status = document.getElementById('bt-status');
             if (status) status.textContent = pack.note || '';
