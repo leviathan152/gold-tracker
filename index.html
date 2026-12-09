@@ -2228,7 +2228,14 @@
             min-height: 4.5rem;
         }
         #view-overview .ov-charts > .card.is-minis { overflow: auto; }
-        #view-overview .trend-minis { flex: 1 1 auto; min-height: 0; }
+        #view-overview .trend-minis {
+            flex: 1 1 auto;
+            min-height: 0;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        @media (max-width: 520px) {
+            #view-overview .trend-minis { grid-template-columns: 1fr; }
+        }
         #view-overview .ov-charts > .card.is-minis > #chart-area,
         #view-overview .ov-charts > .card.is-minis > #trend-legend,
         #view-overview .ov-charts > .card.is-minis > #trend-readout {
@@ -2735,7 +2742,7 @@
         .kpi-badge.is-violet .glyph { stroke: #e0c4ff; }
         #view-overview .ov-charts {
             display: grid !important;
-            grid-template-columns: minmax(0, 1.75fr) minmax(16.5rem, 0.85fr);
+            grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
             gap: 0.85rem;
             flex: none !important;
             min-height: 0;
@@ -2774,12 +2781,12 @@
             overflow: visible;
         }
         #view-overview .alloc-stage {
-            flex: none !important;
-            height: 210px !important;
-            min-height: 190px !important;
+            flex: 1 1 auto !important;
+            height: auto !important;
+            min-height: 12rem !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(196px, 78%);
+            width: min(100%, 100cqh, 26rem) !important;
             margin: 0 auto;
         }
         #view-overview .alloc-chart-center {
@@ -2804,9 +2811,12 @@
             overflow: auto;
         }
         #view-overview .alloc-legend {
-            display: flex !important;
-            flex-direction: column;
+            display: grid !important;
+            grid-template-columns: 1fr;
             gap: 0.4rem;
+        }
+        #view-overview .alloc-legend:has(> .alloc-legend-row:nth-child(2)) {
+            grid-template-columns: 1fr 1fr;
         }
         #view-overview .alloc-legend-row {
             background: rgba(8, 16, 36, 0.55) !important;
@@ -3274,7 +3284,7 @@
             justify-content: center;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(340px, 88%, 100cqh) !important;
+            width: min(100%, 100cqh, 26rem) !important;
             height: auto !important;
         }
         #view-overview .ov-stats { display: none !important; }
@@ -3346,22 +3356,31 @@
             }
         }
         @media (min-width: 861px) {
-            body[data-view="overview"]:has(#view-overview .card.is-minis) .app-shell {
-                overflow: auto !important;
-            }
-            #view-overview:not(.hidden):has(.card.is-minis) {
-                overflow: visible !important;
-                flex: none !important;
-                height: auto !important;
-            }
-            #view-overview:has(.card.is-minis) .ov-charts {
-                flex: none !important;
-                height: auto !important;
-                grid-template-rows: auto !important;
-            }
             #view-overview .ov-charts > .card.is-minis {
-                height: auto !important;
-                overflow: visible !important;
+                display: flex !important;
+                flex-direction: column;
+                height: 100% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+            }
+            #view-overview .ov-charts > .card.is-minis > .chart-panel-head {
+                flex: 0 0 auto;
+            }
+            #view-overview .ov-charts > .card.is-minis > .trend-minis {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow: auto;
+                align-content: start;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                scrollbar-width: thin;
+                scrollbar-color: rgba(120, 140, 180, 0.55) transparent;
+            }
+            #view-overview .ov-charts > .card.is-minis > .trend-minis::-webkit-scrollbar {
+                width: 8px;
+            }
+            #view-overview .ov-charts > .card.is-minis > .trend-minis::-webkit-scrollbar-thumb {
+                background: rgba(120, 140, 180, 0.55);
+                border-radius: 8px;
             }
         }
 
