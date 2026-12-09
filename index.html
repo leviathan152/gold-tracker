@@ -1180,36 +1180,31 @@
             min-height: 0;
             overflow: hidden;
         }
+        .alloc-body {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.15rem;
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 auto;
+        }
+        .alloc-side {
+            min-width: 0;
+            flex: 0 0 auto;
+        }
         .alloc-chart-wrap {
             position: relative;
-            width: min(248px, 100%);
+            width: min(100%, 16.5rem);
             max-width: 100%;
             aspect-ratio: 1 / 1;
             height: auto;
+            margin: 0 auto;
             flex: 0 0 auto;
             overflow: visible;
             cursor: pointer;
             z-index: 1;
             container-type: size;
-        }
-        .alloc-chart-wrap::before {
-            content: '';
-            position: absolute;
-            inset: 8%;
-            border-radius: 50%;
-            background:
-                radial-gradient(circle at 32% 28%, rgba(103, 232, 249, 0.55), transparent 42%),
-                radial-gradient(circle at 70% 72%, rgba(251, 191, 36, 0.42), transparent 46%),
-                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.28), transparent 68%);
-            filter: blur(14px);
-            opacity: 0.85;
-            animation: alloc-breathe 3.8s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 0;
-        }
-        @keyframes alloc-breathe {
-            0%, 100% { opacity: 0.55; transform: scale(0.94); }
-            50% { opacity: 1; transform: scale(1.06); }
         }
         .alloc-chart-wrap canvas {
             position: relative;
@@ -1219,22 +1214,20 @@
             height: 100% !important;
         }
         .alloc-chart-center {
-            position: absolute;
-            inset: 23%;
-            z-index: 2;
+            position: static;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.25s, transform 0.35s var(--ease-out);
+            align-items: flex-start;
+            justify-content: flex-start;
+            transition: opacity 0.25s;
             pointer-events: none;
-            text-align: center;
-            border-radius: 50%;
-            background: radial-gradient(circle at 50% 36%, rgba(125, 211, 252, 0.16), transparent 62%);
+            text-align: left;
+            border-radius: 0;
+            background: transparent;
             box-shadow: none;
-            padding: 0.15rem 0.1rem;
+            padding: 0.15rem 0.1rem 0.35rem;
             box-sizing: border-box;
-            overflow: hidden;
+            overflow: visible;
         }
         .alloc-chart-center.is-pulse {
             animation: alloc-center-pulse 0.45s var(--ease-out);
@@ -1243,37 +1236,29 @@
             0% { transform: scale(0.94); opacity: 0.7; }
             100% { transform: scale(1); opacity: 1; }
         }
-        .alloc-center-kicker {
-            font-size: 0.55rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--faint);
-            margin-bottom: 0.15rem;
-            flex-shrink: 0;
-        }
+        .alloc-center-kicker { display: none; }
         .alloc-center-value {
-            font-size: clamp(0.62rem, 12cqw, 1.15rem);
+            font-size: 1.45rem;
             font-weight: 800;
-            letter-spacing: -0.04em;
+            letter-spacing: -0.045em;
             font-variant-numeric: tabular-nums;
             color: var(--ink);
-            line-height: 1.15;
+            line-height: 1.05;
             max-width: 100%;
-            width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            width: auto;
+            overflow: visible;
+            text-overflow: clip;
             white-space: nowrap;
             padding: 0;
-            text-align: center;
+            text-align: left;
         }
         .alloc-center-sub {
-            margin-top: 0.22rem;
-            font-size: clamp(0.48rem, 7cqw, 0.58rem);
-            font-weight: 700;
+            margin-top: 0.18rem;
+            font-size: 0.72rem;
+            font-weight: 600;
             color: var(--muted);
-            letter-spacing: 0.02em;
-            min-height: 0.85rem;
+            letter-spacing: 0;
+            min-height: 0;
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1288,43 +1273,28 @@
             margin-top: 0.35rem;
             flex-shrink: 0;
         }
-        .alloc-legend:has(> .alloc-legend-row:nth-child(2)) {
-            grid-template-columns: 1fr 1fr;
-        }
         .alloc-empty { grid-column: 1 / -1; }
         .alloc-legend-row {
-            display: flex;
-            flex-direction: column;
-            gap: 0.28rem;
-            padding: 0.42rem 0.6rem;
-            border-radius: 12px;
-            border: 1px solid var(--line);
-            background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.38));
+            display: grid;
+            grid-template-columns: 10px minmax(0, 1fr) auto;
+            align-items: center;
+            column-gap: 0.5rem;
+            row-gap: 0;
+            padding: 0.28rem 0.15rem;
+            border-radius: 8px;
+            border: 0;
+            background: transparent;
             cursor: pointer;
-            transition: border-color 0.25s, transform 0.25s var(--ease-out), box-shadow 0.25s, background 0.25s;
+            transition: background 0.2s;
             text-align: left;
             font: inherit;
             width: 100%;
             color: inherit;
             min-width: 0;
+            box-shadow: none;
         }
-        .alloc-legend-row:hover {
-            transform: translateY(-1px);
-            border-color: var(--line-strong);
-            box-shadow: 0 12px 24px -20px rgba(29, 29, 31, 0.4);
-        }
-        .alloc-legend-row.is-active {
-            border-color: transparent;
-            box-shadow: 0 14px 28px -18px rgba(29, 29, 31, 0.35);
-        }
-        .alloc-legend-row.is-active[data-key="stock"] {
-            background: linear-gradient(135deg, rgba(0,122,255,0.16), rgba(255,255,255,0.72));
-            box-shadow: 0 14px 28px -18px rgba(10, 90, 212, 0.35);
-        }
-        .alloc-legend-row.is-active[data-key="gold"] {
-            background: linear-gradient(135deg, rgba(255,159,10,0.18), rgba(255,255,255,0.72));
-            box-shadow: 0 14px 28px -18px rgba(255, 159, 10, 0.35);
-        }
+        .alloc-legend-row:hover { background: rgba(120, 140, 180, 0.08); }
+        .alloc-legend-row.is-active { background: rgba(120, 140, 180, 0.12); }
         .alloc-legend-row.is-dim {
             opacity: 0.45;
         }
@@ -1335,28 +1305,31 @@
             min-width: 0;
         }
         .alloc-legend-swatch {
-            width: 8px;
-            height: 8px;
-            border-radius: 4px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
             flex-shrink: 0;
-            align-self: center;
-            box-shadow: 0 0 0 3px rgba(255,255,255,0.7);
+            justify-self: center;
+            box-shadow: none;
         }
         .alloc-legend-name {
-            flex: 1;
             min-width: 0;
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.04em;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .alloc-legend-pct {
-            font-size: 0.88rem;
-            font-weight: 800;
+            font-size: 0.78rem;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
             color: var(--ink);
             flex-shrink: 0;
         }
+        .alloc-legend-foot { grid-column: 2 / -1; }
         .alloc-legend-meta {
             min-width: 0;
         }
@@ -2757,7 +2730,7 @@
         }
         #view-overview .alloc-overview .text-xs { font-size: 0.58rem; }
         #view-overview .alloc-chart-wrap {
-            width: min(100%, 100cqh);
+            width: min(100%, 15.5rem);
             height: auto;
             aspect-ratio: 1 / 1;
         }
@@ -3223,25 +3196,22 @@
             overflow: visible;
         }
         #view-overview .alloc-stage {
-            flex: 1 1 auto !important;
+            flex: 0 0 auto !important;
             height: auto !important;
-            min-height: 12rem !important;
+            min-height: 0 !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(100%, 100cqh, 26rem) !important;
+            width: min(100%, 15.5rem) !important;
             margin: 0 auto;
         }
         #view-overview .alloc-chart-center {
-            background:
-                radial-gradient(circle at 50% 32%, rgba(125, 211, 252, 0.22), transparent 46%),
-                radial-gradient(circle at 50% 60%, rgba(8, 14, 32, 0.2), transparent 70%);
+            background: transparent;
             box-shadow: none;
         }
-        #view-overview .alloc-center-kicker,
         #view-overview .alloc-center-sub { color: #9eb4dc; }
         #view-overview .alloc-center-value {
             color: #f7fbff;
-            text-shadow: 0 0 16px rgba(147, 197, 253, 0.55);
+            text-shadow: none;
         }
         .alloc-head-side {
             display: flex;
@@ -3257,14 +3227,11 @@
         #view-overview .alloc-legend {
             display: grid !important;
             grid-template-columns: 1fr;
-            gap: 0.4rem;
-        }
-        #view-overview .alloc-legend:has(> .alloc-legend-row:nth-child(2)) {
-            grid-template-columns: 1fr 1fr;
+            gap: 0.05rem;
         }
         #view-overview .alloc-legend-row {
-            background: rgba(8, 16, 36, 0.55) !important;
-            border-color: rgba(140, 170, 255, 0.16) !important;
+            background: transparent !important;
+            border-color: transparent !important;
             box-shadow: none !important;
         }
         #view-overview .alloc-legend-amt {
@@ -3527,23 +3494,20 @@
         html[data-theme="light"] .meter-list b,
         html[data-theme="light"] #view-overview .alloc-center-value { color: #1c2433; }
         html[data-theme="light"] #view-overview .alloc-chart-center {
-            background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.55), transparent 68%);
+            background: transparent;
             box-shadow: none;
         }
         html[data-theme="light"] #view-overview .alloc-center-value { text-shadow: none; }
-        html[data-theme="light"] .alloc-chart-wrap::before {
-            opacity: 0.7;
-            background:
-                radial-gradient(circle at 32% 28%, rgba(56, 189, 248, 0.45), transparent 42%),
-                radial-gradient(circle at 70% 72%, rgba(245, 158, 11, 0.38), transparent 46%),
-                radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.16), transparent 68%);
-        }
         html[data-theme="light"] #view-overview .alloc-center-kicker,
         html[data-theme="light"] #view-overview .alloc-center-sub { color: #5c6b84; }
         html[data-theme="light"] #view-overview .alloc-legend-row {
-            background: #f4f7fb !important;
-            border-color: rgba(28, 36, 51, 0.08) !important;
+            background: transparent !important;
+            border-color: transparent !important;
             box-shadow: none !important;
+        }
+        html[data-theme="light"] #view-overview .alloc-legend-row:hover,
+        html[data-theme="light"] #view-overview .alloc-legend-row.is-active {
+            background: rgba(28, 36, 51, 0.05) !important;
         }
         html[data-theme="light"] #view-overview .alloc-legend-amt,
         html[data-theme="light"] #view-overview .alloc-legend-foot { color: #3d4d68; }
@@ -3691,8 +3655,8 @@
                 flex: none !important;
             }
             #view-overview .alloc-stage {
-                height: 200px !important;
-                min-height: 180px !important;
+                height: auto !important;
+                min-height: 0 !important;
                 flex: none !important;
             }
             #view-overview .ov-stats { grid-template-columns: 1fr !important; }
@@ -3720,19 +3684,21 @@
             height: 100% !important;
             min-height: 0 !important;
         }
-        #view-overview .chart-container,
-        #view-overview .alloc-stage {
+        #view-overview .chart-container {
             flex: 1 1 auto !important;
             height: auto !important;
             min-height: 0 !important;
         }
         #view-overview .alloc-stage {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
+            flex: 0 0 auto !important;
+            height: auto !important;
+            min-height: 0 !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(100%, 100cqh, 26rem) !important;
+            width: min(100%, 16.5rem) !important;
             height: auto !important;
         }
         #view-overview .ov-stats { display: none !important; }
@@ -3799,8 +3765,8 @@
             #view-overview .alloc-stage,
             #view-overview.has-detail .alloc-stage {
                 flex: none !important;
-                height: 240px !important;
-                min-height: 220px !important;
+                height: auto !important;
+                min-height: 0 !important;
             }
         }
         @media (min-width: 861px) {
@@ -4064,7 +4030,7 @@
                 <div class="alloc-panel-head">
                     <div>
                         <h3 class="stat-label mb-0 formula-lab"><span data-i18n="chart.alloc">資產配置</span></h3>
-                        <p class="panel-sub" id="alloc-sub">游標移到圓環可看明細，點股票可看各股占比</p>
+                        <p class="panel-sub" id="alloc-sub">點區塊看明細，點股票可看各股占比</p>
                     </div>
                     <div class="alloc-head-side">
                         <div id="alloc-split" class="trend-split hidden" role="group" aria-label="配置範圍">
@@ -4074,18 +4040,22 @@
                         <span id="alloc-vs-label" class="text-[10px] text-faint font-semibold tracking-wide" data-i18n="chart.allocVs">實際 vs 目標</span>
                     </div>
                 </div>
-                <div class="alloc-stage">
-                    <div class="alloc-chart-wrap" id="alloc-chart-wrap">
-                        <canvas id="allocationChart"></canvas>
+                <div class="alloc-body">
+                    <div class="alloc-stage">
+                        <div class="alloc-chart-wrap" id="alloc-chart-wrap">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="alloc-side">
                         <div class="alloc-chart-center" id="alloc-center">
                             <span class="alloc-center-kicker" id="alloc-center-label" data-i18n="chart.net">淨值</span>
                             <span id="center-total-worth" class="alloc-center-value">--</span>
                             <span class="alloc-center-sub" id="alloc-center-sub"></span>
                         </div>
+                        <div id="alloc-target-panel" class="alloc-legend"></div>
+                        <div id="rebalance-panel"></div>
                     </div>
                 </div>
-                <div id="alloc-target-panel" class="alloc-legend"></div>
-                <div id="rebalance-panel"></div>
             </div>
         </section>
 
@@ -6255,40 +6225,27 @@
                 return;
             }
 
-            panel.innerHTML = rows.map((r, idx) => {
+                panel.innerHTML = rows.map((r, idx) => {
                 const pct = tot > 0 ? (r.cur / tot * 100) : 0;
                 const pctStr = isPrivacyMode ? '****' : (pct >= 99.95 ? '100' : pct.toFixed(1)) + '%';
-                const amtStr = isPrivacyMode ? '****' : 'NT$' + Math.round(r.cur).toLocaleString('zh-TW');
                 const tgt = Math.max(0, Math.min(100, r.target || 0));
                 const delta = showBoth && tot > 0 && !isPrivacyMode ? (pct - tgt) : null;
                 let deltaStr = '';
                 if (r.kind === 'code' && !isPrivacyMode && r.stockShare != null) {
                     deltaStr = '占股票 ' + (r.stockShare * 100).toFixed(1) + '%';
-                } else if (showBoth) {
-                    deltaStr = tgt > 0 ? ('目標 ' + tgt.toFixed(0) + '%') : '目標 —';
-                    if (delta != null && tgt > 0) {
-                        const sign = delta > 0.05 ? '+' : delta < -0.05 ? '−' : '±';
-                        deltaStr = tgt.toFixed(0) + '% · ' + sign + Math.abs(delta).toFixed(0) + '%';
-                    }
+                } else if (showBoth && tgt > 0) {
+                    const sign = delta == null ? '' : (delta > 0.05 ? '+' : delta < -0.05 ? '−' : '±');
+                    deltaStr = delta == null
+                        ? ('目標 ' + tgt.toFixed(0) + '%')
+                        : ('目標 ' + tgt.toFixed(0) + '% · ' + sign + Math.abs(delta).toFixed(0) + '%');
                 }
                 const active = allocFocusIndex === idx ? ' is-active' : '';
                 const dim = allocFocusIndex != null && allocFocusIndex !== idx ? ' is-dim' : '';
-                return `<button type="button" class="alloc-legend-row${active}${dim}" data-key="${r.key}" data-idx="${idx}" onclick="focusAllocSegment(${idx})">
-                    <div class="alloc-legend-top">
-                        <span class="alloc-legend-swatch" style="background:${r.grad}"></span>
-                        <span class="alloc-legend-name ${r.cls}">${r.name}</span>
-                        <span class="alloc-legend-pct">${pctStr}</span>
-                    </div>
-                    <div class="alloc-legend-meta">
-                        <div class="alloc-bar">
-                            <i style="width:${Math.min(100, pct)}%;background:${r.grad}"></i>
-                            ${tgt > 0 ? `<span class="alloc-bar-target" style="left:${tgt}%"></span>` : ''}
-                        </div>
-                    </div>
-                    <div class="alloc-legend-detail">
-                        <span class="alloc-legend-amt">${amtStr}</span>
-                        ${deltaStr ? `<span class="alloc-legend-foot">${deltaStr}</span>` : ''}
-                    </div>
+                return `<button type="button" class="alloc-legend-row${active}${dim}" data-key="${escapeHtml(r.key)}" data-idx="${idx}" onclick="focusAllocSegment(${idx})">
+                    <span class="alloc-legend-swatch" style="background:${r.grad}"></span>
+                    <span class="alloc-legend-name">${escapeHtml(r.name)}</span>
+                    <span class="alloc-legend-pct">${pctStr}</span>
+                    ${deltaStr ? `<span class="alloc-legend-foot">${escapeHtml(deltaStr)}</span>` : ''}
                 </button>`;
             }).join('');
 
@@ -6634,7 +6591,7 @@
                     el.style.fontSize = size + 'rem';
                 }
             };
-            fit(v, 1.2, 0.62);
+            fit(v, 1.45, 0.9);
             fit(s, 0.62, 0.48);
         }
         function setAllocCenter(label, valueHtml, sub) {
@@ -6859,8 +6816,9 @@
             const detail = allocStockView === 'each' && stocks.length > 1;
             const slices = [];
             if (detail) {
+                const pastels = ['#F4B6AE', '#A8D8B9', '#A9C6F2', '#DCC8F5', '#F6C7D8', '#B7E0D8', '#F8CFA8', '#C9D6F5'];
                 stocks.forEach((x, i) => {
-                    const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
+                    const color = pastels[i % pastels.length];
                     slices.push({
                         key: 'code:' + x.code,
                         name: x.code,
@@ -6870,8 +6828,8 @@
                         cost: x.cost,
                         shares: x.shares,
                         stockShare: stockTotal > 0 ? x.worth / stockTotal : 0,
-                        colors: pair,
-                        grad: 'linear-gradient(90deg, ' + pair[1] + ', ' + pair[0] + ')',
+                        colors: [color, color],
+                        grad: color,
                         cls: 'c-stock'
                     });
                 });
@@ -6881,8 +6839,8 @@
                     name: t('label.stock'),
                     kind: 'stock',
                     worth: sV,
-                    colors: ['#1d4ed8', '#67e8f9'],
-                    grad: 'linear-gradient(135deg, #67e8f9, #1d4ed8)',
+                    colors: ['#A9C6F2', '#A9C6F2'],
+                    grad: '#A9C6F2',
                     cls: 'c-stock'
                 });
             }
@@ -6892,8 +6850,8 @@
                     name: t('label.gold'),
                     kind: 'gold',
                     worth: gV,
-                    colors: ['#c2410c', '#fcd34d'],
-                    grad: 'linear-gradient(135deg, #fcd34d, #c2410c)',
+                    colors: ['#F6E3A1', '#F6E3A1'],
+                    grad: '#F6E3A1',
                     cls: 'c-gold'
                 });
             }
@@ -6903,8 +6861,8 @@
                     name: '收藏',
                     kind: 'coll',
                     worth: cV,
-                    colors: ['#d70015', '#ff375f'],
-                    grad: 'linear-gradient(90deg, #d70015, #ff375f)',
+                    colors: ['#F4B6AE', '#F4B6AE'],
+                    grad: '#F4B6AE',
                     cls: ''
                 });
             }
@@ -6927,7 +6885,7 @@
             if (sub) {
                 sub.textContent = detailOn
                     ? '各股占淨值，加總就是股票占比'
-                    : '點股票或切到細項，可看各股占比';
+                    : '點區塊看明細，點股票可看各股占比';
             }
             const vs = document.getElementById('alloc-vs-label');
             if (vs) vs.classList.toggle('hidden', !!detailOn);
@@ -7221,82 +7179,50 @@
             });
             trendMinisObserver.observe(host);
         }
-        function allocArcOverlaps(start, end, winStart, winEnd) {
-            const spans = [];
-            [[0], [Math.PI * 2], [-Math.PI * 2]].forEach(([shift]) => {
-                const lo = Math.max(start, winStart + shift);
-                const hi = Math.min(end, winEnd + shift);
-                if (hi - lo > 0.04) spans.push([lo, hi]);
-            });
-            return spans;
-        }
-        const allocAuraPlugin = {
-            id: 'allocAura',
-            beforeDatasetsDraw(chart, _args, opts) {
-                const pairs = (opts && opts.pairs) || [];
+        const allocSliceLabelPlugin = {
+            id: 'allocSliceLabels',
+            afterDatasetsDraw(chart) {
                 const meta = chart.getDatasetMeta(0);
-                if (!meta || !pairs.length) return;
+                const ds = chart.data.datasets && chart.data.datasets[0];
+                if (!meta || !ds || !meta.data) return;
+                const labels = chart.data.labels || [];
+                if (!labels.length || labels[0] === t('chart.noItem')) return;
+                const values = ds.data.map((n) => Number(n) || 0);
+                const total = values.reduce((sum, n) => sum + n, 0);
+                if (total <= 0) return;
+                const shown = values.filter((n) => n > 0).length;
                 const ctx = chart.ctx;
                 const light = document.documentElement.dataset.theme === 'light';
                 ctx.save();
+                ctx.textBaseline = 'middle';
                 meta.data.forEach((arc, i) => {
-                    if (!arc || arc.circumference < 0.05) return;
-                    if (allocFocusIndex != null && allocFocusIndex !== i) return;
-                    const pair = pairs[i] || ['#64748b', '#94a3b8'];
-                    const thick = Math.max(4, arc.outerRadius - arc.innerRadius);
-                    ctx.beginPath();
-                    ctx.arc(arc.x, arc.y, arc.outerRadius - thick * 0.22, arc.startAngle, arc.endAngle);
-                    ctx.strokeStyle = pair[0];
-                    ctx.globalAlpha = light ? 0.34 : 0.62;
-                    ctx.shadowColor = pair[1];
-                    ctx.shadowBlur = light ? 16 : 26;
-                    ctx.lineWidth = thick * 0.42;
-                    ctx.lineCap = 'butt';
-                    ctx.stroke();
+                    if (!arc || arc.circumference < 0.12) return;
+                    const pct = values[i] / total * 100;
+                    if (pct < (shown > 5 ? 7 : 3.5)) return;
+                    const ang = (arc.startAngle + arc.endAngle) / 2;
+                    const cos = Math.cos(ang);
+                    const sin = Math.sin(ang);
+                    let x = arc.x + cos * (arc.outerRadius + 14);
+                    const y = arc.y + sin * (arc.outerRadius + 14);
+                    const align = cos > 0.3 ? 'left' : (cos < -0.3 ? 'right' : 'center');
+                    if (align === 'left') x += 2;
+                    if (align === 'right') x -= 2;
+                    const pctText = isPrivacyMode ? '****' : ((pct >= 99.95 ? '100' : pct.toFixed(1)) + '%');
+                    ctx.textAlign = align;
+                    ctx.fillStyle = light ? '#1c2433' : '#f4f7ff';
+                    ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                    ctx.fillText(String(labels[i] || ''), x, y - 8);
+                    ctx.fillStyle = light ? '#5c6b84' : '#9eb4dc';
+                    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                    ctx.fillText(pctText, x, y + 8);
                 });
                 ctx.restore();
-            },
-            afterDatasetsDraw(chart, _args, opts) {
-                const pairs = (opts && opts.pairs) || [];
-                const meta = chart.getDatasetMeta(0);
-                if (!meta || !pairs.length || !chart.$allocLive) return;
-                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (reduce) return;
-                const ctx = chart.ctx;
-                const sweep = ((performance.now() % 3200) / 3200) * Math.PI * 2 - Math.PI / 2;
-                ctx.save();
-                meta.data.forEach((arc, i) => {
-                    if (!arc || arc.circumference < 0.05) return;
-                    if (allocFocusIndex != null && allocFocusIndex !== i) return;
-                    const thick = Math.max(4, arc.outerRadius - arc.innerRadius);
-                    const glossR = arc.innerRadius + thick * 0.34;
-                    allocArcOverlaps(arc.startAngle, arc.endAngle, sweep, sweep + 0.78).forEach(([a0, a1]) => {
-                        ctx.beginPath();
-                        ctx.arc(arc.x, arc.y, glossR, a0, a1);
-                        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-                        ctx.globalAlpha = 0.95;
-                        ctx.shadowColor = 'rgba(255,255,255,0.9)';
-                        ctx.shadowBlur = 8;
-                        ctx.lineWidth = Math.max(2.5, thick * 0.2);
-                        ctx.lineCap = 'round';
-                        ctx.stroke();
-                    });
-                });
-                ctx.restore();
-                if (chart.$allocSweepRaf) return;
-                const view = document.getElementById('view-overview');
-                const live = chart.canvas && chart.canvas.isConnected && view && !view.classList.contains('hidden') && !document.hidden;
-                if (!live) return;
-                chart.$allocSweepRaf = requestAnimationFrame(() => {
-                    chart.$allocSweepRaf = 0;
-                    if (chart.canvas && chart.canvas.isConnected) chart.draw();
-                });
-            },
-            afterDestroy(chart) {
-                if (chart.$allocSweepRaf) cancelAnimationFrame(chart.$allocSweepRaf);
             }
         };
-        if (typeof Chart !== 'undefined' && !Chart.registry.plugins.get('allocAura')) Chart.register(allocAuraPlugin);
+        if (typeof Chart !== 'undefined' && Chart.registry.plugins.get('allocAura')) {
+            Chart.unregister(Chart.registry.plugins.get('allocAura'));
+        }
+        if (typeof Chart !== 'undefined' && !Chart.registry.plugins.get('allocSliceLabels')) Chart.register(allocSliceLabelPlugin);
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
                 gV, sV, cV, inc, p: !!isPrivacyMode,
@@ -7364,37 +7290,33 @@
             syncAllocDetail();
 
             allocChartObj = new Chart(ctxA, {
-                type: 'doughnut',
+                type: 'pie',
                 data: {
                     labels: alUse,
                     datasets: [{
                         data: adUse,
                         backgroundColor: (context) => {
-                            const chart = context.chart;
-                            const { ctx, chartArea } = chart;
-                            if (!chartArea || !acPairs.length) return 'rgba(148, 163, 184, 0.4)';
                             const i = context.dataIndex;
-                            if (alUse[0] === t('chart.noItem')) return 'rgba(148, 163, 184, 0.35)';
-                            const pair = acPairs[i] || ['#94a3b8', '#cbd5e1'];
-                            if (allocFocusIndex != null && allocFocusIndex !== i) {
-                                return 'rgba(148, 163, 184, 0.16)';
-                            }
-                            return makeAllocGradient(ctx, chartArea, pair[0], pair[1]);
+                            if (!acPairs.length || alUse[0] === t('chart.noItem')) return '#E6EAF2';
+                            if (allocFocusIndex != null && allocFocusIndex !== i) return 'rgba(198, 206, 220, 0.45)';
+                            const pair = acPairs[i] || ['#E6EAF2', '#E6EAF2'];
+                            return pair[0];
                         },
                         borderColor: 'transparent',
                         borderWidth: 0,
                         hoverBorderWidth: 0,
-                        borderRadius: ad.length > 1 ? 14 : 0,
-                        hoverOffset: 10,
-                        spacing: ad.length > 1 ? 8 : 0
+                        borderRadius: ad.length > 1 ? 16 : 0,
+                        borderAlign: 'center',
+                        hoverOffset: 6,
+                        spacing: ad.length > 1 ? 5 : 0
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '68%',
+                    cutout: 0,
                     rotation: -90,
-                    layout: { padding: 16 },
+                    layout: { padding: 42 },
                     onClick: (evt, elements) => {
                         if (!elements.length || alUse[0] === t('chart.noItem')) {
                             resetAllocCenter();
@@ -7409,7 +7331,6 @@
                         applyAllocFocus(idx);
                     },
                     plugins: {
-                        allocAura: { pairs: al.length ? acPairs : [] },
                         legend: { display: false },
                         tooltip: {
                             ...chartTooltipTheme,
@@ -7451,15 +7372,9 @@
                         }
                     },
                     animation: {
-                        animateRotate: true,
-                        duration: chartMotion > 0 ? 980 : 420,
-                        easing: 'easeOutCubic',
-                        onComplete: (anim) => {
-                            const chart = anim && anim.chart;
-                            if (!chart || chart.$allocLive) return;
-                            chart.$allocLive = true;
-                            chart.draw();
-                        }
+                        animateRotate: chartMotion > 0,
+                        duration: chartMotion > 0 ? 700 : 0,
+                        easing: 'easeOutCubic'
                     }
                 }
             });
