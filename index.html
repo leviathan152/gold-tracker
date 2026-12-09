@@ -898,10 +898,43 @@
             font-variant-numeric: tabular-nums;
         }
         .trend-mini-meta {
-            margin-top: 0.15rem;
+            margin: 0.28rem 0 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.12rem;
             font-size: 0.68rem;
-            line-height: 1.4;
+            line-height: 1.35;
             color: var(--muted);
+        }
+        .trend-mini-meta li {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+        .trend-mini-meta li::before {
+            content: '';
+            width: 0.28rem;
+            height: 0.28rem;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.45;
+            flex: 0 0 auto;
+            transform: translateY(-0.05rem);
+        }
+        .trend-mini-meta .k {
+            flex: 0 0 auto;
+        }
+        .trend-mini-meta .v {
+            margin-left: auto;
+            font-variant-numeric: tabular-nums;
+            font-weight: 650;
+            color: var(--ink, #1c2433);
+            text-align: right;
+            white-space: nowrap;
         }
         .trend-mini-key {
             display: flex;
@@ -6439,9 +6472,11 @@
                 return '<article class="trend-mini">' +
                     '<div class="trend-mini-head"><span class="trend-mini-name" style="color:' + item.color + '">' + escapeHtml(item.name) + '</span>' +
                     '<span class="trend-mini-pnl ' + tone + '">' + escapeHtml(pctTxt) + '</span></div>' +
-                    '<div class="trend-mini-meta">現值 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) +
-                    ' · 本金 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) +
-                    ' · 收益 ' + escapeHtml(trendMoneyText(gain)) + '</div>' +
+                    '<ul class="trend-mini-meta">' +
+                    '<li><span class="k">現值</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) + '</span></li>' +
+                    '<li><span class="k">本金</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) + '</span></li>' +
+                    '<li><span class="k">收益</span><span class="v ' + tone + '">' + escapeHtml(trendMoneyText(gain)) + '</span></li>' +
+                    '</ul>' +
                     '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + item.color + '"><i class="is-dash"></i>本金</span></div>' +
                     '<div class="trend-mini-plot"><canvas id="trend-mini-' + i + '"></canvas></div>' +
                     '</article>';
