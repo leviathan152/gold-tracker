@@ -2443,6 +2443,15 @@
         }
         #view-overview .ov-charts > .card.is-minis { overflow: auto; }
         #view-overview .trend-minis { flex: 1 1 auto; min-height: 0; }
+        #view-overview .ov-charts > .card.is-minis > #chart-area,
+        #view-overview .ov-charts > .card.is-minis > #trend-legend,
+        #view-overview .ov-charts > .card.is-minis > #trend-readout {
+            display: none !important;
+        }
+        #view-overview .ov-charts > .card.is-minis > .trend-minis {
+            flex: 0 1 auto;
+            align-content: start;
+        }
         #view-overview .chart-hint { display: none; }
         #view-overview .trend-legend { margin-top: 0.25rem; gap: 0.22rem 0.65rem; }
         @media (max-width: 860px) {
@@ -4509,6 +4518,7 @@
         const K_DIV_LAST = 'WV20_DIV_LAST', K_DIV_CACHE = 'WV20_DIV_CACHE', K_DIV_META = 'WV20_DIV_META';
         const DIV_STALE_MS = 12 * 60 * 60 * 1000;
         const K_WORTH_SNAP = 'WV20_WORTH_SNAP';
+        const K_GREET_PX = 'WV20_GREET_PX';
         const I18N = {
                 'app.title': '資產管理',
                 'header.kicker': 'Portfolio',
@@ -5105,22 +5115,38 @@
                 return await fetchYahooCloseMap('PAXG-USD', start);
             } catch (e) { return {}; }
         }
-        async function fetchUsdTwdMap(start, end) {
+        function fxSampleDays(start, end) {
             const span = Math.max(0, daysBetweenKeys(start, end));
-            if (span > 45) {
-                try {
-                    const yahoo = await fetchYahooCloseMap('TWD=X', start);
-                    if (Object.keys(yahoo).length >= 5) return yahoo;
-                } catch (e) { /* 改走逐日 */ }
-            }
             const days = [];
-            eachLocalDate(start, end, (d) => {
-                if (span > 45) {
-                    const wd = new Date(d + 'T12:00:00').getDay();
-                    if (wd === 0 || wd === 6) return;
-                }
+            const seen = {};
+            const add = (d) => {
+                if (!d || d < start || d > end || seen[d]) return;
+                seen[d] = 1;
                 days.push(d);
+            };
+            if (span > 40) {
+                add(start);
+                let y = Number(String(start).slice(0, 4));
+                let m = Number(String(start).slice(5, 7));
+                const endY = Number(String(end).slice(0, 4));
+                const endM = Number(String(end).slice(5, 7));
+                while (y < endY || (y === endY && m <= endM)) {
+                    add(y + '-' + String(m).padStart(2, '0') + '-01');
+                    m += 1;
+                    if (m > 12) { m = 1; y += 1; }
+                }
+                add(end);
+                return days;
+            }
+            eachLocalDate(start, end, (d) => {
+                const wd = new Date(d + 'T12:00:00').getDay();
+                if (wd !== 0 && wd !== 6) add(d);
             });
+            add(end);
+            return days;
+        }
+        async function fetchUsdTwdMap(start, end) {
+            const days = fxSampleDays(start, end);
             const map = {};
             let cursor = 0;
             async function pull() {
@@ -5128,7 +5154,7 @@
                     const day = days[cursor++];
                     const url = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@' + day + '/v1/currencies/usd.min.json';
                     try {
-                        const res = await withTimeout(fetch(url), 8000);
+                        const res = await withTimeout(fetch(url), 6000);
                         if (!res.ok) continue;
                         const data = await res.json();
                         const v = Number(data && data.usd && data.usd.twd);
@@ -5137,14 +5163,10 @@
                 }
             }
             const jobs = [];
-            for (let i = 0; i < 6; i++) jobs.push(pull());
+            const workers = Math.min(8, Math.max(1, days.length));
+            for (let i = 0; i < workers; i++) jobs.push(pull());
             await Promise.all(jobs);
-            if (Object.keys(map).length) return map;
-            try {
-                const yahoo = await fetchYahooCloseMap('TWD=X', start);
-                if (Object.keys(yahoo).length) return yahoo;
-            } catch (e) { /* 沒有歷史匯率 */ }
-            return {};
+            return map;
         }
         let greetHistCache = null;
         let greetHistInflight = null;
@@ -5152,17 +5174,73 @@
             const from = spec.fetchStart || spec.start;
             return [from, spec.today, spec.codes.map((c) => c.code).join(','), spec.grams > 0 ? 'g' : ''].join('|');
         }
+        function readGreetPxStore() {
+            try {
+                const o = JSON.parse(localStorage.getItem(K_GREET_PX) || '{}');
+                if (!o || typeof o !== 'object') throw new Error('bad');
+                return { stocks: o.stocks || {}, goldUsd: o.goldUsd || {}, fx: o.fx || {} };
+            } catch (e) {
+                return { stocks: {}, goldUsd: {}, fx: {} };
+            }
+        }
+        function writeGreetPxStore(store) {
+            try { localStorage.setItem(K_GREET_PX, JSON.stringify(store)); } catch (e) { /* 容量不足就下次再抓 */ }
+        }
+        function seriesBounds(map) {
+            let first = '';
+            let last = '';
+            Object.keys(map || {}).forEach((k) => {
+                if (!(map[k] > 0)) return;
+                if (!first || k < first) first = k;
+                if (!last || k > last) last = k;
+            });
+            return { first, last };
+        }
+        function trimSeries(map, start) {
+            const keep = shiftLocalDateKey(-21, start);
+            const out = {};
+            Object.keys(map || {}).forEach((k) => {
+                if (k >= keep && map[k] > 0) out[k] = map[k];
+            });
+            return out;
+        }
+        async function cachedSeries(store, bucket, id, from, today, fetcher) {
+            const prev = bucket === 'stocks' ? ((store.stocks && store.stocks[id]) || {}) : (store[bucket] || {});
+            const bounds = seriesBounds(prev);
+            const haveStart = bounds.first && bounds.first <= shiftLocalDateKey(14, from);
+            const fresh = bounds.last && daysBetweenKeys(bounds.last, today) <= 1;
+            if (haveStart && fresh) return trimSeries(prev, from);
+            const fetchFrom = haveStart && bounds.last ? bounds.last : from;
+            let got = {};
+            try { got = (await fetcher(fetchFrom)) || {}; } catch (e) { got = {}; }
+            const merged = Object.assign({}, prev, got);
+            const trimmed = trimSeries(merged, from);
+            if (Object.keys(trimmed).length) {
+                if (bucket === 'stocks') store.stocks[id] = trimmed;
+                else store[bucket] = trimmed;
+            }
+            return Object.keys(trimmed).length ? trimmed : merged;
+        }
         async function loadPeakHistory(spec) {
             const key = greetHistKey(spec);
             if (greetHistCache && greetHistCache.key === key) return greetHistCache;
             if (greetHistInflight && greetHistInflight.key === key) return greetHistInflight.promise;
             const from = spec.fetchStart || spec.start;
             const promise = (async () => {
+                const store = readGreetPxStore();
                 const [stockMaps, goldUsd, fx] = await Promise.all([
-                    Promise.all(spec.codes.map(async (c) => ({ code: c.code, map: await fetchStockCloseMap(c.code, from, spec.today) }))),
-                    spec.grams > 0 ? fetchGoldUsdMap(from) : Promise.resolve({}),
-                    spec.grams > 0 ? fetchUsdTwdMap(from, spec.today) : Promise.resolve({})
+                    Promise.all(spec.codes.map(async (c) => ({
+                        code: c.code,
+                        map: await cachedSeries(store, 'stocks', c.code, from, spec.today, (start) => fetchStockCloseMap(c.code, start, spec.today))
+                    }))),
+                    spec.grams > 0
+                        ? cachedSeries(store, 'goldUsd', '', from, spec.today, (start) => fetchGoldUsdMap(start))
+                        : Promise.resolve({}),
+                    spec.grams > 0
+                        ? cachedSeries(store, 'fx', '', from, spec.today, (start) => fetchUsdTwdMap(start, spec.today))
+                        : Promise.resolve({})
                 ]);
+                writeGreetPxStore(store);
                 const data = { key, stockMaps, goldUsd, fx };
                 greetHistCache = data;
                 return data;
@@ -7863,7 +7941,8 @@
                 pill.textContent = isPrivacyMode ? t('priv.on') : t('priv.off');
                 pill.className = 'privacy-status-pill ' + (isPrivacyMode ? 'is-on' : 'is-off');
             }
-            document.getElementById('chart-area').className = isPrivacyMode ? "chart-container privacy-masked" : "chart-container";
+            const chartArea = document.getElementById('chart-area');
+            if (chartArea) chartArea.classList.toggle('privacy-masked', !!isPrivacyMode);
             const goalWrap = document.getElementById('goal-chart-wrap');
             if (goalWrap) goalWrap.classList.toggle('privacy-masked', !!isPrivacyMode);
 
@@ -7959,6 +8038,7 @@
         let trendChartObj, allocChartObj, goalChartObj;
         let trendMiniCharts = [];
         let trendPainted = false;
+        let trendEachLayout = false;
         const TREND_WORTH = '現值';
         const TREND_COST = '本金';
         let trendStockView = 'each';
@@ -8453,6 +8533,27 @@
                 host.innerHTML = '<div class="trend-mini-meta">尚無持倉，登帳後會依標的各畫一張。</div>';
                 return;
             }
+            const axisStart = labels.length ? String(labels[0]).slice(0, 10) : '';
+            const axisEnd = labels.length ? String(labels[labels.length - 1]).slice(0, 10) : '';
+            const axisSpan = (axisStart && axisEnd) ? Math.abs(daysBetweenKeys(axisStart, axisEnd)) : 0;
+            const fmtMiniAxis = (raw) => {
+                const m = String(raw || '').slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                if (!m) return '';
+                if (axisSpan > 370) return m[1].slice(2) + '/' + Number(m[2]);
+                return Number(m[2]) + '/' + Number(m[3]);
+            };
+            const fmtMiniMoneyTick = (v) => {
+                if (isPrivacyMode) return '****';
+                const n = Number(v) || 0;
+                const sign = n < 0 ? '-' : '';
+                const abs = Math.abs(n);
+                if (abs >= 10000) {
+                    const wan = abs / 10000;
+                    const body = wan >= 100 ? String(Math.round(wan)) : String(Math.round(wan * 10) / 10).replace(/\.0$/, '');
+                    return sign + body + '萬';
+                }
+                return sign + Math.round(abs).toLocaleString('zh-TW');
+            };
             host.innerHTML = items.map((item, i) => {
                 const worth = Number(item.worth[item.worth.length - 1]) || 0;
                 const cost = Number(item.cost[item.cost.length - 1]) || 0;
@@ -8540,9 +8641,19 @@
                             x: {
                                 ticks: {
                                     color: chartInk(),
-                                    maxTicksLimit: 3,
-                                    font: { size: 9 },
-                                    callback: (v, idx) => fmtTickDate(labels[idx])
+                                    autoSkip: true,
+                                    maxTicksLimit: 4,
+                                    maxRotation: 0,
+                                    minRotation: 0,
+                                    font: { size: 10 },
+                                    callback(value) {
+                                        let label = value;
+                                        if (this && typeof this.getLabelForValue === 'function') {
+                                            const got = this.getLabelForValue(value);
+                                            if (got != null && got !== '') label = got;
+                                        }
+                                        return fmtMiniAxis(label);
+                                    }
                                 },
                                 grid: { display: false },
                                 border: { display: false }
@@ -8551,8 +8662,8 @@
                                 ticks: {
                                     color: chartInk(),
                                     maxTicksLimit: 4,
-                                    font: { size: 9 },
-                                    callback: (v) => isPrivacyMode ? '****' : ('NT$' + Math.round(Number(v) || 0).toLocaleString('zh-TW'))
+                                    font: { size: 10 },
+                                    callback: (v) => fmtMiniMoneyTick(v)
                                 },
                                 grid: { color: 'rgba(150, 180, 255, 0.12)' },
                                 border: { display: false }
@@ -8578,6 +8689,7 @@
                 g: goldRecs.map((r) => [r.date, r.weight, r.unit, r.cost])
             });
             if (sig === lastChartSig && allocChartObj && trendPainted) {
+                setTrendLayout(trendEachLayout);
                 renderAllocTargets(sV, gV, cV, inc);
                 return;
             }
@@ -8812,6 +8924,7 @@
                 miniItems.push({ name: '黃金', worth: gWorthData, cost: gData, color: '#ffb020' });
             }
             const showEach = trendStockView === 'each' && miniItems.length > 1;
+            trendEachLayout = showEach;
             syncTrendSplitUI(miniItems.length > 1, showEach);
             setTrendLayout(showEach);
             if (showEach) {
