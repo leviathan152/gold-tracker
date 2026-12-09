@@ -888,11 +888,18 @@
             font-size: 0.92rem;
             font-weight: 800;
             letter-spacing: -0.02em;
+            white-space: nowrap;
+            min-width: 0;
         }
         .trend-mini-pnl {
             font-size: 0.82rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+        .trend-minis.is-one-col {
+            grid-template-columns: 1fr !important;
         }
         .trend-mini-meta {
             margin: 0.28rem 0 0;
@@ -6751,8 +6758,57 @@
                 trendMiniCharts.push(chart);
             });
             requestAnimationFrame(() => {
+                fitTrendMinisCols();
                 trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
             });
+            ensureTrendMinisObserver();
+        }
+        let trendMinisObserver = null;
+        function trendMiniHeadCramped(head) {
+            if (!head) return false;
+            const name = head.querySelector('.trend-mini-name');
+            const pnl = head.querySelector('.trend-mini-pnl');
+            if (!name || !pnl) return head.scrollWidth > head.clientWidth + 1;
+            const gap = parseFloat(getComputedStyle(head).columnGap || getComputedStyle(head).gap) || 0;
+            const need = name.scrollWidth + pnl.scrollWidth + gap;
+            return need > head.clientWidth + 1 || name.scrollWidth > name.clientWidth + 1;
+        }
+        function fitTrendMinisCols() {
+            const host = document.getElementById('trend-minis');
+            if (!host || host.classList.contains('hidden')) return;
+            const cards = host.querySelectorAll('.trend-mini');
+            if (!cards.length) {
+                host.classList.remove('is-one-col');
+                return;
+            }
+            const wasOne = host.classList.contains('is-one-col');
+            host.classList.remove('is-one-col');
+            void host.offsetWidth;
+            let cramped = false;
+            host.querySelectorAll('.trend-mini-head').forEach((head) => {
+                if (trendMiniHeadCramped(head)) cramped = true;
+            });
+            host.classList.toggle('is-one-col', cramped);
+            if (wasOne !== cramped) {
+                requestAnimationFrame(() => {
+                    trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
+                });
+            }
+        }
+        function ensureTrendMinisObserver() {
+            const host = document.getElementById('trend-minis');
+            if (!host || typeof ResizeObserver === 'undefined') return;
+            if (trendMinisObserver) return;
+            let ticking = false;
+            trendMinisObserver = new ResizeObserver(() => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    ticking = false;
+                    fitTrendMinisCols();
+                });
+            });
+            trendMinisObserver.observe(host);
         }
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
