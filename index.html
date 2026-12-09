@@ -4485,7 +4485,7 @@
             <div class="flex justify-between items-start gap-3 mb-4">
                 <div>
                     <h2 id="greeting-modal-title" class="stat-label mb-1">今日速覽</h2>
-                    <p class="text-[11px] text-muted" id="greet-modal-hint">最後買進日之後，全部資產加總的收盤高點，與今天的差距</p>
+                    <p class="text-[11px] text-muted" id="greet-modal-hint">總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算</p>
                 </div>
                 <button type="button" onclick="closeGreetingModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
             </div>
@@ -4974,38 +4974,55 @@
         function peakHoldingSpec() {
             const inc = activeInc();
             const codes = [];
+            let grams = 0;
+            let start = '';
+            let goldStart = '';
+            const dated = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+            const consider = (d) => {
+                if (dated(d) && d > start) start = d;
+            };
             if (inc.stockWorth) {
                 const map = {};
+                const lastBuy = {};
                 stockRecs.forEach((r) => {
                     const code = String(r.code || '').toUpperCase();
                     if (!code || (r.type || 'buy') === 'cash_div') return;
                     const sh = num(r.shares);
-                    if (sh > 0) map[code] = (map[code] || 0) + sh;
+                    if (!(sh > 0)) return;
+                    map[code] = (map[code] || 0) + sh;
+                    if ((r.type || 'buy') !== 'buy') return;
+                    const d = String(r.date || '');
+                    if (!dated(d)) return;
+                    if (!lastBuy[code] || d > lastBuy[code]) lastBuy[code] = d;
+                    consider(d);
                 });
-                Object.keys(map).sort().forEach((code) => codes.push({ code, shares: map[code] }));
-            }
-            let grams = 0;
-            let start = '';
-            const consider = (d) => {
-                if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d > start) start = d;
-            };
-            if (inc.stockWorth) {
-                stockRecs.forEach((r) => {
-                    if ((r.type || 'buy') !== 'buy' || !(num(r.shares) > 0)) return;
-                    consider(String(r.date || ''));
-                });
+                Object.keys(map).sort().forEach((code) => codes.push({ code, shares: map[code], start: lastBuy[code] || '' }));
             }
             if (inc.goldWorth) {
                 goldRecs.forEach((r) => {
                     const g = goldToGrams(r.weight, r.unit);
                     if (!(g > 0)) return;
                     grams += g;
-                    consider(String(r.date || ''));
+                    const d = String(r.date || '');
+                    if (!dated(d)) return;
+                    if (!goldStart || d > goldStart) goldStart = d;
+                    consider(d);
                 });
             }
             const today = localDateKey();
             if (start > today) start = today;
-            return { codes, grams, start, today };
+            if (goldStart > today) goldStart = today;
+            codes.forEach((c) => {
+                if (c.start > today) c.start = today;
+                if (!c.start) c.start = start;
+            });
+            if (grams > 0 && !goldStart) goldStart = start;
+            let fetchStart = start;
+            codes.forEach((c) => {
+                if (c.start && (!fetchStart || c.start < fetchStart)) fetchStart = c.start;
+            });
+            if (grams > 0 && goldStart && (!fetchStart || goldStart < fetchStart)) fetchStart = goldStart;
+            return { codes, grams, start, goldStart, fetchStart, today };
         }
         function closeMapFromRows(rows, dateKey, priceKey) {
             const map = {};
@@ -5089,8 +5106,21 @@
             } catch (e) { return {}; }
         }
         async function fetchUsdTwdMap(start, end) {
+            const span = Math.max(0, daysBetweenKeys(start, end));
+            if (span > 45) {
+                try {
+                    const yahoo = await fetchYahooCloseMap('TWD=X', start);
+                    if (Object.keys(yahoo).length >= 5) return yahoo;
+                } catch (e) { /* 改走逐日 */ }
+            }
             const days = [];
-            eachLocalDate(start, end, (d) => days.push(d));
+            eachLocalDate(start, end, (d) => {
+                if (span > 45) {
+                    const wd = new Date(d + 'T12:00:00').getDay();
+                    if (wd === 0 || wd === 6) return;
+                }
+                days.push(d);
+            });
             const map = {};
             let cursor = 0;
             async function pull() {
@@ -5119,17 +5149,19 @@
         let greetHistCache = null;
         let greetHistInflight = null;
         function greetHistKey(spec) {
-            return [spec.start, spec.today, spec.codes.map((c) => c.code).join(','), spec.grams > 0 ? 'g' : ''].join('|');
+            const from = spec.fetchStart || spec.start;
+            return [from, spec.today, spec.codes.map((c) => c.code).join(','), spec.grams > 0 ? 'g' : ''].join('|');
         }
         async function loadPeakHistory(spec) {
             const key = greetHistKey(spec);
             if (greetHistCache && greetHistCache.key === key) return greetHistCache;
             if (greetHistInflight && greetHistInflight.key === key) return greetHistInflight.promise;
+            const from = spec.fetchStart || spec.start;
             const promise = (async () => {
                 const [stockMaps, goldUsd, fx] = await Promise.all([
-                    Promise.all(spec.codes.map(async (c) => ({ code: c.code, map: await fetchStockCloseMap(c.code, spec.start, spec.today) }))),
-                    spec.grams > 0 ? fetchGoldUsdMap(spec.start) : Promise.resolve({}),
-                    spec.grams > 0 ? fetchUsdTwdMap(spec.start, spec.today) : Promise.resolve({})
+                    Promise.all(spec.codes.map(async (c) => ({ code: c.code, map: await fetchStockCloseMap(c.code, from, spec.today) }))),
+                    spec.grams > 0 ? fetchGoldUsdMap(from) : Promise.resolve({}),
+                    spec.grams > 0 ? fetchUsdTwdMap(from, spec.today) : Promise.resolve({})
                 ]);
                 const data = { key, stockMaps, goldUsd, fx };
                 greetHistCache = data;
@@ -5141,6 +5173,7 @@
             return promise;
         }
         function buildMarketPeak(spec, hist) {
+            const from = spec.fetchStart || spec.start;
             const stockSeries = {};
             const missing = [];
             spec.codes.forEach((c) => {
@@ -5149,7 +5182,7 @@
                     missing.push({ key: c.code, kind: 'stock', label: c.code });
                     return;
                 }
-                stockSeries[c.code] = carryCloseMap(raw, spec.start, spec.today);
+                stockSeries[c.code] = carryCloseMap(raw, from, spec.today);
             });
             let goldSeries = null;
             const fxLive = spec.grams > 0 && !Object.keys(hist.fx || {}).length;
@@ -5157,18 +5190,52 @@
                 if (!Object.keys(hist.goldUsd || {}).length) {
                     missing.push({ key: 'gold', kind: 'gold', label: '黃金' });
                 } else {
-                    const usd = carryCloseMap(hist.goldUsd, spec.start, spec.today);
-                    const fx = carryCloseMap(hist.fx || {}, spec.start, spec.today);
+                    const usd = carryCloseMap(hist.goldUsd, from, spec.today);
+                    const fx = carryCloseMap(hist.fx || {}, from, spec.today);
                     goldSeries = {};
-                    eachLocalDate(spec.start, spec.today, (cursor) => {
+                    eachLocalDate(from, spec.today, (cursor) => {
                         const pxUsd = usd[cursor];
                         const fxPx = fx[cursor] > 0 ? fx[cursor] : rateUSD;
                         if (pxUsd > 0 && fxPx > 0) goldSeries[cursor] = (pxUsd / 31.1035) * fxPx;
                     });
                 }
             }
+            function ownPeak(series, start, qty, livePx) {
+                let best = null;
+                let todaySnap = null;
+                eachLocalDate(start || spec.start, spec.today, (cursor) => {
+                    let px = series[cursor];
+                    if (cursor === spec.today && livePx > 0) px = livePx;
+                    if (!(px > 0) || !(qty > 0)) return;
+                    const value = px * qty;
+                    const snap = { date: cursor, px, value };
+                    if (!best || value > best.value + 0.5) best = snap;
+                    if (cursor === spec.today) todaySnap = snap;
+                });
+                if (todaySnap && best && todaySnap.value >= best.value - 0.5) best = todaySnap;
+                return (best && todaySnap) ? { peak: best, today: todaySnap } : null;
+            }
+            const holdings = [];
+            spec.codes.forEach((c) => {
+                if (!stockSeries[c.code]) return;
+                const found = ownPeak(stockSeries[c.code], c.start || spec.start, c.shares, num(marketPrices[c.code]));
+                if (!found) return;
+                holdings.push({
+                    key: c.code, kind: 'stock', label: c.code, qty: c.shares,
+                    start: c.start || spec.start, peak: found.peak, today: found.today
+                });
+            });
+            if (goldSeries) {
+                const found = ownPeak(goldSeries, spec.goldStart || spec.start, spec.grams, currentGoldTwdPerGram());
+                if (found) {
+                    holdings.push({
+                        key: 'gold', kind: 'gold', label: '黃金', qty: spec.grams,
+                        start: spec.goldStart || spec.start, peak: found.peak, today: found.today
+                    });
+                }
+            }
             const tracked = spec.codes.filter((c) => stockSeries[c.code]).concat(goldSeries ? [{ code: 'gold' }] : []);
-            if (!tracked.length) return { missing, fxLive, peak: null, today: null, tracked: 0 };
+            if (!tracked.length) return { missing, fxLive, peak: null, today: null, tracked: 0, holdings };
             let peak = null;
             let todaySnap = null;
             eachLocalDate(spec.start, spec.today, (cursor) => {
@@ -5206,7 +5273,7 @@
                 if (cursor === spec.today) todaySnap = snap;
             });
             if (todaySnap && peak && todaySnap.total >= peak.total - 0.5) peak = todaySnap;
-            return { missing, fxLive, peak, today: todaySnap, tracked: tracked.length };
+            return { missing, fxLive, peak, today: todaySnap, tracked: tracked.length, holdings };
         }
         function buildSnapPeak(spec, worthNow) {
             const snaps = loadWorthSnaps();
@@ -5248,7 +5315,7 @@
             const host = document.getElementById('greet-rows');
             if (!host) return;
             if (!brief || !brief.peak || !brief.today) {
-                if (hint) hint.textContent = '最後買進日之後，全部資產加總的收盤高點，與今天的差距';
+                if (hint) hint.textContent = '總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算';
                 const missingLabels = brief && brief.missing && brief.missing.length
                     ? brief.missing.map((m) => m.label).join('、')
                     : '';
@@ -5266,10 +5333,7 @@
             const rows = [];
             const peakBy = {};
             (brief.peak.parts || []).forEach((p) => { peakBy[p.key] = p; });
-            const todayParts = (brief.today.parts || []).slice().sort((a, b) => {
-                if (a.kind !== b.kind) return a.kind === 'gold' ? 1 : -1;
-                return (b.value - a.value) || String(a.label).localeCompare(String(b.label), 'en');
-            });
+            const todayParts = brief.today.parts || [];
             let peakShow = Math.round(brief.peak.total);
             let nowShow = Math.round(brief.today.total);
             if (brief.mode !== 'snap' && todayParts.length && todayParts.every((p) => peakBy[p.key])) {
@@ -5279,9 +5343,9 @@
             const totalBits = greetGapBits(peakShow, nowShow);
             const totalLines = [];
             if (peakDate === spec.today || totalBits.nowR >= totalBits.peakR) {
-                totalLines.push('目前就是這段期間的高點 · ' + fmtGreetMoney(totalBits.nowR));
+                totalLines.push('最後買進 ' + fmtGreetDate(spec.start) + ' · 目前就是這段期間的高點 · ' + fmtGreetMoney(totalBits.nowR));
             } else {
-                totalLines.push('高點 ' + fmtGreetDate(peakDate) + ' 收盤 · ' + fmtGreetMoney(totalBits.peakR) + ' → 今日 ' + fmtGreetMoney(totalBits.nowR));
+                totalLines.push('最後買進 ' + fmtGreetDate(spec.start) + ' · 高點 ' + fmtGreetDate(peakDate) + ' · ' + fmtGreetMoney(totalBits.peakR) + ' → 今日 ' + fmtGreetMoney(totalBits.nowR));
             }
             if (brief.missing && brief.missing.length) {
                 totalLines.push('未計入 ' + brief.missing.map((m) => m.label).join('、') + '（沒有歷史價格）');
@@ -5294,25 +5358,32 @@
                 amt: totalBits.amt,
                 lines: totalLines
             });
-            todayParts.forEach((now) => {
-                const was = peakBy[now.key];
-                if (!was) return;
-                const bits = greetGapBits(was.value, now.value);
-                const priceBit = now.kind === 'gold'
-                    ? (fmtGreetQty(now.qty, ' 公克') + ' · 金價 ' + fmtGreetPx(was.px) + '／公克 → ' + fmtGreetPx(now.px) + '／公克')
-                    : (fmtGreetQty(now.qty, ' 股') + ' · 股價 ' + fmtGreetPx(was.px) + ' → ' + fmtGreetPx(now.px));
+            const holdings = (brief.holdings || []).slice().sort((a, b) => {
+                if (a.kind !== b.kind) return a.kind === 'gold' ? 1 : -1;
+                return (b.today.value - a.today.value) || String(a.label).localeCompare(String(b.label), 'en');
+            });
+            holdings.forEach((h) => {
+                const bits = greetGapBits(h.peak.value, h.today.value);
+                const atHigh = h.peak.date === spec.today || bits.nowR >= bits.peakR;
+                const priceBit = h.kind === 'gold'
+                    ? (fmtGreetQty(h.qty, ' 公克') + ' · 金價 ' + (atHigh
+                        ? (fmtGreetPx(h.today.px) + '／公克')
+                        : (fmtGreetPx(h.peak.px) + '／公克 → ' + fmtGreetPx(h.today.px) + '／公克')))
+                    : (fmtGreetQty(h.qty, ' 股') + ' · 股價 ' + (atHigh
+                        ? fmtGreetPx(h.today.px)
+                        : (fmtGreetPx(h.peak.px) + ' → ' + fmtGreetPx(h.today.px))));
+                const when = atHigh
+                    ? ('最後買進 ' + fmtGreetDate(h.start) + ' · 目前就是這段期間的高點 · ' + fmtGreetMoney(bits.nowR))
+                    : ('最後買進 ' + fmtGreetDate(h.start) + ' · 高點當日 ' + fmtGreetDate(h.peak.date) + ' · ' + fmtGreetMoney(bits.peakR) + ' → 今日 ' + fmtGreetMoney(bits.nowR));
                 rows.push({
-                    key: now.key,
-                    cls: now.kind === 'gold' ? 'is-gold' : 'is-stock',
-                    kicker: now.label,
-                    kickerCls: now.kind === 'gold' ? 'c-gold' : 'c-stock',
+                    key: h.key,
+                    cls: h.kind === 'gold' ? 'is-gold' : 'is-stock',
+                    kicker: h.label,
+                    kickerCls: h.kind === 'gold' ? 'c-gold' : 'c-stock',
                     pct: bits.pct,
                     main: fmtGreetPct(bits.pct),
                     amt: bits.amt,
-                    lines: [
-                        '高點當日 ' + fmtGreetDate(peakDate) + ' · ' + fmtGreetMoney(bits.peakR) + ' → 今日 ' + fmtGreetMoney(bits.nowR),
-                        priceBit
-                    ]
+                    lines: [when, priceBit]
                 });
             });
             (brief.missing || []).forEach((m) => {
@@ -5329,7 +5400,7 @@
                 if (brief.mode === 'snap') {
                     hint.textContent = '歷史報價暫時抓不到。總合改用本機每天記下的淨值高點，這次沒有各標的。';
                 } else {
-                    let text = '自 ' + fmtGreetDate(spec.start) + ' 最後買進起，以每日收盤加總。各標的是總和高點當天的市值，今天用目前市價。';
+                    let text = '總合自 ' + fmtGreetDate(spec.start) + '（全部資產最後一次買進）起算收盤高點。各標的從自己的最後買進日各自找高點，今天用目前市價。';
                     if (brief.fxLive) text += ' 黃金以目前美元匯率換算。';
                     hint.textContent = text;
                 }
@@ -5348,21 +5419,21 @@
             const hint = document.getElementById('greet-modal-hint');
             const host = document.getElementById('greet-rows');
             if (!spec.codes.length && !(spec.grams > 0)) {
-                if (hint) hint.textContent = '最後買進日之後，全部資產加總的收盤高點，與今天的差距';
+                if (hint) hint.textContent = '總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算';
                 renderGreetMessage('總合', ['尚無持倉。登帳後就能對照高點與今天的差距。']);
                 saveWorthSnap(computeAssetWorth().tV);
                 return;
             }
             if (!spec.start) {
-                if (hint) hint.textContent = '最後買進日之後，全部資產加總的收盤高點，與今天的差距';
+                if (hint) hint.textContent = '總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算';
                 renderGreetMessage('總合', ['買進紀錄沒有日期，無法從最後買進日起算。']);
                 saveWorthSnap(computeAssetWorth().tV);
                 return;
             }
             const cached = greetHistCache && greetHistCache.key === greetHistKey(spec);
             if (!cached && host) {
-                if (hint) hint.textContent = '正在讀取 ' + fmtGreetDate(spec.start) + ' 之後的收盤價…';
-                renderGreetMessage('總合', ['正在計算全部資產的收盤高點，以及各標的在那天的市值。']);
+                if (hint) hint.textContent = '正在讀取各標的自最後買進日之後的收盤價…';
+                renderGreetMessage('總合', ['正在計算總合的收盤高點，以及各標的從自己最後買進日起的高點。']);
             }
             let brief = null;
             try {
