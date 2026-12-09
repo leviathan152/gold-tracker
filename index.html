@@ -1182,7 +1182,7 @@
         }
         .alloc-chart-wrap {
             position: relative;
-            width: min(232px, 100%);
+            width: min(248px, 100%);
             max-width: 100%;
             aspect-ratio: 1 / 1;
             height: auto;
@@ -1192,15 +1192,36 @@
             z-index: 1;
             container-type: size;
         }
+        .alloc-chart-wrap::before {
+            content: '';
+            position: absolute;
+            inset: 8%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 32% 28%, rgba(103, 232, 249, 0.55), transparent 42%),
+                radial-gradient(circle at 70% 72%, rgba(251, 191, 36, 0.42), transparent 46%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.28), transparent 68%);
+            filter: blur(14px);
+            opacity: 0.85;
+            animation: alloc-breathe 3.8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes alloc-breathe {
+            0%, 100% { opacity: 0.55; transform: scale(0.94); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
         .alloc-chart-wrap canvas {
+            position: relative;
+            z-index: 1;
             display: block;
             width: 100% !important;
             height: 100% !important;
-            filter: drop-shadow(0 10px 18px rgba(28, 36, 51, 0.1));
         }
         .alloc-chart-center {
             position: absolute;
-            inset: 24%;
+            inset: 23%;
+            z-index: 2;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1209,9 +1230,9 @@
             pointer-events: none;
             text-align: center;
             border-radius: 50%;
-            background: transparent;
+            background: radial-gradient(circle at 50% 36%, rgba(125, 211, 252, 0.16), transparent 62%);
             box-shadow: none;
-            padding: 0.2rem 0.35rem;
+            padding: 0.15rem 0.1rem;
             box-sizing: border-box;
             overflow: hidden;
         }
@@ -3211,14 +3232,16 @@
             margin: 0 auto;
         }
         #view-overview .alloc-chart-center {
-            background: radial-gradient(circle at 50% 38%, rgba(22, 34, 68, 0.98), rgba(8, 14, 32, 0.94));
-            box-shadow: inset 0 0 0 1px rgba(140, 170, 255, 0.16);
+            background:
+                radial-gradient(circle at 50% 32%, rgba(125, 211, 252, 0.22), transparent 46%),
+                radial-gradient(circle at 50% 60%, rgba(8, 14, 32, 0.2), transparent 70%);
+            box-shadow: none;
         }
         #view-overview .alloc-center-kicker,
-        #view-overview .alloc-center-sub { color: #8ea0c4; }
+        #view-overview .alloc-center-sub { color: #9eb4dc; }
         #view-overview .alloc-center-value {
-            color: #f4f7ff;
-            font-size: clamp(0.68rem, 8.2cqw, 0.86rem) !important;
+            color: #f7fbff;
+            text-shadow: 0 0 16px rgba(147, 197, 253, 0.55);
         }
         .alloc-head-side {
             display: flex;
@@ -3504,8 +3527,16 @@
         html[data-theme="light"] .meter-list b,
         html[data-theme="light"] #view-overview .alloc-center-value { color: #1c2433; }
         html[data-theme="light"] #view-overview .alloc-chart-center {
-            background: transparent;
+            background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.55), transparent 68%);
             box-shadow: none;
+        }
+        html[data-theme="light"] #view-overview .alloc-center-value { text-shadow: none; }
+        html[data-theme="light"] .alloc-chart-wrap::before {
+            opacity: 0.7;
+            background:
+                radial-gradient(circle at 32% 28%, rgba(56, 189, 248, 0.45), transparent 42%),
+                radial-gradient(circle at 70% 72%, rgba(245, 158, 11, 0.38), transparent 46%),
+                radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.16), transparent 68%);
         }
         html[data-theme="light"] #view-overview .alloc-center-kicker,
         html[data-theme="light"] #view-overview .alloc-center-sub { color: #5c6b84; }
@@ -3520,7 +3551,7 @@
         html[data-theme="light"] .alloc-bar { background: rgba(28, 36, 51, 0.08); }
         html[data-theme="light"] .alloc-bar-target { background: #1c2433; }
         html[data-theme="light"] .alloc-chart-wrap canvas {
-            filter: drop-shadow(0 12px 20px rgba(28, 36, 51, 0.08));
+            filter: none;
         }
         html[data-theme="light"] .kpi-badge.is-blue .disc { fill: #e7efff; }
         html[data-theme="light"] .kpi-badge.is-blue .glyph { stroke: #1d4ed8; }
@@ -6850,8 +6881,8 @@
                     name: t('label.stock'),
                     kind: 'stock',
                     worth: sV,
-                    colors: ['#3b82f6', '#3b82f6'],
-                    grad: '#3b82f6',
+                    colors: ['#1d4ed8', '#67e8f9'],
+                    grad: 'linear-gradient(135deg, #67e8f9, #1d4ed8)',
                     cls: 'c-stock'
                 });
             }
@@ -6861,8 +6892,8 @@
                     name: t('label.gold'),
                     kind: 'gold',
                     worth: gV,
-                    colors: ['#e0a23a', '#e0a23a'],
-                    grad: '#e0a23a',
+                    colors: ['#c2410c', '#fcd34d'],
+                    grad: 'linear-gradient(135deg, #fcd34d, #c2410c)',
                     cls: 'c-gold'
                 });
             }
@@ -7190,6 +7221,82 @@
             });
             trendMinisObserver.observe(host);
         }
+        function allocArcOverlaps(start, end, winStart, winEnd) {
+            const spans = [];
+            [[0], [Math.PI * 2], [-Math.PI * 2]].forEach(([shift]) => {
+                const lo = Math.max(start, winStart + shift);
+                const hi = Math.min(end, winEnd + shift);
+                if (hi - lo > 0.04) spans.push([lo, hi]);
+            });
+            return spans;
+        }
+        const allocAuraPlugin = {
+            id: 'allocAura',
+            beforeDatasetsDraw(chart, _args, opts) {
+                const pairs = (opts && opts.pairs) || [];
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !pairs.length) return;
+                const ctx = chart.ctx;
+                const light = document.documentElement.dataset.theme === 'light';
+                ctx.save();
+                meta.data.forEach((arc, i) => {
+                    if (!arc || arc.circumference < 0.05) return;
+                    if (allocFocusIndex != null && allocFocusIndex !== i) return;
+                    const pair = pairs[i] || ['#64748b', '#94a3b8'];
+                    const thick = Math.max(4, arc.outerRadius - arc.innerRadius);
+                    ctx.beginPath();
+                    ctx.arc(arc.x, arc.y, arc.outerRadius - thick * 0.22, arc.startAngle, arc.endAngle);
+                    ctx.strokeStyle = pair[0];
+                    ctx.globalAlpha = light ? 0.34 : 0.62;
+                    ctx.shadowColor = pair[1];
+                    ctx.shadowBlur = light ? 16 : 26;
+                    ctx.lineWidth = thick * 0.42;
+                    ctx.lineCap = 'butt';
+                    ctx.stroke();
+                });
+                ctx.restore();
+            },
+            afterDatasetsDraw(chart, _args, opts) {
+                const pairs = (opts && opts.pairs) || [];
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !pairs.length || !chart.$allocLive) return;
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduce) return;
+                const ctx = chart.ctx;
+                const sweep = ((performance.now() % 3200) / 3200) * Math.PI * 2 - Math.PI / 2;
+                ctx.save();
+                meta.data.forEach((arc, i) => {
+                    if (!arc || arc.circumference < 0.05) return;
+                    if (allocFocusIndex != null && allocFocusIndex !== i) return;
+                    const thick = Math.max(4, arc.outerRadius - arc.innerRadius);
+                    const glossR = arc.innerRadius + thick * 0.34;
+                    allocArcOverlaps(arc.startAngle, arc.endAngle, sweep, sweep + 0.78).forEach(([a0, a1]) => {
+                        ctx.beginPath();
+                        ctx.arc(arc.x, arc.y, glossR, a0, a1);
+                        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+                        ctx.globalAlpha = 0.95;
+                        ctx.shadowColor = 'rgba(255,255,255,0.9)';
+                        ctx.shadowBlur = 8;
+                        ctx.lineWidth = Math.max(2.5, thick * 0.2);
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
+                    });
+                });
+                ctx.restore();
+                if (chart.$allocSweepRaf) return;
+                const view = document.getElementById('view-overview');
+                const live = chart.canvas && chart.canvas.isConnected && view && !view.classList.contains('hidden') && !document.hidden;
+                if (!live) return;
+                chart.$allocSweepRaf = requestAnimationFrame(() => {
+                    chart.$allocSweepRaf = 0;
+                    if (chart.canvas && chart.canvas.isConnected) chart.draw();
+                });
+            },
+            afterDestroy(chart) {
+                if (chart.$allocSweepRaf) cancelAnimationFrame(chart.$allocSweepRaf);
+            }
+        };
+        if (typeof Chart !== 'undefined' && !Chart.registry.plugins.get('allocAura')) Chart.register(allocAuraPlugin);
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
                 gV, sV, cV, inc, p: !!isPrivacyMode,
@@ -7277,17 +7384,17 @@
                         borderColor: 'transparent',
                         borderWidth: 0,
                         hoverBorderWidth: 0,
-                        borderRadius: 8,
-                        hoverOffset: 4,
-                        spacing: ad.length > 1 ? 6 : 0
+                        borderRadius: ad.length > 1 ? 14 : 0,
+                        hoverOffset: 10,
+                        spacing: ad.length > 1 ? 8 : 0
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '74%',
+                    cutout: '68%',
                     rotation: -90,
-                    layout: { padding: 4 },
+                    layout: { padding: 16 },
                     onClick: (evt, elements) => {
                         if (!elements.length || alUse[0] === t('chart.noItem')) {
                             resetAllocCenter();
@@ -7302,6 +7409,7 @@
                         applyAllocFocus(idx);
                     },
                     plugins: {
+                        allocAura: { pairs: al.length ? acPairs : [] },
                         legend: { display: false },
                         tooltip: {
                             ...chartTooltipTheme,
@@ -7343,9 +7451,15 @@
                         }
                     },
                     animation: {
-                        animateRotate: chartMotion > 0,
-                        duration: chartMotion,
-                        easing: 'easeOutQuart'
+                        animateRotate: true,
+                        duration: chartMotion > 0 ? 980 : 420,
+                        easing: 'easeOutCubic',
+                        onComplete: (anim) => {
+                            const chart = anim && anim.chart;
+                            if (!chart || chart.$allocLive) return;
+                            chart.$allocLive = true;
+                            chart.draw();
+                        }
                     }
                 }
             });
