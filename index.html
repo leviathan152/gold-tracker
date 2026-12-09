@@ -870,6 +870,67 @@
             width: 100%;
             cursor: crosshair;
         }
+        .trend-minis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.7rem;
+            align-content: start;
+        }
+        .trend-mini {
+            min-width: 0;
+            padding: 0.7rem 0.75rem 0.45rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .trend-mini-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .trend-mini-name {
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .trend-mini-pnl {
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .trend-mini-meta {
+            margin-top: 0.15rem;
+            font-size: 0.68rem;
+            line-height: 1.4;
+            color: var(--muted);
+        }
+        .trend-mini-key {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.28rem;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .trend-mini-key i {
+            display: inline-block;
+            width: 0.85rem;
+            height: 0;
+            margin-right: 0.28rem;
+            border-top: 2px solid currentColor;
+            vertical-align: middle;
+        }
+        .trend-mini-key i.is-dash { border-top-style: dashed; }
+        .trend-mini-plot {
+            position: relative;
+            height: 132px;
+            margin-top: 0.2rem;
+        }
+        html[data-theme="light"] .trend-mini {
+            background: #f7f9fc;
+            border-color: rgba(28, 36, 51, 0.08);
+        }
         .chart-tip {
             position: absolute;
             z-index: 80;
@@ -2380,6 +2441,8 @@
             height: auto;
             min-height: 4.5rem;
         }
+        #view-overview .ov-charts > .card.is-minis { overflow: auto; }
+        #view-overview .trend-minis { flex: 1 1 auto; min-height: 0; }
         #view-overview .chart-hint { display: none; }
         #view-overview .trend-legend { margin-top: 0.25rem; gap: 0.22rem 0.65rem; }
         @media (max-width: 860px) {
@@ -2558,6 +2621,9 @@
                 flex: 1 1 0;
                 min-height: 8rem;
                 overflow: hidden;
+            }
+            #view-overview .ov-charts > .card.is-minis {
+                overflow: auto;
             }
             #view-overview .alloc-panel {
                 flex: 2 1 0;
@@ -3601,7 +3667,7 @@
                 <div class="chart-panel-head">
                     <div>
                         <h3 class="stat-label flex items-center gap-2 mb-0"><span class="live-dot"></span> <span data-i18n="chart.trend">資產成長趨勢</span></h3>
-                        <p class="panel-sub">游標查看當日淨值</p>
+                        <p class="panel-sub" id="trend-panel-sub">每個標的一張圖，各自看本金與現值</p>
                     </div>
                     <div id="trend-split" class="trend-split hidden" role="group" aria-label="股票曲線範圍">
                         <button type="button" id="trend-split-total" onclick="setTrendStockMode('total')">總覽</button>
@@ -3614,6 +3680,7 @@
                 <div class="chart-container" id="chart-area">
                     <canvas id="trendChart"></canvas>
                 </div>
+                <div id="trend-minis" class="trend-minis hidden"></div>
                 <div id="trend-legend" class="trend-legend" aria-label="趨勢圖例"></div>
             </div>
             <div class="card alloc-panel">
@@ -7819,6 +7886,10 @@
         }
 
         let trendChartObj, allocChartObj, goalChartObj;
+        let trendMiniCharts = [];
+        let trendPainted = false;
+        const TREND_WORTH = '現值';
+        const TREND_COST = '本金';
         let trendStockView = 'each';
         let allocStockView = 'total';
         let lastChartArgs = null;
@@ -7859,7 +7930,7 @@
         function resetTrendReadout() {
             const el = document.getElementById('trend-readout');
             if (!el) return;
-            el.innerHTML = '<div class="chart-readout-hint" id="trend-readout-hint">將游標移到圖表上，即可檢視當日淨值、投入與漲跌；點圖例可開關系列。</div>';
+            el.innerHTML = '<div class="chart-readout-hint" id="trend-readout-hint">將游標移到圖上，可看當天的本金、現值與收益。</div>';
         }
         function updateTrendReadout(chart, dataIndex) {
             const el = document.getElementById('trend-readout');
@@ -7877,10 +7948,10 @@
                 if (!ds || !chart.isDatasetVisible(chart.data.datasets.indexOf(ds))) return null;
                 return Number(ds.data[dataIndex]) || 0;
             };
-            const worth = findVal(t('chart.totalWorth'));
-            const cost = findVal(t('chart.totalCost'));
+            const worth = findVal(TREND_WORTH);
+            const cost = findVal(TREND_COST);
             const prevWorth = dataIndex > 0 ? (() => {
-                const ds = chart.data.datasets.find((d) => d.label === t('chart.totalWorth'));
+                const ds = chart.data.datasets.find((d) => d.label === TREND_WORTH);
                 return ds ? Number(ds.data[dataIndex - 1]) || 0 : null;
             })() : null;
             let deltaHtml = '';
@@ -7892,12 +7963,16 @@
             const pnl = (worth != null && cost != null && cost > 0 && !isPrivacyMode)
                 ? ((worth - cost) / cost * 100)
                 : null;
+            const gain = (worth != null && cost != null) ? (worth - cost) : null;
+            const gainTxt = gain == null || isPrivacyMode
+                ? '****'
+                : ((gain > 0 ? '+' : gain < 0 ? '-' : '') + fmtMoney(Math.abs(gain)));
             el.innerHTML =
                 '<div class="chart-readout-item"><span class="k">日期</span><span class="v">' + fmtTickDate(String(dateLbl || '')) + '</span></div>' +
-                '<div class="chart-readout-item"><span class="k">總現值</span><span class="v">' + (isPrivacyMode || worth == null ? '****' : fmtMoney(worth)) + '</span></div>' +
-                '<div class="chart-readout-item"><span class="k">累計投入</span><span class="v">' + (isPrivacyMode || cost == null ? '****' : fmtMoney(cost)) + '</span></div>' +
-                (pnl != null
-                    ? '<div class="chart-readout-item"><span class="k">浮盈虧</span><span class="v">' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%</span></div>'
+                '<div class="chart-readout-item"><span class="k">現值</span><span class="v">' + (isPrivacyMode || worth == null ? '****' : fmtMoney(worth)) + '</span></div>' +
+                '<div class="chart-readout-item"><span class="k">本金</span><span class="v">' + (isPrivacyMode || cost == null ? '****' : fmtMoney(cost)) + '</span></div>' +
+                (gain != null
+                    ? '<div class="chart-readout-item"><span class="k">收益</span><span class="v">' + gainTxt + (pnl != null ? ('（' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%）') : '') + '</span></div>'
                     : '') +
                 deltaHtml;
         }
@@ -8269,6 +8344,158 @@
                 eachBtn.setAttribute('aria-pressed', splitOn ? 'true' : 'false');
             }
         }
+        function destroyTrendMinis() {
+            trendMiniCharts.forEach((chart) => { try { chart.destroy(); } catch (e) {} });
+            trendMiniCharts = [];
+            const host = document.getElementById('trend-minis');
+            if (host) host.innerHTML = '';
+        }
+        function setTrendLayout(each) {
+            const area = document.getElementById('chart-area');
+            const legend = document.getElementById('trend-legend');
+            const minis = document.getElementById('trend-minis');
+            const readout = document.getElementById('trend-readout');
+            const card = area && area.closest('.card');
+            const sub = document.getElementById('trend-panel-sub');
+            if (area) area.classList.toggle('hidden', !!each);
+            if (legend) legend.classList.toggle('hidden', !!each);
+            if (readout) readout.classList.toggle('hidden', !!each);
+            if (minis) minis.classList.toggle('hidden', !each);
+            if (card) card.classList.toggle('is-minis', !!each);
+            if (sub) {
+                sub.textContent = each
+                    ? '每個標的一張圖，各自看本金與現值'
+                    : '所有投資的本金與目前現值，兩線差距就是收益';
+            }
+        }
+        function trendMoneyText(n) {
+            if (isPrivacyMode) return '****';
+            const v = Math.round(Number(n) || 0);
+            const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+            return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
+        }
+        function renderTrendMinis(labels, items, fmtTickDate, chartMotion) {
+            destroyTrendMinis();
+            const host = document.getElementById('trend-minis');
+            if (!host) return;
+            if (!items.length || !labels.length) {
+                host.innerHTML = '<div class="trend-mini-meta">尚無持倉，登帳後會依標的各畫一張。</div>';
+                return;
+            }
+            host.innerHTML = items.map((item, i) => {
+                const worth = Number(item.worth[item.worth.length - 1]) || 0;
+                const cost = Number(item.cost[item.cost.length - 1]) || 0;
+                const gain = worth - cost;
+                const pct = cost > 0 ? (gain / cost) * 100 : null;
+                const tone = gain > 0 ? 'c-gain' : (gain < 0 ? 'c-drop' : '');
+                const pctTxt = pct == null ? '—' : ((pct > 0 ? '+' : '') + pct.toFixed(2) + '%');
+                return '<article class="trend-mini">' +
+                    '<div class="trend-mini-head"><span class="trend-mini-name" style="color:' + item.color + '">' + escapeHtml(item.name) + '</span>' +
+                    '<span class="trend-mini-pnl ' + tone + '">' + escapeHtml(pctTxt) + '</span></div>' +
+                    '<div class="trend-mini-meta">現值 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) +
+                    ' · 本金 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) +
+                    ' · 收益 ' + escapeHtml(trendMoneyText(gain)) + '</div>' +
+                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + item.color + '"><i class="is-dash"></i>本金</span></div>' +
+                    '<div class="trend-mini-plot"><canvas id="trend-mini-' + i + '"></canvas></div>' +
+                    '</article>';
+            }).join('');
+            items.forEach((item, i) => {
+                const canvas = document.getElementById('trend-mini-' + i);
+                if (!canvas) return;
+                const chart = new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: TREND_WORTH,
+                                data: item.worth,
+                                borderColor: item.color,
+                                backgroundColor: item.color,
+                                borderWidth: 2.2,
+                                pointRadius: 0,
+                                pointHoverRadius: 4,
+                                tension: 0.42,
+                                fill: false
+                            },
+                            {
+                                label: TREND_COST,
+                                data: item.cost,
+                                borderColor: item.color,
+                                backgroundColor: item.color,
+                                borderWidth: 1.6,
+                                borderDash: [4, 3],
+                                pointRadius: 0,
+                                pointHoverRadius: 3,
+                                tension: 0.42,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: false,
+                                external: renderSolidChartTip,
+                                callbacks: {
+                                    title: (points) => {
+                                        const lbl = points[0] && points[0].label;
+                                        return lbl ? fmtTickDate(String(lbl)) : '';
+                                    },
+                                    label: (ctx) => {
+                                        const name = ctx.dataset.label || '';
+                                        if (isPrivacyMode) return ' ' + name + '：****';
+                                        return ' ' + name + '：NT$' + Math.round(Number(ctx.raw) || 0).toLocaleString('zh-TW');
+                                    },
+                                    afterBody: (points) => {
+                                        if (isPrivacyMode || !points.length) return [];
+                                        const idx = points[0].dataIndex;
+                                        const worth = Number(item.worth[idx]) || 0;
+                                        const cost = Number(item.cost[idx]) || 0;
+                                        if (!(cost > 0)) return [];
+                                        const gain = worth - cost;
+                                        const pct = gain / cost * 100;
+                                        const money = (gain > 0 ? '+' : gain < 0 ? '-' : '') + 'NT$' + Math.abs(Math.round(gain)).toLocaleString('zh-TW');
+                                        return ['', '收益 ' + money + '（' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%）'];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: chartInk(),
+                                    maxTicksLimit: 3,
+                                    font: { size: 9 },
+                                    callback: (v, idx) => fmtTickDate(labels[idx])
+                                },
+                                grid: { display: false },
+                                border: { display: false }
+                            },
+                            y: {
+                                ticks: {
+                                    color: chartInk(),
+                                    maxTicksLimit: 4,
+                                    font: { size: 9 },
+                                    callback: (v) => isPrivacyMode ? '****' : ('NT$' + Math.round(Number(v) || 0).toLocaleString('zh-TW'))
+                                },
+                                grid: { color: 'rgba(150, 180, 255, 0.12)' },
+                                border: { display: false }
+                            }
+                        },
+                        animation: { duration: chartMotion, easing: 'easeOutQuart' }
+                    }
+                });
+                trendMiniCharts.push(chart);
+            });
+            requestAnimationFrame(() => {
+                trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
+            });
+        }
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
                 gV, sV, cV, inc, p: !!isPrivacyMode,
@@ -8279,14 +8506,15 @@
                 s: stockRecs.map((r) => [r.date, r.code, r.cost, r.shares, r.type, r.buyPrice]),
                 g: goldRecs.map((r) => [r.date, r.weight, r.unit, r.cost])
             });
-            if (sig === lastChartSig && allocChartObj && trendChartObj) {
+            if (sig === lastChartSig && allocChartObj && trendPainted) {
                 renderAllocTargets(sV, gV, cV, inc);
                 return;
             }
+            trendPainted = false;
             hideSolidChartTip();
             lastChartArgs = { gV, sV, cV, inc };
             lastChartSig = sig;
-            const chartMotion = (allocChartObj && trendChartObj) ? 0 : 280;
+            const chartMotion = (allocChartObj && (trendChartObj || trendMiniCharts.length)) ? 0 : 280;
             Chart.defaults.color = chartInk();
             Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
             const chartTooltipTheme = {
@@ -8440,8 +8668,6 @@
             let curS = 0, curG = 0, curC = 0;
             const incS = !!inc.stockWorth, incG = !!inc.goldWorth, incC = !!inc.collWorth;
             const stockCodes = incS ? heldStockCodes() : [];
-            const splitStocks = stockCodes.length > 1 && trendStockView !== 'total';
-            syncTrendSplitUI(stockCodes.length > 1, splitStocks);
             const codeCost = {};
             const codeWorthSeries = {};
             const codeCostSeries = {};
@@ -8506,6 +8732,24 @@
                 });
             });
 
+            const miniItems = [];
+            stockCodes.forEach((code, i) => {
+                const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
+                miniItems.push({ name: code, worth: codeWorthSeries[code], cost: codeCostSeries[code], color: pair[0] });
+            });
+            if (incG && (gWorthData.some((v) => v > 0) || gData.some((v) => v > 0))) {
+                miniItems.push({ name: '黃金', worth: gWorthData, cost: gData, color: '#ffb020' });
+            }
+            const showEach = trendStockView === 'each' && miniItems.length > 1;
+            syncTrendSplitUI(miniItems.length > 1, showEach);
+            setTrendLayout(showEach);
+            if (showEach) {
+                if (trendChartObj) { trendChartObj.destroy(); trendChartObj = null; }
+                renderTrendMinis(labels, miniItems, fmtTickDate, chartMotion);
+                trendPainted = true;
+                return;
+            }
+            destroyTrendMinis();
             const ctxT = document.getElementById('trendChart').getContext('2d');
             if (trendChartObj) trendChartObj.destroy();
             const lineBase = {
@@ -8523,7 +8767,7 @@
             const trendDatasets = [
                 {
                     ...lineBase,
-                    label: t('chart.totalWorth'),
+                    label: TREND_WORTH,
                     data: worthData,
                     borderColor: '#5ce1ff',
                     borderWidth: 3,
@@ -8533,73 +8777,13 @@
                 },
                 {
                     ...lineBase,
-                    label: t('chart.totalCost'),
+                    label: TREND_COST,
                     data: tData,
                     borderColor: '#3ddc84',
                     borderWidth: 2.4,
                     pointHoverBackgroundColor: '#3ddc84'
                 }
             ];
-            if (incS && splitStocks) {
-                stockCodes.forEach((code, i) => {
-                    const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
-                    trendDatasets.push({
-                        ...lineBase,
-                        label: code + '（現值）',
-                        data: codeWorthSeries[code],
-                        borderColor: pair[0],
-                        borderWidth: 2.4,
-                        pointHoverBackgroundColor: pair[0]
-                    });
-                    trendDatasets.push({
-                        ...lineBase,
-                        label: code + '（成本）',
-                        data: codeCostSeries[code],
-                        borderColor: pair[1],
-                        borderWidth: 1.7,
-                        borderDash: [2, 4],
-                        pointHoverBackgroundColor: pair[1]
-                    });
-                });
-            } else if (incS) {
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.stockWorth'),
-                    data: sWorthData,
-                    borderColor: '#4c8dff',
-                    borderWidth: 2.4,
-                    pointHoverBackgroundColor: '#4c8dff'
-                });
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.stockCost'),
-                    data: sData,
-                    borderColor: '#b06bff',
-                    borderWidth: 1.7,
-                    borderDash: [2, 4],
-                    pointHoverBackgroundColor: '#b06bff'
-                });
-            }
-            if (incG) {
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.goldWorth'),
-                    data: gWorthData,
-                    borderColor: '#ffb020',
-                    borderWidth: 2.4,
-                    pointHoverBackgroundColor: '#ffb020'
-                });
-                trendDatasets.push({
-                    ...lineBase,
-                    label: t('chart.goldCost'),
-                    data: gData,
-                    borderColor: '#ff4d8d',
-                    borderWidth: 1.7,
-                    borderDash: [2, 4],
-                    pointHoverBackgroundColor: '#ff4d8d'
-                });
-            }
-
             resetTrendReadout();
 
             trendChartObj = new Chart(ctxT, {
@@ -8638,14 +8822,16 @@
                                     if (isPrivacyMode || !items.length) return [];
                                     const idx = items[0].dataIndex;
                                     const chart = items[0].chart;
-                                    const worthDs = chart.data.datasets.find((d) => d.label === t('chart.totalWorth'));
-                                    const costDs = chart.data.datasets.find((d) => d.label === t('chart.totalCost'));
+                                    const worthDs = chart.data.datasets.find((d) => d.label === TREND_WORTH);
+                                    const costDs = chart.data.datasets.find((d) => d.label === TREND_COST);
                                     if (!worthDs || !costDs) return [];
                                     const worth = Number(worthDs.data[idx]) || 0;
                                     const cost = Number(costDs.data[idx]) || 0;
                                     if (cost <= 0) return [];
-                                    const pct = ((worth - cost) / cost) * 100;
-                                    return ['', '浮盈虧 ' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%'];
+                                    const gain = worth - cost;
+                                    const pct = (gain / cost) * 100;
+                                    const money = (gain > 0 ? '+' : gain < 0 ? '-' : '') + 'NT$' + Math.abs(Math.round(gain)).toLocaleString('zh-TW');
+                                    return ['', '收益 ' + money + '（' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%）'];
                                 }
                             }
                         }
@@ -8687,6 +8873,7 @@
             }
             renderTrendLegend(trendChartObj);
             if (trendChartObj) trendChartObj.resize();
+            trendPainted = true;
         }
 
         function resolveStockCost(type, shares, buyPrice, costRaw, divRaw) {
@@ -9326,6 +9513,7 @@
             requestAnimationFrame(() => {
                 try {
                     if (trendChartObj) trendChartObj.resize();
+                    trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
                     if (allocChartObj) allocChartObj.resize();
                     if (typeof fitAllocCenterText === 'function') fitAllocCenterText();
                 } catch (e) {}
