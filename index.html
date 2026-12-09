@@ -1882,26 +1882,52 @@
         }
         #view-salary .sal-table tr.sal-row-main td { border-top: 1px solid var(--line); }
         #view-salary .sal-table tr.sal-row-months td {
-            padding: 0 0.45rem 0.7rem;
+            padding: 0 0.45rem 0.75rem;
             text-align: left;
             white-space: normal;
             border-top: 0;
         }
-        #view-salary .sal-month-line {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem 0.7rem;
-            color: var(--muted);
-            font-size: 0.7rem;
-            font-weight: 650;
-            line-height: 1.45;
+        #view-salary .sal-month-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 0.3rem;
         }
-        #view-salary .sal-month-line b {
+        #view-salary .sal-month-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.12rem;
+            min-height: 2.35rem;
+            padding: 0.28rem 0.1rem;
+            border-radius: 0.45rem;
+            background: rgba(126, 182, 255, 0.08);
+            color: var(--faint);
+            font-size: 0.6rem;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        #view-salary .sal-month-cell b {
             color: var(--ink);
+            font-size: 0.72rem;
             font-weight: 750;
             font-variant-numeric: tabular-nums;
         }
-        #view-salary .sal-month-line .is-empty { color: var(--faint); }
+        #view-salary .sal-month-cell.is-empty b { color: var(--faint); font-weight: 650; }
+        #view-salary .sal-month-toggle {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 750;
+            cursor: pointer;
+            padding: 0.1rem 0.2rem;
+        }
+        #view-salary .sal-month-toggle.is-on { color: var(--ink); }
+        @media (max-width: 900px) {
+            #view-salary .sal-month-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
         #view-salary .sal-table tr.is-total td {
             font-weight: 800;
             background: rgba(126, 182, 255, 0.08);
@@ -4521,7 +4547,7 @@
             <section class="card">
                 <div class="sal-head">
                     <h3 class="stat-label mb-0">年度紀錄</h3>
-                    <p class="panel-sub">由舊到新。重點欄位一次看完；每月績效淨值列在各年度下方。</p>
+                    <p class="panel-sub">由舊到新。點「月份」展開該年的 12 格淨值。</p>
                 </div>
                 <div class="sal-table-wrap" id="sal-table-wrap">
                     <table class="sal-table">
@@ -4932,6 +4958,7 @@
         let salaryMonthDraft = Array(12).fill(null);
         let salaryMonthEditorReady = false;
         let salaryBonusDraft = { year: null, ops: null };
+        let salaryMonthOpen = {};
         let stockRecs = JSON.parse(localStorage.getItem(K_STK)) || [];
         let goldRecs = JSON.parse(localStorage.getItem(K_GLD)) || [];
         let collRecs = JSON.parse(localStorage.getItem(K_COLL)) || [];
@@ -9133,6 +9160,10 @@
             const card = document.getElementById('sal-form-card');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+        function toggleSalaryMonths(id) {
+            salaryMonthOpen[id] = !salaryMonthOpen[id];
+            renderSalary();
+        }
         function deleteSalary(id) {
             const rec = salaryList().find(r => r.id === id);
             if (!rec) return;
@@ -9341,9 +9372,10 @@
                     const diffCls = diff == null ? '' : (diff >= 0 ? 'c-gain' : 'c-drop');
                     const rateCls = rate == null ? '' : (rate >= 0 ? 'c-gain' : 'c-drop');
                     const idArg = String(rec.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    const monthBits = rec.months.map((v, mi) => {
-                        if (v == null) return '<span class="is-empty">' + (mi + 1) + '月 —</span>';
-                        return '<span>' + (mi + 1) + '月 <b>' + fmtSalaryPerf(v) + '</b></span>';
+                    const open = !!salaryMonthOpen[rec.id];
+                    const monthCells = rec.months.map((v, mi) => {
+                        const empty = v == null ? ' is-empty' : '';
+                        return '<span class="sal-month-cell' + empty + '">' + (mi + 1) + '月<b>' + (v == null ? '—' : fmtSalaryPerf(v)) + '</b></span>';
                     }).join('');
                     html += '<tr class="sal-row-main">'
                         + '<td class="sal-year-cell"><b>' + rec.year + '</b><span class="sal-ce">' + (rec.year + 1911) + '</span></td>'
@@ -9352,9 +9384,9 @@
                         + '<td class="' + diffCls + '">' + (diff == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(diff)) + '</td>'
                         + '<td class="' + rateCls + '">' + fmtSalaryPct(rate) + '</td>'
                         + (showBonus ? ('<td>' + fmtSalaryMoney(rec.yearBonus) + '</td><td>' + fmtSalaryMoney(rec.opsBonus) + '</td>') : '')
-                        + '<td><div class="sal-ops"><button type="button" onclick="editSalary(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalary(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
+                        + '<td><div class="sal-ops"><button type="button" class="sal-month-toggle' + (open ? ' is-on' : '') + '" onclick="toggleSalaryMonths(\'' + idArg + '\')">' + (open ? '收合' : '月份') + '</button><button type="button" onclick="editSalary(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalary(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
                         + '</tr>'
-                        + '<tr class="sal-row-months"><td colspan="' + colCount + '"><div class="sal-month-line">' + monthBits + '</div></td></tr>';
+                        + (open ? ('<tr class="sal-row-months"><td colspan="' + colCount + '"><div class="sal-month-grid">' + monthCells + '</div></td></tr>') : '');
                 });
                 if (!rows.length) {
                     html = '<tr><td colspan="' + colCount + '" class="text-center text-faint" style="text-align:center">還沒有年度紀錄。上方填一年後按儲存。</td></tr>';
