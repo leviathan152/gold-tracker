@@ -181,8 +181,6 @@
         body.asset-off-gold #view-overview .stat-card.gold,
         body.asset-off-stock .header-mark-dot.stock,
         body.asset-off-gold .header-mark-dot.gold,
-        body.asset-off-stock .greet-row.is-stock,
-        body.asset-off-gold .greet-row.is-gold,
         body.asset-off-stock #inc-block-stock,
         body.asset-off-gold #inc-block-gold,
         body.asset-off-stock #alloc-wrap-stock,
@@ -1688,49 +1686,6 @@
         .modal-panel-bottom-space {
             margin-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
         }
-        .greet-modal-card {
-            max-width: 26rem;
-        }
-        .greet-row {
-            padding: 0.85rem 0.95rem;
-            border-radius: 14px;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.55);
-        }
-        .greet-kicker {
-            font-size: 0.62rem;
-            font-weight: 800;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 0.2rem;
-        }
-        .greet-main {
-            font-size: 1.55rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            line-height: 1.15;
-            font-variant-numeric: tabular-nums;
-        }
-        .greet-sub {
-            margin-top: 0.28rem;
-            font-size: 0.72rem;
-            color: var(--muted);
-            line-height: 1.45;
-        }
-        .greet-amt {
-            margin-top: 0.12rem;
-            font-size: 1.02rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.2;
-            font-variant-numeric: tabular-nums;
-        }
-        .greet-rows {
-            max-height: min(58vh, 32rem);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
 
         @media (max-width: 640px) {
             /* 維持 ≥16px，避免 iOS 聚焦時自動放大畫面 */
@@ -1927,173 +1882,6 @@
         .section-rise:nth-child(2) { animation-delay: 0.06s; }
         .section-rise:nth-child(3) { animation-delay: 0.12s; }
 
-        .peer-bar {
-            height: 0.62rem;
-            border-radius: 999px;
-            background: rgba(29, 29, 31, 0.08);
-            overflow: hidden;
-        }
-        .peer-bar-fill {
-            height: 100%;
-            border-radius: 999px;
-            min-width: 0;
-            transition: width 0.5s var(--ease-out);
-        }
-        .peer-bar-fill.is-you { background: linear-gradient(90deg, var(--stock-deep), var(--stock)); }
-        .peer-bar-fill.is-peer { background: linear-gradient(90deg, #8e8e93, #aeaeb2); }
-        .goal-mode {
-            display: inline-flex;
-            padding: 0.16rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.55);
-            border: 1px solid var(--line);
-            gap: 0.1rem;
-        }
-        .goal-mode button {
-            border: 0;
-            background: transparent;
-            padding: 0.42rem 0.85rem;
-            border-radius: 999px;
-            font: inherit;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--ink-soft);
-            cursor: pointer;
-        }
-        .goal-mode button.is-on {
-            background: rgba(10, 90, 212, 0.14);
-            color: var(--stock-deep);
-        }
-        .goal-result {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.85rem 1rem;
-        }
-        @media (min-width: 720px) {
-            .goal-result { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        @media (min-width: 1100px) {
-            .goal-result { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-        }
-        .goal-result.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        @media (min-width: 720px) {
-            .goal-result.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        .goal-chart-wrap {
-            position: relative;
-            height: min(280px, 36vh);
-            width: 100%;
-            margin: 0.85rem 0 0.35rem;
-        }
-
-        /* Salary tracker */
-        body[data-view="salary"] .app-shell { overflow: auto; }
-        #view-salary.hidden { display: none !important; }
-        .salary-kpis {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.75rem;
-            margin-bottom: 0.85rem;
-        }
-        @media (min-width: 720px) {
-            .salary-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-        .salary-kpi {
-            padding: 1rem 1.1rem;
-            border-radius: 16px;
-            border: 1px solid var(--line);
-            background: rgba(255,255,255,0.04);
-        }
-        .salary-kpi .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.35rem; }
-        .salary-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-        .salary-kpi .s { font-size: 0.68rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.35; }
-        .salary-years {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-            margin-bottom: 0.85rem;
-        }
-        .salary-years button {
-            border: 1px solid var(--line);
-            background: transparent;
-            color: var(--ink-soft);
-            border-radius: 999px;
-            padding: 0.35rem 0.8rem;
-            font: inherit;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .salary-years button.is-on {
-            background: rgba(10, 90, 212, 0.14);
-            border-color: rgba(122, 162, 255, 0.45);
-            color: var(--stock-deep);
-        }
-        .salary-year-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-            gap: 0.65rem;
-            margin-top: 0.85rem;
-        }
-        .salary-year-card {
-            padding: 0.85rem 0.95rem;
-            border-radius: 14px;
-            border: 1px solid var(--line);
-            background: rgba(255,255,255,0.03);
-        }
-        .salary-year-card .y { font-size: 0.72rem; font-weight: 800; color: var(--muted); letter-spacing: 0.06em; }
-        .salary-year-card .a { font-size: 1.05rem; font-weight: 800; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
-        .salary-year-card .b { font-size: 0.68rem; color: var(--muted); margin-top: 0.25rem; }
-        html[data-theme="light"] .salary-kpi,
-        html[data-theme="light"] .salary-year-card { background: #f7f8fc; }
-        #view-salary .entry-grid {
-            grid-template-columns: minmax(8.5rem, 0.85fr) minmax(7rem, 0.95fr) minmax(10rem, 2.6fr);
-        }
-        #view-salary .salary-note-field { min-width: 0; }
-        #view-salary .salary-note-field input { width: 100%; }
-        #view-salary .salary-bonus-block {
-            margin-top: 0.65rem;
-            padding-top: 0.55rem;
-            border-top: 1px solid var(--line);
-        }
-        #view-salary .salary-bonus-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 0.45rem;
-        }
-        #view-salary .salary-bonus-rows {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-        }
-        #view-salary .salary-bonus-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1.3fr) minmax(6.5rem, 0.75fr) minmax(6.5rem, 0.75fr) 2rem;
-            gap: 0.45rem;
-            align-items: end;
-        }
-        #view-salary .salary-bonus-row .c-del {
-            border: 0;
-            background: transparent;
-            color: var(--faint);
-            cursor: pointer;
-            font-size: 0.95rem;
-            line-height: 1;
-            height: 2.25rem;
-        }
-        #view-salary .salary-bonus-row .c-del:hover { color: var(--loss); }
-        @media (max-width: 1100px) {
-            #view-salary .entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            #view-salary .salary-note-field { grid-column: 1 / -1; }
-        }
-        @media (max-width: 720px) {
-            #view-salary .entry-grid { grid-template-columns: 1fr 1fr; }
-            #view-salary .salary-note-field { grid-column: 1 / -1; }
-            #view-salary .salary-bonus-row { grid-template-columns: 1fr 1fr; }
-            #view-salary .salary-bonus-row .c-del { grid-column: 2; justify-self: end; }
-        }
 
         .row-hover { transition: background 0.2s, transform 0.2s; }
         .row-hover:hover { background: rgba(10, 90, 212, 0.05); }
@@ -2352,8 +2140,6 @@
             padding-bottom: 0.55rem;
         }
         #view-overview.hidden,
-        #view-peer.hidden,
-        #view-salary.hidden,
         #view-settings.hidden,
         #section-stock.hidden,
         #section-gold.hidden,
@@ -2716,7 +2502,6 @@
         }
         .stat-card::before { width: 3px; }
         .panel-soft,
-        .greet-row,
         .price-row,
         .rebalance-card {
             background: rgba(8, 16, 36, 0.45);
@@ -3323,7 +3108,6 @@
         html[data-theme="light"] .kpi-badge.is-violet .disc { fill: #f3e8ff; }
         html[data-theme="light"] .kpi-badge.is-violet .glyph { stroke: #7c3aed; }
         html[data-theme="light"] .panel-soft,
-        html[data-theme="light"] .greet-row,
         html[data-theme="light"] .price-row,
         html[data-theme="light"] .rebalance-card {
             background: #f7f9fc;
@@ -3583,10 +3367,6 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.6"/><rect x="13.3" y="3.5" width="7.2" height="4.6" rx="1.4"/><rect x="13.3" y="10.6" width="7.2" height="9.9" rx="1.6"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.6"/></svg>
                 總覽
             </button>
-            <button type="button" class="app-nav-btn" data-view="peer" onclick="switchView('peer')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
-                目標
-            </button>
             <p class="sidebar-kicker">資產</p>
             <button type="button" class="app-nav-btn" data-view="stock" onclick="switchView('stock')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5 9.2 11l3.3 3.2L20 6.5"/><path d="M14.5 6.5H20V12"/></svg>
@@ -3597,10 +3377,6 @@
                 黃金
             </button>
             <p class="sidebar-kicker">工具</p>
-            <button type="button" class="app-nav-btn" data-view="salary" onclick="switchView('salary')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4"/><path d="M8 12h3.2M8 16h8"/></svg>
-                薪資
-            </button>
             <button type="button" class="app-nav-btn" data-view="settings" onclick="switchView('settings')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.1" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.1" fill="currentColor" stroke="none"/></svg>
                 設定
@@ -3756,140 +3532,6 @@
             </div>
         </section>
         </div>
-
-        <div id="view-peer" class="hidden">
-        <section class="card mb-6 section-rise" id="goal-calc-card">
-            <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
-                <div>
-                    <h3 class="stat-label c-stock mb-1">存股目標計算機</h3>
-                    <p class="text-[11px] text-muted">以「每月想領多少台幣」為目標，反推需存股數／張數與完成時間，並畫出時間曲線。期間可切換股利是否再投入。</p>
-                </div>
-                <div class="goal-mode" role="group" aria-label="股利是否再投入">
-                    <button type="button" id="goal-reinvest-off" onclick="setGoalReinvest(false)">領出現金</button>
-                    <button type="button" id="goal-reinvest-on" class="is-on" onclick="setGoalReinvest(true)">股利再投入</button>
-                </div>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-5">
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-code">標的代號</label>
-                    <div class="flex gap-2 items-stretch">
-                        <select id="goal-code" class="w-full flex-1" onchange="onGoalCodeChange(true)">
-                            <option value="">選擇代號</option>
-                        </select>
-                        <button type="button" onclick="promptAddStockCode('goal-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號">＋</button>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-now">目前持股（股）</label>
-                    <input type="number" id="goal-now" min="0" step="1" placeholder="可帶入持倉" oninput="saveGoalPlan(); renderGoalCalc()">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-target">目標月領（台幣）</label>
-                    <input type="number" id="goal-target" min="0" step="1" placeholder="例：10000" oninput="saveGoalPlan(); renderGoalCalc()">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-price">現價</label>
-                    <input type="number" id="goal-price" min="0" step="0.01" placeholder="NT$" oninput="onGoalPriceInput()">
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px] formula-lab" for="goal-dps">每股年配息</label>
-                    <input type="number" id="goal-dps" min="0" step="0.0001" placeholder="殖利率 × 現價" title="依完整配息年平均殖利率 × 現價自動帶入，可改" oninput="onGoalDpsInput()">
-                    <span id="goal-dps-hint" class="text-[10px] text-muted"></span>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="goal-monthly">每月投入</label>
-                    <input type="number" id="goal-monthly" min="0" step="1" placeholder="例：10000" oninput="saveGoalPlan(); renderGoalCalc()">
-                </div>
-            </div>
-            <div id="goal-empty" class="text-sm text-muted">請填目標月領與每股年配息，即可反推需存股數與完成時間。</div>
-            <div id="goal-body" class="hidden">
-                <div class="goal-result mb-4">
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">需存股數</div>
-                        <div id="goal-need-shares" class="text-xl font-bold c-stock">--</div>
-                        <div id="goal-need-lot" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">預估本金</div>
-                        <div id="goal-need-capital" class="text-xl font-bold c-stock">--</div>
-                        <div id="goal-need-capital-sub" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">預計完成時間</div>
-                        <div id="goal-eta" class="text-xl font-bold">--</div>
-                        <div id="goal-eta-date" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">還差月領</div>
-                        <div id="goal-remain-div" class="text-xl font-bold">--</div>
-                        <div id="goal-remain" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">目前每月股息</div>
-                        <div id="goal-now-div" class="text-xl font-bold">--</div>
-                        <div id="goal-mode-lab" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <div class="flex justify-between text-[11px] text-muted mb-1"><span class="formula-lab">月領進度</span><span id="goal-progress-lab">--</span></div>
-                    <div class="peer-bar"><div id="goal-progress-bar" class="peer-bar-fill is-you" style="width:0%"></div></div>
-                </div>
-                <div class="stat-label text-[10px] mb-1">月領時間曲線</div>
-                <div class="goal-chart-wrap" id="goal-chart-wrap">
-                    <canvas id="goalChart"></canvas>
-                </div>
-                <p id="goal-note" class="text-[11px] text-muted"></p>
-            </div>
-        </section>
-        <section class="card mb-10 section-rise" id="peer-compare-card">
-            <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
-                <div>
-                    <h3 class="stat-label c-stock mb-1">同齡儲蓄對照</h3>
-                    <p class="text-[11px] text-muted">主計處 113 年家庭收支調查「每人年儲蓄」累加推估。官方沒有個人存款排名，這是同齡基準，不是名次。</p>
-                </div>
-                <div class="flex flex-wrap gap-3 items-end">
-                    <div class="flex flex-col gap-1">
-                        <label class="stat-label text-[10px]" for="peer-birth">出生年</label>
-                        <input type="number" id="peer-birth" min="1930" max="2020" placeholder="例：1995" class="w-[7.5rem]" onchange="savePeerCompare()">
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <label class="stat-label text-[10px]" for="peer-cash">銀行存款（選填）</label>
-                        <input type="number" id="peer-cash" min="0" step="1" placeholder="未列入股票／黃金的現金" class="w-[11rem]" onchange="savePeerCompare()">
-                    </div>
-                </div>
-            </div>
-            <div id="peer-compare-empty" class="text-sm text-muted">請先填出生年，即可對照同齡推估累積儲蓄。</div>
-            <div id="peer-compare-body" class="hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">你的資產（含自填存款）</div>
-                        <div id="peer-you" class="text-xl font-bold c-stock">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">同齡推估累積儲蓄</div>
-                        <div id="peer-base" class="text-xl font-bold">--</div>
-                    </div>
-                    <div>
-                        <div class="stat-label text-[10px] mb-1 formula-lab">相對基準</div>
-                        <div id="peer-ratio" class="text-xl font-bold">--</div>
-                        <div id="peer-gap" class="text-xs text-muted mt-1">--</div>
-                    </div>
-                </div>
-                <div class="space-y-3 mb-4">
-                    <div>
-                        <div class="flex justify-between text-[11px] text-muted mb-1"><span>你</span><span id="peer-you-bar-lab">--</span></div>
-                        <div class="peer-bar"><div id="peer-you-bar" class="peer-bar-fill is-you" style="width:0%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-[11px] text-muted mb-1"><span>同齡推估</span><span id="peer-base-bar-lab">--</span></div>
-                        <div class="peer-bar"><div id="peer-base-bar" class="peer-bar-fill is-peer" style="width:0%"></div></div>
-                    </div>
-                </div>
-                <p id="peer-note" class="text-[11px] text-muted"></p>
-            </div>
-        </section>
-        </div>
-
 
         <div id="stock-price-bar" class="hidden mb-6 panel-soft p-4 flex flex-col gap-4">
             <p class="stat-label text-[10px] -mb-1">股價快取（可手動覆寫；「刷新即時資料」會自動抓取持倉代號）</p>
@@ -4160,98 +3802,6 @@
                 </div>
             </div>
         </div>
-        <div id="view-salary" class="hidden">
-            <section class="salary-kpis" aria-label="薪資摘要">
-                <article class="salary-kpi">
-                    <div class="k">累計薪資</div>
-                    <div class="v c-stock" id="salary-kpi-total">--</div>
-                    <div class="s" id="salary-kpi-total-sub">全部月份加總</div>
-                </article>
-                <article class="salary-kpi">
-                    <div class="k">本年薪資</div>
-                    <div class="v" id="salary-kpi-year">--</div>
-                    <div class="s" id="salary-kpi-year-sub">--</div>
-                </article>
-                <article class="salary-kpi">
-                    <div class="k">月均</div>
-                    <div class="v" id="salary-kpi-avg">--</div>
-                    <div class="s" id="salary-kpi-avg-sub">有登錄的月份平均</div>
-                </article>
-            </section>
-
-            <section class="card mb-6 section-rise">
-                <div class="mb-3">
-                    <h3 class="stat-label c-stock mb-1">歷年薪資</h3>
-                    <p class="text-[11px] text-muted">各年已登錄月份的薪水加總。</p>
-                </div>
-                <div class="goal-chart-wrap" id="salary-chart-wrap">
-                    <canvas id="salaryChart"></canvas>
-                </div>
-                <div id="salary-year-cards" class="salary-year-cards"></div>
-            </section>
-
-            <section class="card mb-6 section-rise entry-card">
-                <div class="mb-3">
-                    <h3 class="stat-label mb-1" id="salary-form-title">登錄月薪</h3>
-                    <p class="text-[11px] text-muted">同一月份再存會覆蓋。獎金可新增多筆；出差報銷請自行加減後填入薪水。</p>
-                </div>
-                <input type="hidden" id="salary-edit-month" value="">
-                <div class="entry-row">
-                    <div class="entry-grid">
-                        <div class="flex flex-col gap-1">
-                            <label class="stat-label text-[10px]" for="salary-month">月份</label>
-                            <input type="month" id="salary-month">
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <label class="stat-label text-[10px]" for="salary-amount">薪水</label>
-                            <input type="number" id="salary-amount" min="0" step="1" placeholder="當月薪水">
-                        </div>
-                        <div class="flex flex-col gap-1 salary-note-field">
-                            <label class="stat-label text-[10px]" for="salary-note">備註</label>
-                            <input type="text" id="salary-note" maxlength="80" placeholder="選填">
-                        </div>
-                    </div>
-                    <div class="entry-actions">
-                        <button type="button" id="salary-save-btn" onclick="saveSalaryRecord()" class="btn-primary font-bold tracking-wide">儲存</button>
-                        <button type="button" id="salary-cancel-btn" onclick="clearSalaryForm()" class="btn-surface font-bold">清除</button>
-                    </div>
-                </div>
-                <div class="salary-bonus-block">
-                    <div class="salary-bonus-head">
-                        <span class="stat-label text-[10px]">獎金（可多筆，扣稅會從金額扣除）</span>
-                        <button type="button" onclick="addSalaryBonusRow()" class="btn-surface px-3 py-1.5 rounded-xl text-[11px] font-bold">＋ 獎金</button>
-                    </div>
-                    <div id="salary-bonus-rows" class="salary-bonus-rows"></div>
-                </div>
-            </section>
-
-            <section class="card mb-6 section-rise overflow-hidden p-0">
-                <div class="p-4 sm:p-5 pb-2">
-                    <div class="mb-2">
-                        <h3 class="stat-label mb-1">每月明細</h3>
-                        <p class="text-[11px] text-muted">依年份篩選檢視。</p>
-                    </div>
-                    <div id="salary-year-filters" class="salary-years"></div>
-                </div>
-                <div class="table-scroll">
-                    <table class="w-full text-xs text-left min-w-[640px]">
-                        <thead class="thead-bar font-bold">
-                            <tr>
-                                <th class="p-4">月份</th>
-                                <th class="p-4 text-right">薪水</th>
-                                <th class="p-4 text-right">獎金</th>
-                                <th class="p-4 text-right">合計</th>
-                                <th class="p-4">備註</th>
-                                <th class="p-4 text-center">管理</th>
-                            </tr>
-                        </thead>
-                        <tbody id="salary-list" class="divide-y"></tbody>
-                    </table>
-                </div>
-                <p id="salary-empty" class="p-8 text-center text-faint text-xs">尚未登錄薪資。先從上方填一個月份開始。</p>
-            </section>
-        </div>
-
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
                 <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開各章，收合雜訊</p>
@@ -4306,7 +3856,7 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-4">關閉後，該資產會從選單、總覽與今日速覽移除，也不能再登帳。原有紀錄會保留，重新打開就會回來。至少要留一項。</p>
+                        <p class="text-xs text-muted mb-4">關閉後，該資產會從選單與總覽移除，也不能再登帳。原有紀錄會保留，重新打開就會回來。至少要留一項。</p>
                         <div class="space-y-3 text-xs">
                             <label class="setting-switch">
                                 <input type="checkbox" id="asset-stock" checked onchange="saveAssetEnabled(this)">
@@ -4489,20 +4039,6 @@
         </div>
     </div>
 
-    <div id="greeting-modal" class="fixed inset-0 z-[104] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="greeting-modal-title" onclick="if(event.target===this)closeGreetingModal()">
-        <div class="card greet-modal-card w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-3 mb-4">
-                <div>
-                    <h2 id="greeting-modal-title" class="stat-label mb-1">今日速覽</h2>
-                    <p class="text-[11px] text-muted" id="greet-modal-hint">總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算</p>
-                </div>
-                <button type="button" onclick="closeGreetingModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
-            </div>
-            <div id="greet-rows" class="greet-rows space-y-2.5"></div>
-            <button type="button" onclick="closeGreetingModal()" class="w-full mt-4 btn-primary py-3 rounded-xl font-bold text-sm">知道了</button>
-        </div>
-    </div>
-
         <div id="formula-pop" class="formula-pop hidden" role="dialog" aria-modal="false" aria-labelledby="formula-pop-title">
         <div class="formula-pop-head">
             <div id="formula-pop-title" class="formula-pop-title">計算說明</div>
@@ -4657,75 +4193,6 @@
         if (!assetOn.stock && !assetOn.gold) assetOn = { ...defaultAssets };
         let allocTargets = { ...defaultAlloc, ...JSON.parse(localStorage.getItem(K_ALLOC) || '{}') };
         allocTargets.coll = 0;
-        let peerBirthYear = parseInt(localStorage.getItem(K_BIRTH) || '', 10) || 0;
-        let peerCash = num(localStorage.getItem(K_CASH) || 0);
-        let goalPlan = (function() {
-            try {
-                const o = JSON.parse(localStorage.getItem(K_GOAL) || '{}');
-                return (o && typeof o === 'object') ? o : {};
-            } catch (e) { return {}; }
-        })();
-        if (goalPlan.reinvest == null) goalPlan.reinvest = true;
-        function salaryBonusNet(b) {
-            const amount = Math.max(0, num(b && b.amount));
-            const tax = Math.max(0, num(b && b.tax));
-            return Math.max(0, amount - tax);
-        }
-        function normalizeSalaryBonuses(raw, fallbackBonus) {
-            const out = [];
-            if (Array.isArray(raw)) {
-                raw.forEach(item => {
-                    const o = item && typeof item === 'object' ? item : {};
-                    const amount = Math.max(0, num(o.amount));
-                    if (!(amount > 0)) return;
-                    const tax = Math.min(amount, Math.max(0, num(o.tax)));
-                    out.push({
-                        name: String(o.name || '').slice(0, 40),
-                        amount,
-                        tax
-                    });
-                });
-            }
-            if (!out.length && num(fallbackBonus) > 0) {
-                out.push({ name: '', amount: Math.max(0, num(fallbackBonus)), tax: 0 });
-            }
-            return out.slice(0, 20);
-        }
-        function salaryBonusTotal(list) {
-            return (list || []).reduce((s, b) => s + salaryBonusNet(b), 0);
-        }
-        function salaryBonusTaxTotal(list) {
-            return (list || []).reduce((s, b) => s + Math.max(0, num(b && b.tax)), 0);
-        }
-        function normalizeSalaryRec(r) {
-            const o = r && typeof r === 'object' ? r : {};
-            let month = String(o.month || '').trim();
-            if (!/^\d{4}-\d{2}$/.test(month)) return null;
-            const amount = Math.max(0, num(o.amount != null ? o.amount : o.base));
-            const bonuses = normalizeSalaryBonuses(o.bonuses, o.bonus);
-            return {
-                month,
-                amount,
-                bonuses,
-                bonus: salaryBonusTotal(bonuses),
-                note: String(o.note || '').slice(0, 80)
-            };
-        }
-        function normalizeSalaryList(raw) {
-            const arr = Array.isArray(raw) ? raw : [];
-            const map = {};
-            arr.forEach(item => {
-                const n = normalizeSalaryRec(item);
-                if (n) map[n.month] = n;
-            });
-            return Object.keys(map).sort().reverse().map(k => map[k]);
-        }
-        let salaryRecs = (function() {
-            try { return normalizeSalaryList(JSON.parse(localStorage.getItem(K_SALARY) || '[]')); }
-            catch (e) { return []; }
-        })();
-        let salaryYearFilter = 'all';
-        let salaryChartObj = null;
         if ((num(allocTargets.stock) + num(allocTargets.gold)) === 0) {
             allocTargets.stock = 50; allocTargets.gold = 50;
         }
@@ -4835,715 +4302,6 @@
             const tV = (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0);
             return { sV, gV, tV, goldTWD_g };
         }
-        function recDateMs(r) {
-            const d = new Date(r && r.date);
-            return isNaN(d.getTime()) ? 0 : d.getTime();
-        }
-        function lastStockBuy() {
-            let best = null, bestT = -1, bestI = -1;
-            stockRecs.forEach((r, i) => {
-                if ((r.type || 'buy') !== 'buy') return;
-                if (!r.code || num(r.buyPrice) <= 0) return;
-                const t = recDateMs(r);
-                if (t > bestT || (t === bestT && i > bestI)) {
-                    best = r; bestT = t; bestI = i;
-                }
-            });
-            return best;
-        }
-        function lastGoldBuy() {
-            let best = null, bestT = -1, bestI = -1;
-            goldRecs.forEach((r, i) => {
-                const t = recDateMs(r);
-                if (t > bestT || (t === bestT && i > bestI)) {
-                    best = r; bestT = t; bestI = i;
-                }
-            });
-            return best;
-        }
-        function pctFrom(from, to) {
-            if (!(from > 0) || to == null || !isFinite(Number(to))) return null;
-            return ((Number(to) - from) / from) * 100;
-        }
-        function fmtGreetPct(p) {
-            if (p == null || !isFinite(p)) return '—';
-            return (p > 0 ? '+' : '') + p.toFixed(2) + '%';
-        }
-        function fmtGreetMoney(n) {
-            if (isPrivacyMode) return '****';
-            return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
-        }
-        function localDateKey(d) {
-            const x = d || new Date();
-            return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-        }
-        function shiftLocalDateKey(deltaDays, fromKey) {
-            const d = fromKey ? new Date(fromKey + 'T12:00:00') : new Date();
-            d.setDate(d.getDate() + deltaDays);
-            return localDateKey(d);
-        }
-        function daysBetweenKeys(a, b) {
-            const da = new Date(String(a) + 'T12:00:00');
-            const db = new Date(String(b) + 'T12:00:00');
-            return Math.round((db - da) / 86400000);
-        }
-        function fmtGreetDate(key) {
-            const m = String(key || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            return m ? (Number(m[2]) + '/' + Number(m[3])) : String(key || '');
-        }
-        function loadWorthSnaps() {
-            try {
-                const o = JSON.parse(localStorage.getItem(K_WORTH_SNAP) || '{}');
-                return (o && typeof o === 'object') ? o : {};
-            } catch (e) { return {}; }
-        }
-        function worthSnapOnOrBefore(snaps, dateKey, beforeKey) {
-            const keys = Object.keys(snaps).filter((k) => k <= dateKey && (!beforeKey || k < beforeKey)).sort();
-            if (!keys.length) return null;
-            const k = keys[keys.length - 1];
-            return { date: k, worth: num((snaps[k] || {}).worth) };
-        }
-        function greetingWorthBaseline(snaps, todayKey) {
-            const target = shiftLocalDateKey(-30, todayKey);
-            let prev = worthSnapOnOrBefore(snaps, target, todayKey);
-            if (!prev || !(prev.worth > 0)) prev = worthSnapOnOrBefore(snaps, shiftLocalDateKey(-1, todayKey), todayKey);
-            return prev && prev.worth > 0 ? prev : null;
-        }
-        function saveWorthSnap(worth) {
-            if (!isFinite(Number(worth))) return;
-            if (!(stockRecs.length || goldRecs.length || Number(worth) > 0)) return;
-            const snaps = loadWorthSnaps();
-            const today = localDateKey();
-            snaps[today] = { worth: Number(worth), at: new Date().toISOString() };
-            Object.keys(snaps).sort().slice(0, Math.max(0, Object.keys(snaps).length - 400)).forEach((k) => { delete snaps[k]; });
-            localStorage.setItem(K_WORTH_SNAP, JSON.stringify(snaps));
-        }
-        function setGreetPct(el, p) {
-            if (!el) return;
-            el.textContent = fmtGreetPct(p);
-            el.classList.remove('c-gain', 'c-drop');
-            if (p != null && isFinite(p) && p !== 0) el.classList.add(p > 0 ? 'c-gain' : 'c-drop');
-        }
-        function fmtGreetDelta(n) {
-            if (isPrivacyMode) return '****';
-            const v = Math.round(Number(n) || 0);
-            const body = 'NT$' + Math.abs(v).toLocaleString('zh-TW');
-            if (v > 0) return '+' + body;
-            if (v < 0) return '-' + body;
-            return body;
-        }
-        function fmtGreetPx(n) {
-            if (isPrivacyMode) return '****';
-            const v = Number(n);
-            if (!(v > 0) || !isFinite(v)) return '—';
-            return 'NT$' + v.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        function fmtGreetQty(n, unit) {
-            if (isPrivacyMode) return '****' + unit;
-            const v = Number(n) || 0;
-            const txt = Math.abs(v - Math.round(v)) < 1e-6
-                ? Math.round(v).toLocaleString('zh-TW')
-                : v.toLocaleString('zh-TW', { maximumFractionDigits: 2 });
-            return txt + unit;
-        }
-        function eachLocalDate(start, end, fn) {
-            let cursor = start;
-            let guard = 0;
-            while (cursor && end && cursor <= end && guard < 8000) {
-                fn(cursor);
-                cursor = shiftLocalDateKey(1, cursor);
-                guard++;
-            }
-        }
-        function carryCloseMap(map, start, end) {
-            const out = {};
-            const src = map || {};
-            let last = null;
-            Object.keys(src).forEach((k) => {
-                if (k <= start && src[k] > 0 && (last == null || k >= last.k)) last = { k, v: src[k] };
-            });
-            let prev = last ? last.v : null;
-            eachLocalDate(start, end, (cursor) => {
-                if (src[cursor] > 0) prev = src[cursor];
-                if (prev > 0) out[cursor] = prev;
-            });
-            return out;
-        }
-        function withTimeout(promise, ms) {
-            return new Promise((resolve, reject) => {
-                const timer = setTimeout(() => reject(new Error('timeout')), ms);
-                Promise.resolve(promise).then((v) => {
-                    clearTimeout(timer);
-                    resolve(v);
-                }, (e) => {
-                    clearTimeout(timer);
-                    reject(e);
-                });
-            });
-        }
-        function peakHoldingSpec() {
-            const inc = activeInc();
-            const codes = [];
-            let grams = 0;
-            let start = '';
-            let goldStart = '';
-            const dated = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
-            const consider = (d) => {
-                if (dated(d) && d > start) start = d;
-            };
-            if (inc.stockWorth) {
-                const map = {};
-                const lastBuy = {};
-                stockRecs.forEach((r) => {
-                    const code = String(r.code || '').toUpperCase();
-                    if (!code || (r.type || 'buy') === 'cash_div') return;
-                    const sh = num(r.shares);
-                    if (!(sh > 0)) return;
-                    map[code] = (map[code] || 0) + sh;
-                    if ((r.type || 'buy') !== 'buy') return;
-                    const d = String(r.date || '');
-                    if (!dated(d)) return;
-                    if (!lastBuy[code] || d > lastBuy[code]) lastBuy[code] = d;
-                    consider(d);
-                });
-                Object.keys(map).sort().forEach((code) => codes.push({ code, shares: map[code], start: lastBuy[code] || '' }));
-            }
-            if (inc.goldWorth) {
-                goldRecs.forEach((r) => {
-                    const g = goldToGrams(r.weight, r.unit);
-                    if (!(g > 0)) return;
-                    grams += g;
-                    const d = String(r.date || '');
-                    if (!dated(d)) return;
-                    if (!goldStart || d > goldStart) goldStart = d;
-                    consider(d);
-                });
-            }
-            const today = localDateKey();
-            if (start > today) start = today;
-            if (goldStart > today) goldStart = today;
-            codes.forEach((c) => {
-                if (c.start > today) c.start = today;
-                if (!c.start) c.start = start;
-            });
-            if (grams > 0 && !goldStart) goldStart = start;
-            let fetchStart = start;
-            codes.forEach((c) => {
-                if (c.start && (!fetchStart || c.start < fetchStart)) fetchStart = c.start;
-            });
-            if (grams > 0 && goldStart && (!fetchStart || goldStart < fetchStart)) fetchStart = goldStart;
-            return { codes, grams, start, goldStart, fetchStart, today };
-        }
-        function closeMapFromRows(rows, dateKey, priceKey) {
-            const map = {};
-            (rows || []).forEach((row) => {
-                const d = String(row && row[dateKey] || '').slice(0, 10);
-                const p = Number(row && row[priceKey]);
-                if (d && p > 0) map[d] = p;
-            });
-            return map;
-        }
-        async function fetchStockCloseMap(code, start, end) {
-            const c = String(code || '').toUpperCase();
-            if (looksLikeTwStock(c)) {
-                try {
-                    const url = 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=' +
-                        encodeURIComponent(stripTwStockCode(c)) + '&start_date=' + start + '&end_date=' + end;
-                    const res = await withTimeout(fetch(url), 12000);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const map = closeMapFromRows(data && data.data, 'date', 'close');
-                        if (Object.keys(map).length) return map;
-                    }
-                } catch (e) { /* 改走 Yahoo */ }
-            }
-            const symbols = looksLikeTwStock(c)
-                ? [stripTwStockCode(c) + '.TW', stripTwStockCode(c) + '.TWO']
-                : [c];
-            for (let i = 0; i < symbols.length; i++) {
-                try {
-                    const map = await fetchYahooCloseMap(symbols[i], start);
-                    if (Object.keys(map).length) return map;
-                } catch (e) { /* 下一個代號 */ }
-            }
-            return {};
-        }
-        async function fetchYahooCloseMap(symbol, start) {
-            const period1 = Math.floor(new Date(start + 'T00:00:00').getTime() / 1000) - 86400 * 7;
-            const period2 = Math.floor(Date.now() / 1000) + 86400;
-            const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol) +
-                '?interval=1d&period1=' + period1 + '&period2=' + period2;
-            const data = await withTimeout(fetchViaProxy(url), 12000);
-            const result = data && data.chart && data.chart.result && data.chart.result[0];
-            const ts = (result && result.timestamp) || [];
-            const quote = result && result.indicators && result.indicators.quote && result.indicators.quote[0];
-            const closes = (quote && quote.close) || [];
-            const map = {};
-            ts.forEach((t, i) => {
-                const p = Number(closes[i]);
-                if (!(p > 0) || !t) return;
-                map[localDateKey(new Date(t * 1000))] = p;
-            });
-            return map;
-        }
-        async function fetchGoldUsdMap(start) {
-            try {
-                const map = {};
-                let cursor = new Date(start + 'T00:00:00').getTime();
-                const end = Date.now();
-                for (let page = 0; page < 6 && cursor < end; page++) {
-                    const url = 'https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=1d&startTime=' +
-                        cursor + '&endTime=' + end + '&limit=1000';
-                    const res = await withTimeout(fetch(url), 12000);
-                    if (!res.ok) throw new Error('binance ' + res.status);
-                    const rows = await res.json();
-                    if (!Array.isArray(rows) || !rows.length) break;
-                    rows.forEach((row) => {
-                        const open = Number(row[0]);
-                        const close = Number(row[4]);
-                        if (close > 0) map[localDateKey(new Date(open))] = close;
-                    });
-                    const lastOpen = Number(rows[rows.length - 1][0]);
-                    const next = lastOpen + 86400000;
-                    if (!(next > cursor)) break;
-                    cursor = next;
-                    if (rows.length < 1000) break;
-                }
-                if (Object.keys(map).length) return map;
-            } catch (e) { /* 改走 Yahoo */ }
-            try {
-                return await fetchYahooCloseMap('PAXG-USD', start);
-            } catch (e) { return {}; }
-        }
-        function fxSampleDays(start, end) {
-            const span = Math.max(0, daysBetweenKeys(start, end));
-            const days = [];
-            const seen = {};
-            const add = (d) => {
-                if (!d || d < start || d > end || seen[d]) return;
-                seen[d] = 1;
-                days.push(d);
-            };
-            if (span > 40) {
-                add(start);
-                let y = Number(String(start).slice(0, 4));
-                let m = Number(String(start).slice(5, 7));
-                const endY = Number(String(end).slice(0, 4));
-                const endM = Number(String(end).slice(5, 7));
-                while (y < endY || (y === endY && m <= endM)) {
-                    add(y + '-' + String(m).padStart(2, '0') + '-01');
-                    m += 1;
-                    if (m > 12) { m = 1; y += 1; }
-                }
-                add(end);
-                return days;
-            }
-            eachLocalDate(start, end, (d) => {
-                const wd = new Date(d + 'T12:00:00').getDay();
-                if (wd !== 0 && wd !== 6) add(d);
-            });
-            add(end);
-            return days;
-        }
-        async function fetchUsdTwdMap(start, end) {
-            const days = fxSampleDays(start, end);
-            const map = {};
-            let cursor = 0;
-            async function pull() {
-                while (cursor < days.length) {
-                    const day = days[cursor++];
-                    const url = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@' + day + '/v1/currencies/usd.min.json';
-                    try {
-                        const res = await withTimeout(fetch(url), 6000);
-                        if (!res.ok) continue;
-                        const data = await res.json();
-                        const v = Number(data && data.usd && data.usd.twd);
-                        if (v > 0) map[day] = v;
-                    } catch (e) { /* 這一天略過 */ }
-                }
-            }
-            const jobs = [];
-            const workers = Math.min(8, Math.max(1, days.length));
-            for (let i = 0; i < workers; i++) jobs.push(pull());
-            await Promise.all(jobs);
-            return map;
-        }
-        let greetHistCache = null;
-        let greetHistInflight = null;
-        function greetHistKey(spec) {
-            const from = spec.fetchStart || spec.start;
-            return [from, spec.today, spec.codes.map((c) => c.code).join(','), spec.grams > 0 ? 'g' : ''].join('|');
-        }
-        function readGreetPxStore() {
-            try {
-                const o = JSON.parse(localStorage.getItem(K_GREET_PX) || '{}');
-                if (!o || typeof o !== 'object') throw new Error('bad');
-                return { stocks: o.stocks || {}, goldUsd: o.goldUsd || {}, fx: o.fx || {} };
-            } catch (e) {
-                return { stocks: {}, goldUsd: {}, fx: {} };
-            }
-        }
-        function writeGreetPxStore(store) {
-            try { localStorage.setItem(K_GREET_PX, JSON.stringify(store)); } catch (e) { /* 容量不足就下次再抓 */ }
-        }
-        function seriesBounds(map) {
-            let first = '';
-            let last = '';
-            Object.keys(map || {}).forEach((k) => {
-                if (!(map[k] > 0)) return;
-                if (!first || k < first) first = k;
-                if (!last || k > last) last = k;
-            });
-            return { first, last };
-        }
-        function trimSeries(map, start) {
-            const keep = shiftLocalDateKey(-21, start);
-            const out = {};
-            Object.keys(map || {}).forEach((k) => {
-                if (k >= keep && map[k] > 0) out[k] = map[k];
-            });
-            return out;
-        }
-        async function cachedSeries(store, bucket, id, from, today, fetcher) {
-            const prev = bucket === 'stocks' ? ((store.stocks && store.stocks[id]) || {}) : (store[bucket] || {});
-            const bounds = seriesBounds(prev);
-            const haveStart = bounds.first && bounds.first <= shiftLocalDateKey(14, from);
-            const fresh = bounds.last && daysBetweenKeys(bounds.last, today) <= 1;
-            if (haveStart && fresh) return trimSeries(prev, from);
-            const fetchFrom = haveStart && bounds.last ? bounds.last : from;
-            let got = {};
-            try { got = (await fetcher(fetchFrom)) || {}; } catch (e) { got = {}; }
-            const merged = Object.assign({}, prev, got);
-            const trimmed = trimSeries(merged, from);
-            if (Object.keys(trimmed).length) {
-                if (bucket === 'stocks') store.stocks[id] = trimmed;
-                else store[bucket] = trimmed;
-            }
-            return Object.keys(trimmed).length ? trimmed : merged;
-        }
-        async function loadPeakHistory(spec) {
-            const key = greetHistKey(spec);
-            if (greetHistCache && greetHistCache.key === key) return greetHistCache;
-            if (greetHistInflight && greetHistInflight.key === key) return greetHistInflight.promise;
-            const from = spec.fetchStart || spec.start;
-            const promise = (async () => {
-                const store = readGreetPxStore();
-                const [stockMaps, goldUsd, fx] = await Promise.all([
-                    Promise.all(spec.codes.map(async (c) => ({
-                        code: c.code,
-                        map: await cachedSeries(store, 'stocks', c.code, from, spec.today, (start) => fetchStockCloseMap(c.code, start, spec.today))
-                    }))),
-                    spec.grams > 0
-                        ? cachedSeries(store, 'goldUsd', '', from, spec.today, (start) => fetchGoldUsdMap(start))
-                        : Promise.resolve({}),
-                    spec.grams > 0
-                        ? cachedSeries(store, 'fx', '', from, spec.today, (start) => fetchUsdTwdMap(start, spec.today))
-                        : Promise.resolve({})
-                ]);
-                writeGreetPxStore(store);
-                const data = { key, stockMaps, goldUsd, fx };
-                greetHistCache = data;
-                return data;
-            })().finally(() => {
-                if (greetHistInflight && greetHistInflight.key === key) greetHistInflight = null;
-            });
-            greetHistInflight = { key, promise };
-            return promise;
-        }
-        function buildMarketPeak(spec, hist) {
-            const from = spec.fetchStart || spec.start;
-            const stockSeries = {};
-            const missing = [];
-            spec.codes.forEach((c) => {
-                const raw = (hist.stockMaps.find((x) => x.code === c.code) || {}).map || {};
-                if (!Object.keys(raw).length) {
-                    missing.push({ key: c.code, kind: 'stock', label: c.code });
-                    return;
-                }
-                stockSeries[c.code] = carryCloseMap(raw, from, spec.today);
-            });
-            let goldSeries = null;
-            const fxLive = spec.grams > 0 && !Object.keys(hist.fx || {}).length;
-            if (spec.grams > 0) {
-                if (!Object.keys(hist.goldUsd || {}).length) {
-                    missing.push({ key: 'gold', kind: 'gold', label: '黃金' });
-                } else {
-                    const usd = carryCloseMap(hist.goldUsd, from, spec.today);
-                    const fx = carryCloseMap(hist.fx || {}, from, spec.today);
-                    goldSeries = {};
-                    eachLocalDate(from, spec.today, (cursor) => {
-                        const pxUsd = usd[cursor];
-                        const fxPx = fx[cursor] > 0 ? fx[cursor] : rateUSD;
-                        if (pxUsd > 0 && fxPx > 0) goldSeries[cursor] = (pxUsd / 31.1035) * fxPx;
-                    });
-                }
-            }
-            function ownPeak(series, start, qty, livePx) {
-                let best = null;
-                let todaySnap = null;
-                eachLocalDate(start || spec.start, spec.today, (cursor) => {
-                    let px = series[cursor];
-                    if (cursor === spec.today && livePx > 0) px = livePx;
-                    if (!(px > 0) || !(qty > 0)) return;
-                    const value = px * qty;
-                    const snap = { date: cursor, px, value };
-                    if (!best || value > best.value + 0.5) best = snap;
-                    if (cursor === spec.today) todaySnap = snap;
-                });
-                if (todaySnap && best && todaySnap.value >= best.value - 0.5) best = todaySnap;
-                return (best && todaySnap) ? { peak: best, today: todaySnap } : null;
-            }
-            const holdings = [];
-            spec.codes.forEach((c) => {
-                if (!stockSeries[c.code]) return;
-                const found = ownPeak(stockSeries[c.code], c.start || spec.start, c.shares, num(marketPrices[c.code]));
-                if (!found) return;
-                holdings.push({
-                    key: c.code, kind: 'stock', label: c.code, qty: c.shares,
-                    start: c.start || spec.start, peak: found.peak, today: found.today
-                });
-            });
-            if (goldSeries) {
-                const found = ownPeak(goldSeries, spec.goldStart || spec.start, spec.grams, currentGoldTwdPerGram());
-                if (found) {
-                    holdings.push({
-                        key: 'gold', kind: 'gold', label: '黃金', qty: spec.grams,
-                        start: spec.goldStart || spec.start, peak: found.peak, today: found.today
-                    });
-                }
-            }
-            const tracked = spec.codes.filter((c) => stockSeries[c.code]).concat(goldSeries ? [{ code: 'gold' }] : []);
-            if (!tracked.length) return { missing, fxLive, peak: null, today: null, tracked: 0, holdings };
-            let peak = null;
-            let todaySnap = null;
-            eachLocalDate(spec.start, spec.today, (cursor) => {
-                const parts = [];
-                let total = 0;
-                let complete = true;
-                spec.codes.forEach((c) => {
-                    if (!stockSeries[c.code]) return;
-                    let px = stockSeries[c.code][cursor];
-                    if (cursor === spec.today) {
-                        const live = num(marketPrices[c.code]);
-                        if (live > 0) px = live;
-                    }
-                    if (!(px > 0)) { complete = false; return; }
-                    const value = px * c.shares;
-                    parts.push({ key: c.code, kind: 'stock', label: c.code, qty: c.shares, px, value });
-                    total += value;
-                });
-                if (goldSeries) {
-                    let px = goldSeries[cursor];
-                    if (cursor === spec.today) {
-                        const live = currentGoldTwdPerGram();
-                        if (live > 0) px = live;
-                    }
-                    if (!(px > 0)) complete = false;
-                    else {
-                        const value = px * spec.grams;
-                        parts.push({ key: 'gold', kind: 'gold', label: '黃金', qty: spec.grams, px, value });
-                        total += value;
-                    }
-                }
-                if (!complete || !(total > 0)) return;
-                const snap = { date: cursor, total, parts };
-                if (!peak || total > peak.total + 0.5) peak = snap;
-                if (cursor === spec.today) todaySnap = snap;
-            });
-            if (todaySnap && peak && todaySnap.total >= peak.total - 0.5) peak = todaySnap;
-            return { missing, fxLive, peak, today: todaySnap, tracked: tracked.length, holdings };
-        }
-        function buildSnapPeak(spec, worthNow) {
-            const snaps = loadWorthSnaps();
-            let peak = null;
-            let prior = 0;
-            Object.keys(snaps).forEach((k) => {
-                if (k < spec.start || k >= spec.today) return;
-                const w = num((snaps[k] || {}).worth);
-                if (!(w > 0)) return;
-                prior++;
-                if (!peak || w > peak.total + 0.5) peak = { date: k, total: w, parts: [] };
-            });
-            if (!prior || !(worthNow > 0)) return null;
-            const today = { date: spec.today, total: worthNow, parts: [] };
-            if (!peak || worthNow > peak.total + 0.5) peak = today;
-            return { mode: 'snap', missing: [], fxLive: false, peak, today };
-        }
-        function greetTone(p) {
-            if (p == null || !isFinite(p) || p === 0) return '';
-            return p > 0 ? 'c-gain' : 'c-drop';
-        }
-        function greetRowHtml(row) {
-            const tone = greetTone(row.pct);
-            const lines = (row.lines || []).map((line) => escapeHtml(line)).join('<br>');
-            return '<div class="greet-row' + (row.cls ? (' ' + row.cls) : '') + '" data-greet="' + escapeHtml(row.key || '') + '">' +
-                '<div class="greet-kicker' + (row.kickerCls ? (' ' + row.kickerCls) : '') + '">' + escapeHtml(row.kicker) + '</div>' +
-                '<div class="greet-main' + (tone ? (' ' + tone) : '') + '">' + escapeHtml(row.main) + '</div>' +
-                (row.amt ? ('<div class="greet-amt' + (tone ? (' ' + tone) : '') + '">' + escapeHtml(row.amt) + '</div>') : '') +
-                (lines ? ('<div class="greet-sub">' + lines + '</div>') : '') +
-                '</div>';
-        }
-        function greetGapBits(peakValue, nowValue) {
-            const peakR = Math.round(Number(peakValue) || 0);
-            const nowR = Math.round(Number(nowValue) || 0);
-            return { peakR, nowR, pct: pctFrom(peakR, nowR), amt: fmtGreetDelta(nowR - peakR) };
-        }
-        function renderPeakBrief(spec, brief) {
-            const hint = document.getElementById('greet-modal-hint');
-            const host = document.getElementById('greet-rows');
-            if (!host) return;
-            if (!brief || !brief.peak || !brief.today) {
-                if (hint) hint.textContent = '總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算';
-                const missingLabels = brief && brief.missing && brief.missing.length
-                    ? brief.missing.map((m) => m.label).join('、')
-                    : '';
-                host.innerHTML = greetRowHtml({
-                    key: 'empty',
-                    kicker: '總合',
-                    main: '—',
-                    lines: [missingLabels
-                        ? (missingLabels + ' 沒有歷史價格，沒辦法算出總和高點。')
-                        : '抓不到這段時間的收盤價。請先刷新即時資料，再重新開啟速覽。']
-                });
-                return;
-            }
-            const peakDate = brief.peak.date;
-            const rows = [];
-            const peakBy = {};
-            (brief.peak.parts || []).forEach((p) => { peakBy[p.key] = p; });
-            const todayParts = brief.today.parts || [];
-            let peakShow = Math.round(brief.peak.total);
-            let nowShow = Math.round(brief.today.total);
-            if (brief.mode !== 'snap' && todayParts.length && todayParts.every((p) => peakBy[p.key])) {
-                peakShow = todayParts.reduce((sum, p) => sum + Math.round(peakBy[p.key].value), 0);
-                nowShow = todayParts.reduce((sum, p) => sum + Math.round(p.value), 0);
-            }
-            const totalBits = greetGapBits(peakShow, nowShow);
-            const totalLines = [];
-            if (peakDate === spec.today || totalBits.nowR >= totalBits.peakR) {
-                totalLines.push('最後買進 ' + fmtGreetDate(spec.start) + ' · 目前就是這段期間的高點 · ' + fmtGreetMoney(totalBits.nowR));
-            } else {
-                totalLines.push('最後買進 ' + fmtGreetDate(spec.start) + ' · 高點 ' + fmtGreetDate(peakDate) + ' · ' + fmtGreetMoney(totalBits.peakR) + ' → 今日 ' + fmtGreetMoney(totalBits.nowR));
-            }
-            if (brief.missing && brief.missing.length) {
-                totalLines.push('未計入 ' + brief.missing.map((m) => m.label).join('、') + '（沒有歷史價格）');
-            }
-            rows.push({
-                key: 'total',
-                kicker: '總合',
-                pct: totalBits.pct,
-                main: fmtGreetPct(totalBits.pct),
-                amt: totalBits.amt,
-                lines: totalLines
-            });
-            const holdings = (brief.holdings || []).slice().sort((a, b) => {
-                if (a.kind !== b.kind) return a.kind === 'gold' ? 1 : -1;
-                return (b.today.value - a.today.value) || String(a.label).localeCompare(String(b.label), 'en');
-            });
-            holdings.forEach((h) => {
-                const bits = greetGapBits(h.peak.value, h.today.value);
-                const atHigh = h.peak.date === spec.today || bits.nowR >= bits.peakR;
-                const priceBit = h.kind === 'gold'
-                    ? (fmtGreetQty(h.qty, ' 公克') + ' · 金價 ' + (atHigh
-                        ? (fmtGreetPx(h.today.px) + '／公克')
-                        : (fmtGreetPx(h.peak.px) + '／公克 → ' + fmtGreetPx(h.today.px) + '／公克')))
-                    : (fmtGreetQty(h.qty, ' 股') + ' · 股價 ' + (atHigh
-                        ? fmtGreetPx(h.today.px)
-                        : (fmtGreetPx(h.peak.px) + ' → ' + fmtGreetPx(h.today.px))));
-                const when = atHigh
-                    ? ('最後買進 ' + fmtGreetDate(h.start) + ' · 目前就是這段期間的高點 · ' + fmtGreetMoney(bits.nowR))
-                    : ('最後買進 ' + fmtGreetDate(h.start) + ' · 高點當日 ' + fmtGreetDate(h.peak.date) + ' · ' + fmtGreetMoney(bits.peakR) + ' → 今日 ' + fmtGreetMoney(bits.nowR));
-                rows.push({
-                    key: h.key,
-                    cls: h.kind === 'gold' ? 'is-gold' : 'is-stock',
-                    kicker: h.label,
-                    kickerCls: h.kind === 'gold' ? 'c-gold' : 'c-stock',
-                    pct: bits.pct,
-                    main: fmtGreetPct(bits.pct),
-                    amt: bits.amt,
-                    lines: [when, priceBit]
-                });
-            });
-            (brief.missing || []).forEach((m) => {
-                rows.push({
-                    key: m.key,
-                    cls: m.kind === 'gold' ? 'is-gold' : 'is-stock',
-                    kicker: m.label,
-                    kickerCls: m.kind === 'gold' ? 'c-gold' : 'c-stock',
-                    main: '—',
-                    lines: ['沒有這段時間的歷史價格，未計入總合']
-                });
-            });
-            if (hint) {
-                if (brief.mode === 'snap') {
-                    hint.textContent = '歷史報價暫時抓不到。總合改用本機每天記下的淨值高點，這次沒有各標的。';
-                } else {
-                    let text = '總合自 ' + fmtGreetDate(spec.start) + '（全部資產最後一次買進）起算收盤高點。各標的從自己的最後買進日各自找高點，今天用目前市價。';
-                    if (brief.fxLive) text += ' 黃金以目前美元匯率換算。';
-                    hint.textContent = text;
-                }
-            }
-            host.innerHTML = rows.map(greetRowHtml).join('');
-        }
-        function renderGreetMessage(kicker, lines) {
-            const host = document.getElementById('greet-rows');
-            if (!host) return;
-            host.innerHTML = greetRowHtml({ key: 'empty', kicker: kicker || '總合', main: '—', lines: lines });
-        }
-        let greetSeq = 0;
-        async function fillGreetingModal() {
-            const seq = ++greetSeq;
-            const spec = peakHoldingSpec();
-            const hint = document.getElementById('greet-modal-hint');
-            const host = document.getElementById('greet-rows');
-            if (!spec.codes.length && !(spec.grams > 0)) {
-                if (hint) hint.textContent = '總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算';
-                renderGreetMessage('總合', ['尚無持倉。登帳後就能對照高點與今天的差距。']);
-                saveWorthSnap(computeAssetWorth().tV);
-                return;
-            }
-            if (!spec.start) {
-                if (hint) hint.textContent = '總合看全部資產最後一次買進之後的收盤高點；各標的從自己的最後買進日各自計算';
-                renderGreetMessage('總合', ['買進紀錄沒有日期，無法從最後買進日起算。']);
-                saveWorthSnap(computeAssetWorth().tV);
-                return;
-            }
-            const cached = greetHistCache && greetHistCache.key === greetHistKey(spec);
-            if (!cached && host) {
-                if (hint) hint.textContent = '正在讀取各標的自最後買進日之後的收盤價…';
-                renderGreetMessage('總合', ['正在計算總合的收盤高點，以及各標的從自己最後買進日起的高點。']);
-            }
-            let brief = null;
-            try {
-                const hist = await loadPeakHistory(spec);
-                if (seq !== greetSeq) return;
-                const built = buildMarketPeak(spec, hist);
-                if (built.tracked && built.peak && built.today) brief = Object.assign({ mode: 'market' }, built);
-                else if (built.tracked) brief = { mode: 'market', missing: built.missing || [], peak: null, today: null };
-            } catch (e) {
-                console.warn('速覽高點計算失敗', e);
-            }
-            if (seq !== greetSeq) return;
-            if (!brief) {
-                const snapBrief = buildSnapPeak(spec, computeAssetWorth().tV);
-                if (snapBrief) brief = snapBrief;
-            }
-            renderPeakBrief(spec, brief);
-            saveWorthSnap(computeAssetWorth().tV);
-        }
-        function openGreetingModal() {
-            fillGreetingModal();
-            const el = document.getElementById('greeting-modal');
-            if (!el) return;
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-        function closeGreetingModal() {
-            const el = document.getElementById('greeting-modal');
-            if (!el) return;
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
 
         function collectStockCodes() {
             const set = new Set(stockCodes.map(c => String(c).toUpperCase()).filter(Boolean));
@@ -5585,7 +4343,7 @@
             } else el.value = '';
             syncCodePicker(el);
         }
-        const CODE_SELECT_IDS = { 'market-code': 1, 'stock-code': 1, 'stock-sell-code': 1, 'es-stock-code': 1, 'div-code': 1, 'goal-code': 1 };
+        const CODE_SELECT_IDS = { 'market-code': 1, 'stock-code': 1, 'stock-sell-code': 1, 'es-stock-code': 1, 'div-code': 1 };
         function isCodeSelect(el) { return !!(el && CODE_SELECT_IDS[el.id]); }
         let codePickState = null;
         function enhanceAllSelects() {
@@ -6003,13 +4761,11 @@
             const sellEl = document.getElementById('stock-sell-code');
             const esEl = document.getElementById('es-stock-code');
             const divEl = document.getElementById('div-code');
-            const goalEl = document.getElementById('goal-code');
             fillOneCodeSelect('market-code', p.market != null ? p.market : (mEl ? mEl.value : ''));
             fillOneCodeSelect('stock-code', p.stock != null ? p.stock : (sEl ? sEl.value : ''));
             fillOneCodeSelect('stock-sell-code', p.sell != null ? p.sell : (sellEl ? sellEl.value : ''));
             fillOneCodeSelect('es-stock-code', p.es != null ? p.es : (esEl ? esEl.value : ''));
             fillOneCodeSelect('div-code', p.div != null ? p.div : (divEl && divEl.value ? divEl.value : lastDivCode));
-            fillOneCodeSelect('goal-code', p.goal != null ? p.goal : (goalEl && goalEl.value ? goalEl.value : (goalPlan && goalPlan.code) || ''));
         }
         function promptAddStockCode(targetId) {
             const raw = prompt(t('prompt.addCode'));
@@ -6021,8 +4777,7 @@
                 stock: targetId === 'stock-code' ? c : undefined,
                 sell: targetId === 'stock-sell-code' ? c : undefined,
                 es: targetId === 'es-stock-code' ? c : undefined,
-                div: targetId === 'div-code' ? c : undefined,
-                goal: targetId === 'goal-code' ? c : undefined
+                div: targetId === 'div-code' ? c : undefined
             });
             const el = document.getElementById(targetId);
             if (el) {
@@ -6030,7 +4785,6 @@
                 syncCodePicker(el);
             }
             if (targetId === 'market-code') onMarketCodeChange();
-            if (targetId === 'goal-code') onGoalCodeChange(true);
         }
         function manageStockCodes() {
             const list = collectStockCodes();
@@ -6433,7 +5187,7 @@
             document.body.classList.toggle('asset-off-stock', !stockOn);
             document.body.classList.toggle('asset-off-gold', !goldOn);
             document.body.classList.toggle('asset-single', stockOn !== goldOn);
-            document.querySelectorAll('.app-nav-btn[data-view="stock"], .app-nav-btn[data-view="peer"]').forEach((btn) => {
+            document.querySelectorAll('.app-nav-btn[data-view="stock"]').forEach((btn) => {
                 btn.classList.toggle('is-asset-off', !stockOn);
             });
             document.querySelectorAll('.app-nav-btn[data-view="gold"]').forEach((btn) => {
@@ -6599,12 +5353,7 @@
             lastDivCode = '';
             isPrivacyMode = true;
             persistPrivacyMode();
-            peerBirthYear = 0;
-            peerCash = 0;
-            goalPlan = { reinvest: true };
-            salaryRecs = [];
-            salaryYearFilter = 'all';
-            [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP].forEach(k => localStorage.removeItem(k));
+            [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP, K_GREET_PX].forEach(k => localStorage.removeItem(k));
             saveAll();
             try { clearStockForm(); } catch (e) {}
             try { clearGoldForm(); } catch (e) {}
@@ -6651,12 +5400,10 @@
         }
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-            const greetM = document.getElementById('greeting-modal');
             const editM = document.getElementById('stock-edit-modal');
             const clearM = document.getElementById('clear-data-modal');
             const p = document.getElementById('privacy-modal');
-            if (greetM && !greetM.classList.contains('hidden')) closeGreetingModal();
-            else if (editM && !editM.classList.contains('hidden')) closeStockEditModal();
+            if (editM && !editM.classList.contains('hidden')) closeStockEditModal();
             else if (clearM && !clearM.classList.contains('hidden')) closeClearDataModal();
             else if (p && !p.classList.contains('hidden')) closePrivacyPasswordModal();
         });
@@ -6688,677 +5435,13 @@
             el.textContent = next;
             popEl(el);
         }
-        function dgbasAnnualSave(age) {
-            if (age < 30) return 94242;
-            if (age < 35) return 121318;
-            if (age < 40) return 124164;
-            if (age < 45) return 106182;
-            if (age < 55) return 114230;
-            if (age < 65) return 138754;
-            return 61606;
+
+        function daysBetweenKeys(a, b) {
+            const da = new Date(String(a) + 'T12:00:00');
+            const db = new Date(String(b) + 'T12:00:00');
+            return Math.round((db - da) / 86400000);
         }
-        function dgbasAgeBand(age) {
-            if (age < 30) return '未滿 30 歲';
-            if (age < 35) return '30–34 歲';
-            if (age < 40) return '35–39 歲';
-            if (age < 45) return '40–44 歲';
-            if (age < 55) return '45–54 歲';
-            if (age < 65) return '55–64 歲';
-            return '65 歲以上';
-        }
-        function dgbasPeerAccum(age) {
-            if (age < 22) return 0;
-            let s = 0;
-            for (let a = 22; a < age; a++) s += dgbasAnnualSave(a);
-            return s;
-        }
-        function syncPeerCompareToUI() {
-            const b = document.getElementById('peer-birth');
-            const c = document.getElementById('peer-cash');
-            if (b) b.value = peerBirthYear > 1900 ? peerBirthYear : '';
-            if (c) c.value = peerCash > 0 ? peerCash : '';
-        }
-        function savePeerCompare() {
-            const bEl = document.getElementById('peer-birth');
-            const cEl = document.getElementById('peer-cash');
-            const y = parseInt((bEl && bEl.value) || '', 10);
-            peerBirthYear = (y >= 1930 && y <= 2020) ? y : 0;
-            peerCash = Math.max(0, num(cEl && cEl.value));
-            if (peerBirthYear) localStorage.setItem(K_BIRTH, String(peerBirthYear));
-            else localStorage.removeItem(K_BIRTH);
-            if (peerCash > 0) localStorage.setItem(K_CASH, String(peerCash));
-            else localStorage.removeItem(K_CASH);
-            updateUI();
-        }
-        function renderPeerCompare(assetWorth) {
-            const empty = document.getElementById('peer-compare-empty');
-            const body = document.getElementById('peer-compare-body');
-            if (!empty || !body) return;
-            syncPeerCompareToUI();
-            const yearNow = new Date().getFullYear();
-            const age = peerBirthYear ? (yearNow - peerBirthYear) : 0;
-            if (!age || age < 18 || age > 100) {
-                empty.classList.remove('hidden');
-                body.classList.add('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
-            body.classList.remove('hidden');
-            const peer = dgbasPeerAccum(age);
-            const mine = num(assetWorth) + num(peerCash);
-            const ratio = peer > 0 ? mine / peer : 0;
-            const gap = mine - peer;
-            const annual = dgbasAnnualSave(age);
-            const band = dgbasAgeBand(age);
-            document.getElementById('peer-you').innerText = fNum(mine);
-            document.getElementById('peer-base').innerText = fNum(peer);
-            document.getElementById('peer-ratio').innerText = isPrivacyMode ? '****' : (peer > 0 ? (ratio.toFixed(2) + ' 倍') : '--');
-            const gapEl = document.getElementById('peer-gap');
-            if (isPrivacyMode) gapEl.innerText = '****';
-            else if (gap >= 0) gapEl.innerText = '高於推估 ' + fNum(gap);
-            else gapEl.innerText = '低於推估 ' + fNum(-gap);
-            const maxV = Math.max(mine, peer, 1);
-            document.getElementById('peer-you-bar').style.width = Math.min(100, (mine / maxV) * 100) + '%';
-            document.getElementById('peer-base-bar').style.width = Math.min(100, (peer / maxV) * 100) + '%';
-            document.getElementById('peer-you-bar-lab').innerText = fNum(mine);
-            document.getElementById('peer-base-bar-lab').innerText = fNum(peer);
-            let pos = '接近同齡推估';
-            if (ratio >= 2) pos = '明顯高於同齡推估';
-            else if (ratio >= 1) pos = '高於同齡推估';
-            else if (ratio < 0.7) pos = '低於同齡推估';
-            document.getElementById('peer-note').textContent =
-                '以 ' + age + ' 歲（' + band + '）計算：該組每人年儲蓄約 ' +
-                Math.round(annual).toLocaleString('zh-TW') +
-                ' 元。基準＝自 22 歲起每年存下同齡平均值、不含投資報酬與買房等支出。資料來源：行政院主計總處《113 年家庭收支調查》。' +
-                (isPrivacyMode ? '' : '　目前屬於「' + pos + '」。');
-        }
-        function syncGoalReinvestBtns() {
-            const on = !!goalPlan.reinvest;
-            const a = document.getElementById('goal-reinvest-on');
-            const b = document.getElementById('goal-reinvest-off');
-            if (a) a.classList.toggle('is-on', on);
-            if (b) b.classList.toggle('is-on', !on);
-        }
-        function setGoalReinvest(on) {
-            goalPlan.reinvest = !!on;
-            syncGoalReinvestBtns();
-            saveGoalPlan();
-            renderGoalCalc();
-        }
-        function syncGoalFormToUI() {
-            const set = (id, v) => {
-                const el = document.getElementById(id);
-                if (el && (v != null && v !== '')) el.value = v;
-            };
-            if (goalPlan.code) {
-                refreshCodeSelects({ goal: goalPlan.code });
-                const el = document.getElementById('goal-code');
-                if (el) { el.value = goalPlan.code; syncCodePicker(el); }
-            }
-            set('goal-now', goalPlan.now);
-            if (!goalPlan.unit) set('goal-target', goalPlan.target);
-            set('goal-price', goalPlan.price);
-            set('goal-dps', goalPlan.dps);
-            set('goal-monthly', goalPlan.monthly);
-            syncGoalReinvestBtns();
-        }
-        function saveGoalPlan() {
-            const g = (id) => (document.getElementById(id) || {}).value;
-            goalPlan = {
-                code: String(g('goal-code') || '').toUpperCase().trim(),
-                now: g('goal-now'),
-                target: g('goal-target'),
-                price: g('goal-price'),
-                dps: g('goal-dps'),
-                monthly: g('goal-monthly'),
-                reinvest: !!goalPlan.reinvest
-            };
-            try { localStorage.setItem(K_GOAL, JSON.stringify(goalPlan)); } catch (e) {}
-        }
-        let goalDpsMeta = { years: [], avgYield: 0, avgCash: 0, typical: 0 };
-        let goalDivEvents = [];
-        const goalDivFetchAt = {};
-        const GOAL_DIV_STALE_MS = 6 * 60 * 60 * 1000;
-        function cashDivYearRows(events) {
-            const byDate = {};
-            (events || []).forEach(e => {
-                const cash = num(e.cash);
-                const cashEx = String(e.cashEx || '').slice(0, 10);
-                if (!(cash > 0) || cashEx.length < 8) return;
-                const before = num(e.beforeCash) > 0 ? num(e.beforeCash) : 0;
-                const prev = byDate[cashEx];
-                if (!prev || cash > prev.cash) byDate[cashEx] = { cash, before };
-                else if (prev && !(prev.before > 0) && before > 0) prev.before = before;
-            });
-            const byYear = {};
-            Object.keys(byDate).forEach(cashEx => {
-                const y = Number(cashEx.slice(0, 4));
-                if (!y) return;
-                const rec = byDate[cashEx];
-                if (!byYear[y]) byYear[y] = { year: y, cash: 0, count: 0, beforeSum: 0, beforeN: 0, yield: 0 };
-                byYear[y].cash += rec.cash;
-                byYear[y].count += 1;
-                if (rec.before > 0) {
-                    byYear[y].beforeSum += rec.before;
-                    byYear[y].beforeN += 1;
-                }
-            });
-            return Object.keys(byYear).map(Number).sort((a, b) => a - b).map(y => {
-                const r = byYear[y];
-                const avgBefore = r.beforeN ? r.beforeSum / r.beforeN : 0;
-                r.yield = (r.cash > 0 && avgBefore > 0) ? r.cash / avgBefore : 0;
-                return r;
-            });
-        }
-        function typicalCashDivCount(yearRows, thisYear) {
-            const recent = (yearRows || []).filter(r => r.year < thisYear).slice(-3).map(r => r.count);
-            if (!recent.length) return 0;
-            const freq = {};
-            let best = 0, bestN = -1;
-            recent.forEach(c => {
-                freq[c] = (freq[c] || 0) + 1;
-                if (freq[c] > bestN || (freq[c] === bestN && c > best)) {
-                    bestN = freq[c];
-                    best = c;
-                }
-            });
-            return best;
-        }
-        function completeCashDivYears(events) {
-            const rows = cashDivYearRows(events);
-            if (!rows.length) return { complete: [], typical: 0 };
-            const thisYear = new Date().getFullYear();
-            const typical = typicalCashDivCount(rows, thisYear);
-            const minCount = typical >= 2 ? Math.ceil(typical / 2) : 1;
-            let complete = rows.filter(r => {
-                if (!(r.cash > 0) || r.count < minCount) return false;
-                if (r.year < thisYear) return true;
-                return typical > 0 && r.count >= typical;
-            });
-            if (!complete.length) complete = rows.filter(r => r.year < thisYear && r.cash > 0);
-            if (!complete.length) complete = rows.slice(-1);
-            return { complete, typical };
-        }
-        function goalDivStatsFromEvents(events) {
-            const { complete, typical } = completeCashDivYears(events);
-            const yieldRows = complete.filter(r => r.yield > 0);
-            const avgYield = yieldRows.length
-                ? yieldRows.reduce((s, r) => s + r.yield, 0) / yieldRows.length
-                : 0;
-            const avgCash = complete.length
-                ? complete.reduce((s, r) => s + r.cash, 0) / complete.length
-                : 0;
-            const years = (yieldRows.length ? yieldRows : complete).map(r => r.year);
-            goalDpsMeta = { years, avgYield, avgCash, typical };
-            return goalDpsMeta;
-        }
-        function autoGoalDps(price) {
-            if (goalDpsMeta.avgYield > 0 && price > 0) return price * goalDpsMeta.avgYield;
-            return goalDpsMeta.avgCash || 0;
-        }
-        function updateGoalDpsHint() {
-            const el = document.getElementById('goal-dps-hint');
-            if (!el) return;
-            const ys = (goalDpsMeta && goalDpsMeta.years) || [];
-            const yTxt = !ys.length ? ''
-                : (ys.length === 1 ? (ys[0] + ' 年') : (ys[0] + '–' + ys[ys.length - 1] + ' 共 ' + ys.length + ' 年'));
-            if (goalDpsMeta.avgYield > 0) {
-                el.textContent = '平均殖利率 ' + (goalDpsMeta.avgYield * 100).toFixed(2) + '%' + (yTxt ? '（' + yTxt + '）' : '');
-                return;
-            }
-            if (yTxt && goalDpsMeta.avgCash > 0) {
-                el.textContent = yTxt + '平均配息';
-                return;
-            }
-            el.textContent = '';
-        }
-        function onGoalDpsInput() {
-            const hint = document.getElementById('goal-dps-hint');
-            if (hint && (goalDpsMeta.avgYield > 0 || goalDpsMeta.avgCash > 0)) {
-                const cur = num(document.getElementById('goal-dps') && document.getElementById('goal-dps').value);
-                const price = num(document.getElementById('goal-price') && document.getElementById('goal-price').value);
-                const auto = Math.round(autoGoalDps(price) * 10000) / 10000;
-                if (auto > 0 && Math.abs(cur - auto) > 1e-9) hint.textContent = '已手動調整';
-                else updateGoalDpsHint();
-            }
-            saveGoalPlan();
-            renderGoalCalc();
-        }
-        function onGoalPriceInput() {
-            saveGoalPlan();
-            if (goalDivEvents && goalDivEvents.length) applyGoalDpsFromEvents(goalDivEvents);
-            else renderGoalCalc();
-        }
-        function applyGoalDpsFromEvents(events, code) {
-            const cur = stripTwStockCode((document.getElementById('goal-code') || {}).value);
-            if (code && cur && cur !== stripTwStockCode(code)) return 0;
-            goalDivEvents = events || [];
-            goalDivStatsFromEvents(goalDivEvents);
-            const price = num(document.getElementById('goal-price') && document.getElementById('goal-price').value);
-            const dps = autoGoalDps(price);
-            const dpsEl = document.getElementById('goal-dps');
-            if (dpsEl && dps > 0) dpsEl.value = String(Math.round(dps * 10000) / 10000);
-            updateGoalDpsHint();
-            saveGoalPlan();
-            renderGoalCalc();
-            return dps;
-        }
-        async function refreshGoalDps(code) {
-            const c = stripTwStockCode(code);
-            if (!c) {
-                goalDpsMeta = { years: [], avgYield: 0, avgCash: 0, typical: 0 };
-                goalDivEvents = [];
-                updateGoalDpsHint();
-                return;
-            }
-            let events = [];
-            if (typeof flattenDivEvents === 'function' && divHistoryCache[c]) {
-                events = flattenDivEvents(divHistoryCache[c]);
-            }
-            if (events.length) applyGoalDpsFromEvents(events, c);
-            const hasBefore = events.some(e => num(e.beforeCash) > 0);
-            const stale = !goalDivFetchAt[c] || (Date.now() - goalDivFetchAt[c] > GOAL_DIV_STALE_MS);
-            if (!looksLikeTwStock(c) || (!stale && events.length && hasBefore)) return;
-            const hint = document.getElementById('goal-dps-hint');
-            if (hint && !events.length) hint.textContent = '載入股利中…';
-            try {
-                const start = String(new Date().getFullYear() - 8) + '-01-01';
-                const [policy, results] = await Promise.all([
-                    fetchFinMindDataset('TaiwanStockDividend', c, start),
-                    fetchFinMindDataset('TaiwanStockDividendResult', c, start)
-                ]);
-                events = policyToLightEvents(policy, results);
-                goalDivFetchAt[c] = Date.now();
-                applyGoalDpsFromEvents(events, c);
-            } catch (e) {
-                if (!events.length && hint) hint.textContent = '股利資料載入失敗';
-            }
-        }
-        function monthDivFromShares(shares, annualDps) {
-            return annualDps > 0 ? shares * annualDps / 12 : 0;
-        }
-        function simulateGoalPath(shares, targetMonthly, price, annualDps, monthly, reinvest) {
-            const labels = [];
-            const divSeries = [];
-            const shareSeries = [];
-            const start = new Date();
-            const addPoint = (m, s) => {
-                const d = new Date(start.getFullYear(), start.getMonth() + m, 1);
-                labels.push(d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0'));
-                divSeries.push(monthDivFromShares(s, annualDps));
-                shareSeries.push(s);
-            };
-            addPoint(0, shares);
-            if (monthDivFromShares(shares, annualDps) + 1e-9 >= targetMonthly) {
-                for (let m = 1; m <= 12; m++) addPoint(m, shares);
-                return { months: 0, labels, divSeries, shareSeries, reached: true };
-            }
-            const canBuy = monthly > 0 && price > 0;
-            const canDrip = reinvest && annualDps > 0 && price > 0 && shares > 0;
-            if (!canBuy && !canDrip) {
-                return { months: null, labels, divSeries, shareSeries, reached: false };
-            }
-            let s = shares;
-            const MAX = 600;
-            for (let m = 1; m <= MAX; m++) {
-                if (canBuy) s += monthly / price;
-                if (m % 12 === 0 && annualDps > 0) {
-                    const cash = s * annualDps;
-                    if (reinvest && price > 0) s += cash / price;
-                }
-                addPoint(m, s);
-                if (monthDivFromShares(s, annualDps) + 1e-9 >= targetMonthly) {
-                    return { months: m, labels, divSeries, shareSeries, reached: true };
-                }
-            }
-            return { months: null, labels, divSeries, shareSeries, reached: false };
-        }
-        function fmtGoalMoney(n) {
-            if (isPrivacyMode) return '****';
-            return fNum(n);
-        }
-        function destroyGoalChart() {
-            if (goalChartObj) {
-                try { goalChartObj.destroy(); } catch (e) {}
-                goalChartObj = null;
-            }
-        }
-        function resizeGoalChart() {
-            requestAnimationFrame(() => {
-                try { if (goalChartObj) goalChartObj.resize(); } catch (e) {}
-            });
-        }
-        function drawGoalPersonIcon(ctx, cx, cy, s, color) {
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(cx, cy - s * 0.28, s * 0.22, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(cx - s * 0.38, cy + s * 0.48);
-            ctx.quadraticCurveTo(cx - s * 0.38, cy + s * 0.02, cx, cy + s * 0.02);
-            ctx.quadraticCurveTo(cx + s * 0.38, cy + s * 0.02, cx + s * 0.38, cy + s * 0.48);
-            ctx.closePath();
-            ctx.fill();
-        }
-        function drawGoalMapPin(ctx, x, y) {
-            const r = 10;
-            const cy = y - 15;
-            ctx.beginPath();
-            ctx.arc(x, cy, r, 0, Math.PI * 2);
-            ctx.moveTo(x - 6.5, cy + 7.2);
-            ctx.lineTo(x, y + 1);
-            ctx.lineTo(x + 6.5, cy + 7.2);
-            ctx.closePath();
-            ctx.fillStyle = '#0a5ad4';
-            ctx.fill();
-            ctx.lineWidth = 1.6;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(x, cy, 6.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            drawGoalPersonIcon(ctx, x, cy + 0.4, 11, '#0a5ad4');
-        }
-        const goalNowMarkerPlugin = {
-            id: 'goalNowMarker',
-            afterDatasetsDraw(chart) {
-                const cfg = chart.options.plugins && chart.options.plugins.goalNowMarker;
-                if (!cfg || !cfg.enabled) return;
-                const meta = chart.getDatasetMeta(0);
-                const pt = meta && meta.data && meta.data[0];
-                const area = chart.chartArea;
-                if (!pt || !area) return;
-                const ctx = chart.ctx;
-                const x = pt.x;
-                const y = pt.y;
-                ctx.save();
-                ctx.beginPath();
-                ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = 'rgba(10, 90, 212, 0.38)';
-                ctx.lineWidth = 1.2;
-                ctx.moveTo(x, area.top);
-                ctx.lineTo(x, area.bottom);
-                ctx.stroke();
-                ctx.setLineDash([]);
-                drawGoalMapPin(ctx, x, y);
-                const nowVal = Number(cfg.now) || 0;
-                const target = Number(cfg.target) || 0;
-                const pct = target > 0 ? Math.min(999, (nowVal / target) * 100) : 0;
-                const money = cfg.privacy ? '****' : ('NT$' + Math.round(nowVal).toLocaleString('zh-TW'));
-                const pctStr = cfg.privacy ? '****' : ((pct >= 99.95 ? '100' : (pct >= 10 ? pct.toFixed(0) : pct.toFixed(1))) + '%');
-                const text = '目前  ' + money + ' · ' + pctStr;
-                ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
-                const icon = 18;
-                const gap = 6;
-                const padL = 5;
-                const padR = 9;
-                const boxH = 26;
-                const boxW = padL + icon + gap + ctx.measureText(text).width + padR;
-                let boxX = x + 14;
-                let boxY = y - 42;
-                if (boxX + boxW > area.right - 4) boxX = Math.max(area.left + 4, x - boxW - 14);
-                if (boxY < area.top + 2) boxY = Math.min(area.bottom - boxH - 2, y + 10);
-                const r = 13;
-                ctx.beginPath();
-                if (typeof ctx.roundRect === 'function') ctx.roundRect(boxX, boxY, boxW, boxH, r);
-                else ctx.rect(boxX, boxY, boxW, boxH);
-                ctx.fillStyle = 'rgba(29, 29, 31, 0.9)';
-                ctx.fill();
-                const icx = boxX + padL + icon / 2;
-                const icy = boxY + boxH / 2;
-                ctx.beginPath();
-                ctx.arc(icx, icy, icon / 2, 0, Math.PI * 2);
-                ctx.fillStyle = '#0a5ad4';
-                ctx.fill();
-                drawGoalPersonIcon(ctx, icx, icy + 0.5, 15, '#ffffff');
-                ctx.fillStyle = '#f5f5f7';
-                ctx.textBaseline = 'middle';
-                ctx.textAlign = 'left';
-                ctx.fillText(text, boxX + padL + icon + gap, icy);
-                ctx.restore();
-            }
-        };
-        function renderGoalChart(path, targetMonthly) {
-            const canvas = document.getElementById('goalChart');
-            const wrap = document.getElementById('goal-chart-wrap');
-            if (!canvas || !path || !path.labels.length) {
-                destroyGoalChart();
-                return;
-            }
-            if (wrap) wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-            const ctx = canvas.getContext('2d');
-            if (goalChartObj) { try { goalChartObj.destroy(); } catch (e) {} }
-            const targetLine = path.labels.map(() => targetMonthly);
-            const nowDiv = Number(path.divSeries[0]) || 0;
-            const fmtAxisMoney = (v) => isPrivacyMode ? '****' : Math.round(Number(v) || 0).toLocaleString('zh-TW');
-            goalChartObj = new Chart(ctx, {
-                type: 'line',
-                plugins: [goalNowMarkerPlugin],
-                data: {
-                    labels: path.labels,
-                    datasets: [
-                        {
-                            label: '每月股息',
-                            data: path.divSeries,
-                            borderColor: '#0a5ad4',
-                            backgroundColor: 'rgba(10, 90, 212, 0.12)',
-                            borderWidth: 2.2,
-                            fill: true,
-                            tension: 0.18,
-                            pointRadius: 0,
-                            pointHoverRadius: 4,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '目標月領',
-                            data: targetLine,
-                            borderColor: '#e08600',
-                            borderWidth: 1.8,
-                            borderDash: [6, 4],
-                            fill: false,
-                            pointRadius: 0,
-                            pointHoverRadius: 0,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '持股',
-                            data: path.shareSeries,
-                            borderColor: '#86868b',
-                            borderWidth: 1.6,
-                            borderDash: [2, 3],
-                            fill: false,
-                            pointRadius: 0,
-                            pointHoverRadius: 3,
-                            yAxisID: 'y1'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    layout: { padding: { top: 28, right: 4 } },
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        goalNowMarker: {
-                            enabled: true,
-                            now: nowDiv,
-                            target: targetMonthly,
-                            privacy: !!isPrivacyMode
-                        },
-                        legend: {
-                            display: true,
-                            position: 'bottom',
-                            labels: {
-                                usePointStyle: true,
-                                pointStyleWidth: 16,
-                                padding: 10,
-                                font: { size: 11 },
-                                color: '#3a3a3c'
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => {
-                                    const name = ctx.dataset.label || '';
-                                    if (isPrivacyMode) return ' ' + name + '：****';
-                                    const v = Number(ctx.raw) || 0;
-                                    if (name === '持股') return ' ' + name + '：' + Math.round(v).toLocaleString('zh-TW') + ' 股';
-                                    return ' ' + name + '：NT$' + Math.round(v).toLocaleString('zh-TW');
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            offset: true,
-                            ticks: { maxTicksLimit: 8, color: chartInk(), font: { size: 10 } },
-                            grid: { color: 'rgba(150, 180, 255, 0.1)' }
-                        },
-                        y: {
-                            position: 'left',
-                            beginAtZero: true,
-                            title: { display: true, text: '每月股息', color: chartInk(), font: { size: 10 } },
-                            ticks: { color: chartInk(), font: { size: 10 }, callback: fmtAxisMoney },
-                            grid: { color: 'rgba(150, 180, 255, 0.1)' }
-                        },
-                        y1: {
-                            position: 'right',
-                            beginAtZero: true,
-                            title: { display: true, text: '持股（股）', color: chartInk(), font: { size: 10 } },
-                            ticks: {
-                                color: chartInk(),
-                                font: { size: 10 },
-                                callback: (v) => isPrivacyMode ? '****' : Math.round(Number(v) || 0).toLocaleString('zh-TW')
-                            },
-                            grid: { drawOnChartArea: false }
-                        }
-                    }
-                }
-            });
-            setTimeout(resizeGoalChart, 40);
-        }
-        function renderGoalCalc() {
-            const empty = document.getElementById('goal-empty');
-            const body = document.getElementById('goal-body');
-            if (!empty || !body) return;
-            const nowSh = num(document.getElementById('goal-now') && document.getElementById('goal-now').value);
-            const targetMonthly = num(document.getElementById('goal-target') && document.getElementById('goal-target').value);
-            const price = num(document.getElementById('goal-price') && document.getElementById('goal-price').value);
-            const dps = num(document.getElementById('goal-dps') && document.getElementById('goal-dps').value);
-            const monthly = num(document.getElementById('goal-monthly') && document.getElementById('goal-monthly').value);
-            if (!(targetMonthly > 0) || !(dps > 0)) {
-                empty.classList.remove('hidden');
-                body.classList.add('hidden');
-                destroyGoalChart();
-                empty.textContent = !(targetMonthly > 0)
-                    ? '請填目標月領（台幣），即可反推需存股數與完成時間。'
-                    : ((goalDpsMeta.avgYield > 0 && !(price > 0))
-                        ? '請填現價，才能用平均殖利率推估每股年配息。'
-                        : '請填每股年配息，才能從月領目標反推需存股數。');
-                return;
-            }
-            empty.classList.add('hidden');
-            body.classList.remove('hidden');
-            const targetShares = targetMonthly * 12 / dps;
-            const nowDiv = monthDivFromShares(nowSh, dps);
-            const remainDiv = Math.max(0, targetMonthly - nowDiv);
-            const remainSh = Math.max(0, targetShares - nowSh);
-            const path = simulateGoalPath(nowSh, targetMonthly, price, dps, monthly, !!goalPlan.reinvest);
-            const months = path.months;
-            const needEl = document.getElementById('goal-need-shares');
-            const lotEl = document.getElementById('goal-need-lot');
-            if (needEl) needEl.innerText = isPrivacyMode ? '****' : (Math.ceil(targetShares).toLocaleString('zh-TW') + ' 股');
-            if (lotEl) lotEl.innerText = isPrivacyMode ? '****' : ('約 ' + (targetShares / 1000).toFixed(2) + ' 張');
-            const capEl = document.getElementById('goal-need-capital');
-            const capSubEl = document.getElementById('goal-need-capital-sub');
-            if (price > 0) {
-                const needCap = targetShares * price;
-                const remainCap = remainSh * price;
-                if (capEl) capEl.innerText = fmtGoalMoney(needCap);
-                if (capSubEl) capSubEl.innerText = remainSh <= 0
-                    ? '目前持股已達標'
-                    : (isPrivacyMode ? '****' : ('還差 ' + fNum(remainCap)));
-            } else {
-                if (capEl) capEl.innerText = '--';
-                if (capSubEl) capSubEl.innerText = '請填現價';
-            }
-            document.getElementById('goal-now-div').innerText = fmtGoalMoney(nowDiv);
-            const remainDivEl = document.getElementById('goal-remain-div');
-            const remainEl = document.getElementById('goal-remain');
-            if (remainDivEl) remainDivEl.innerText = remainDiv <= 0 ? '已達標' : fmtGoalMoney(remainDiv);
-            if (remainEl) remainEl.innerText = remainSh <= 0
-                ? '可依目前持股領息'
-                : (isPrivacyMode ? '****' : ('還差 ' + Math.ceil(remainSh).toLocaleString('zh-TW') + ' 股'));
-            const eta = document.getElementById('goal-eta');
-            const etaDate = document.getElementById('goal-eta-date');
-            if (remainDiv <= 0) {
-                eta.innerText = '已達標';
-                etaDate.innerText = '目前月領已達目標';
-            } else if (months == null) {
-                eta.innerText = '無法估算';
-                etaDate.innerText = monthly > 0 ? '50 年內仍未達標' : '請填每月投入或開啟再投入';
-            } else {
-                const y = Math.floor(months / 12);
-                const mo = months % 12;
-                eta.innerText = y && mo ? (y + ' 年 ' + mo + ' 個月') : (y ? (y + ' 年') : (mo + ' 個月'));
-                const d = new Date();
-                d.setMonth(d.getMonth() + months);
-                etaDate.innerText = '約 ' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0');
-            }
-            document.getElementById('goal-mode-lab').innerText = goalPlan.reinvest ? '期間：股利再投入' : '期間：領出現金';
-            const pct = targetMonthly > 0 ? Math.min(100, (nowDiv / targetMonthly) * 100) : 0;
-            document.getElementById('goal-progress-bar').style.width = pct + '%';
-            document.getElementById('goal-progress-lab').innerText = isPrivacyMode
-                ? '****'
-                : (fNum(nowDiv) + ' / ' + fNum(targetMonthly));
-            let note = '需存股數＝目標月領 × 12 ÷ 每股年配息。預估本金＝需存股數 × 現價。1 張＝1000 股。完成時間以每月投入買進、每年配息一次估算。';
-            const dpsYears = (goalDpsMeta && goalDpsMeta.years) || [];
-            if (goalDpsMeta.avgYield > 0 && dpsYears.length) {
-                const yTxt = dpsYears.length === 1
-                    ? (dpsYears[0] + ' 年')
-                    : (dpsYears[0] + '–' + dpsYears[dpsYears.length - 1] + ' 共 ' + dpsYears.length + ' 個完整配息年');
-                note += '每股年配息＝現價 × 平均殖利率（' + yTxt + '，' + (goalDpsMeta.avgYield * 100).toFixed(2) + '%）。';
-            } else if (dpsYears.length > 1) note += '每股年配息依 ' + dpsYears[0] + '–' + dpsYears[dpsYears.length - 1] + ' 共 ' + dpsYears.length + ' 個完整配息年平均。';
-            else if (dpsYears.length === 1) note += '每股年配息依 ' + dpsYears[0] + ' 年現金股利。';
-            if (goalPlan.reinvest) note += '再投入時，年度現金股利會以現價加買股數，達標通常較快。';
-            else note += '領出現金時，股利不增加持股，達標只靠每月投入。';
-            document.getElementById('goal-note').textContent = note;
-            renderGoalChart(path, targetMonthly);
-        }
-        async function onGoalCodeChange(overwrite) {
-            const codeEl = document.getElementById('goal-code');
-            const c = rememberStockCode(codeEl && codeEl.value);
-            if (c && codeEl) {
-                codeEl.value = c;
-                syncCodePicker(codeEl);
-            }
-            if (c) {
-                const hold = (typeof getHoldingSharesByCode === 'function' ? getHoldingSharesByCode() : [])
-                    .find(h => h.code === c);
-                const nowEl = document.getElementById('goal-now');
-                if (nowEl && hold && (overwrite || !num(nowEl.value))) nowEl.value = String(Math.round(hold.shares * 1000) / 1000);
-                const priceEl = document.getElementById('goal-price');
-                if (priceEl && marketPrices[c] != null && (overwrite || !num(priceEl.value))) priceEl.value = marketPrices[c];
-                await refreshGoalDps(c);
-            } else {
-                await refreshGoalDps('');
-            }
-            saveGoalPlan();
-            renderGoalCalc();
-        }
-        function openGoalPage() {
-            refreshCodeSelects();
-            enhanceAllSelects();
-            syncGoalFormToUI();
-            if (goalPlan.code) {
-                const el = document.getElementById('goal-code');
-                if (el && !el.value) el.value = goalPlan.code;
-                onGoalCodeChange();
-            } else {
-                renderGoalCalc();
-            }
-        }
+
         function setUnrealText(id, val) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -7436,7 +5519,6 @@
                 </button>`;
             }).join('');
 
-            // trigger bar width paint after mount
             requestAnimationFrame(() => {
                 panel.querySelectorAll('.alloc-bar > i').forEach((el) => {
                     const w = el.style.width;
@@ -7447,364 +5529,6 @@
         }
 
         let allocLegendSnapshot = { labels: [], values: [], total: 0 };
-
-
-        function salaryMonthLabel(ym) {
-            const m = String(ym || '');
-            if (!/^\d{4}-\d{2}$/.test(m)) return m || '--';
-            return m.slice(0, 4) + ' 年 ' + String(parseInt(m.slice(5, 7), 10)) + ' 月';
-        }
-        function salaryDefaultMonth() {
-            const d = new Date();
-            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-        }
-        function salaryRowTotal(r) {
-            return num(r && r.amount) + salaryBonusTotal(r && r.bonuses);
-        }
-        function salarySummarize(list) {
-            const rows = Array.isArray(list) ? list : [];
-            let amount = 0, bonus = 0;
-            rows.forEach(r => {
-                amount += num(r.amount);
-                bonus += salaryBonusTotal(r.bonuses);
-            });
-            const total = amount + bonus;
-            return { amount, bonus, total, count: rows.length, avg: rows.length ? total / rows.length : 0 };
-        }
-        function salaryByYear(list) {
-            const map = {};
-            (list || []).forEach(r => {
-                const y = String(r.month || '').slice(0, 4);
-                if (!/^\d{4}$/.test(y)) return;
-                if (!map[y]) map[y] = { year: y, amount: 0, bonus: 0, months: 0 };
-                map[y].amount += num(r.amount);
-                map[y].bonus += salaryBonusTotal(r.bonuses);
-                map[y].months += 1;
-            });
-            return Object.keys(map).sort().reverse().map(k => {
-                const row = map[k];
-                row.total = row.amount + row.bonus;
-                return row;
-            });
-        }
-        function readSalaryBonusDomRows() {
-            const host = document.getElementById('salary-bonus-rows');
-            const all = [];
-            if (!host) return all;
-            host.querySelectorAll('.salary-bonus-row').forEach(row => {
-                const nameEl = row.querySelector('.b-name');
-                const amtEl = row.querySelector('.b-amt');
-                const taxEl = row.querySelector('.b-tax');
-                all.push({
-                    name: String((nameEl && nameEl.value) || ''),
-                    amount: amtEl && amtEl.value !== '' ? amtEl.value : '',
-                    tax: taxEl && taxEl.value !== '' ? taxEl.value : ''
-                });
-            });
-            return all;
-        }
-        function readSalaryBonusDom() {
-            const out = [];
-            readSalaryBonusDomRows().forEach(row => {
-                const amount = Math.max(0, num(row.amount));
-                if (!(amount > 0)) return;
-                const tax = Math.min(amount, Math.max(0, num(row.tax)));
-                out.push({
-                    name: String(row.name || '').trim().slice(0, 40),
-                    amount,
-                    tax
-                });
-            });
-            return out;
-        }
-        function renderSalaryBonusRows(list) {
-            const host = document.getElementById('salary-bonus-rows');
-            if (!host) return;
-            const rows = Array.isArray(list) && list.length ? list : [{ name: '', amount: '', tax: '' }];
-            host.innerHTML = rows.map((b, i) => (
-                '<div class="salary-bonus-row" data-bi="' + i + '">' +
-                    '<div class="flex flex-col gap-1">' +
-                        (i === 0 ? '<label class="stat-label text-[10px]">名稱</label>' : '') +
-                        '<input class="b-name" type="text" maxlength="40" placeholder="例：年終／績效" value="' + escapeHtml(b.name || '') + '">' +
-                    '</div>' +
-                    '<div class="flex flex-col gap-1">' +
-                        (i === 0 ? '<label class="stat-label text-[10px]">金額</label>' : '') +
-                        '<input class="b-amt" type="number" min="0" step="1" placeholder="金額" value="' + (b.amount !== '' && b.amount != null ? escapeHtml(b.amount) : '') + '">' +
-                    '</div>' +
-                    '<div class="flex flex-col gap-1">' +
-                        (i === 0 ? '<label class="stat-label text-[10px]">扣稅</label>' : '') +
-                        '<input class="b-tax" type="number" min="0" step="1" placeholder="選填" value="' + (b.tax !== '' && b.tax != null ? escapeHtml(b.tax) : '') + '">' +
-                    '</div>' +
-                    '<button type="button" class="c-del" onclick="removeSalaryBonusRow(' + i + ')" aria-label="移除獎金">✕</button>' +
-                '</div>'
-            )).join('');
-        }
-        function addSalaryBonusRow() {
-            const host = document.getElementById('salary-bonus-rows');
-            const all = readSalaryBonusDomRows();
-            all.push({ name: '', amount: '', tax: '' });
-            renderSalaryBonusRows(all);
-            const last = host && host.querySelector('.salary-bonus-row:last-child .b-name');
-            if (last) try { last.focus(); } catch (e) {}
-        }
-        function removeSalaryBonusRow(idx) {
-            const all = readSalaryBonusDomRows().filter((_, i) => i !== idx);
-            renderSalaryBonusRows(all.length ? all : [{ name: '', amount: '', tax: '' }]);
-        }
-        function clearSalaryForm() {
-            const monthEl = document.getElementById('salary-month');
-            if (monthEl) monthEl.value = salaryDefaultMonth();
-            if (typeof syncDatePicker === 'function' && monthEl) try { syncDatePicker(monthEl); } catch (e) {}
-            const edit = document.getElementById('salary-edit-month');
-            if (edit) edit.value = '';
-            ['salary-amount', 'salary-note'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-            renderSalaryBonusRows([{ name: '', amount: '', tax: '' }]);
-            const title = document.getElementById('salary-form-title');
-            if (title) title.textContent = '登錄月薪';
-            const btn = document.getElementById('salary-save-btn');
-            if (btn) btn.textContent = '儲存';
-        }
-        function editSalaryRecord(month) {
-            const hit = salaryRecs.find(r => r.month === month);
-            if (!hit) return;
-            const monthEl = document.getElementById('salary-month');
-            if (monthEl) monthEl.value = hit.month;
-            if (typeof syncDatePicker === 'function' && monthEl) try { syncDatePicker(monthEl); } catch (e) {}
-            const edit = document.getElementById('salary-edit-month');
-            if (edit) edit.value = hit.month;
-            const amount = document.getElementById('salary-amount');
-            const note = document.getElementById('salary-note');
-            if (amount) amount.value = hit.amount || '';
-            if (note) note.value = hit.note || '';
-            const bonuses = (hit.bonuses && hit.bonuses.length)
-                ? hit.bonuses.map(b => ({ name: b.name || '', amount: b.amount, tax: b.tax || '' }))
-                : [{ name: '', amount: '', tax: '' }];
-            renderSalaryBonusRows(bonuses);
-            const title = document.getElementById('salary-form-title');
-            if (title) title.textContent = '修改 ' + salaryMonthLabel(hit.month);
-            const btn = document.getElementById('salary-save-btn');
-            if (btn) btn.textContent = '更新';
-            try { monthEl && monthEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-        }
-        function saveSalaryRecord() {
-            const monthEl = document.getElementById('salary-month');
-            const month = monthEl ? String(monthEl.value || '').trim() : '';
-            if (!/^\d{4}-\d{2}$/.test(month)) {
-                alert('請選擇月份');
-                return;
-            }
-            const editEl = document.getElementById('salary-edit-month');
-            const prevMonth = editEl ? String(editEl.value || '') : '';
-            const bonuses = readSalaryBonusDom();
-            const rec = normalizeSalaryRec({
-                month,
-                amount: document.getElementById('salary-amount').value,
-                bonuses,
-                note: document.getElementById('salary-note').value
-            });
-            if (!rec) {
-                alert('月份格式不正確');
-                return;
-            }
-            if (!(rec.amount > 0) && !(salaryBonusTotal(rec.bonuses) > 0)) {
-                alert('請至少填薪水或一筆獎金');
-                return;
-            }
-            let next = salaryRecs.slice();
-            if (prevMonth && prevMonth !== month) next = next.filter(r => r.month !== prevMonth);
-            next = next.filter(r => r.month !== month);
-            next.push(rec);
-            salaryRecs = normalizeSalaryList(next);
-            try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) {}
-            saveAll();
-            clearSalaryForm();
-            renderSalaryPage();
-        }
-        function deleteSalaryRecord(month) {
-            if (!confirm('確定刪除 ' + salaryMonthLabel(month) + ' 的薪資紀錄？')) return;
-            salaryRecs = salaryRecs.filter(r => r.month !== month);
-            try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) {}
-            saveAll();
-            if ((document.getElementById('salary-edit-month') || {}).value === month) clearSalaryForm();
-            renderSalaryPage();
-        }
-        function setSalaryYearFilter(y) {
-            salaryYearFilter = y || 'all';
-            renderSalaryPage();
-        }
-        function destroySalaryChart() {
-            if (salaryChartObj) {
-                try { salaryChartObj.destroy(); } catch (e) {}
-                salaryChartObj = null;
-            }
-        }
-        function resizeSalaryChart() {
-            requestAnimationFrame(() => {
-                try { if (salaryChartObj) salaryChartObj.resize(); } catch (e) {}
-            });
-        }
-        function renderSalaryChart(years) {
-            const canvas = document.getElementById('salaryChart');
-            const wrap = document.getElementById('salary-chart-wrap');
-            if (!canvas) return;
-            const rows = (years || []).slice().reverse();
-            if (!rows.length) {
-                destroySalaryChart();
-                if (wrap) wrap.classList.add('hidden');
-                return;
-            }
-            if (wrap) wrap.classList.remove('hidden');
-            destroySalaryChart();
-            const ctx = canvas.getContext('2d');
-            const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#8ea0c4';
-            const hasBonus = rows.some(r => num(r.bonus) > 0);
-            salaryChartObj = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: rows.map(r => r.year),
-                    datasets: hasBonus ? [
-                        {
-                            label: '薪水',
-                            data: rows.map(r => r.amount),
-                            backgroundColor: 'rgba(122, 162, 255, 0.72)',
-                            borderRadius: 6,
-                            maxBarThickness: 48,
-                            stack: 'pay'
-                        },
-                        {
-                            label: '獎金',
-                            data: rows.map(r => r.bonus),
-                            backgroundColor: 'rgba(255, 176, 32, 0.7)',
-                            borderRadius: 6,
-                            maxBarThickness: 48,
-                            stack: 'pay'
-                        }
-                    ] : [{
-                        label: '薪資',
-                        data: rows.map(r => r.total),
-                        backgroundColor: 'rgba(122, 162, 255, 0.72)',
-                        borderRadius: 8,
-                        maxBarThickness: 48
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: hasBonus,
-                            labels: { color: muted, boxWidth: 10 }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: (c) => {
-                                    const v = Number(c.raw) || 0;
-                                    const name = c.dataset.label || '薪資';
-                                    if (isPrivacyMode) return ' ' + name + '：****';
-                                    return ' ' + name + '：NT$' + Math.round(v).toLocaleString('zh-TW');
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: { stacked: hasBonus, ticks: { color: muted }, grid: { display: false } },
-                        y: {
-                            stacked: hasBonus,
-                            ticks: {
-                                color: muted,
-                                callback: (v) => isPrivacyMode ? '****' : Math.round(Number(v) || 0).toLocaleString('zh-TW')
-                            },
-                            grid: { color: 'rgba(130, 164, 255, 0.08)' }
-                        }
-                    }
-                }
-            });
-            if (wrap) wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-        }
-        function renderSalaryPage() {
-            const all = salaryRecs.slice();
-            const years = salaryByYear(all);
-            const yearNow = String(new Date().getFullYear());
-            const thisYearRows = all.filter(r => String(r.month).slice(0, 4) === yearNow);
-            const total = salarySummarize(all);
-            const yearSum = salarySummarize(thisYearRows);
-
-            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-            setTxt('salary-kpi-total', fNum(total.total));
-            setTxt('salary-kpi-total-sub', total.count
-                ? ('共 ' + total.count + ' 個月' + (total.bonus > 0 ? ' · 含獎金 ' + fNum(total.bonus) : ''))
-                : '全部月份加總');
-            setTxt('salary-kpi-year', fNum(yearSum.total));
-            setTxt('salary-kpi-year-sub', yearNow + ' 年 · ' + yearSum.count + ' 個月' + (yearSum.bonus > 0 ? ' · 獎金 ' + fNum(yearSum.bonus) : ''));
-            setTxt('salary-kpi-avg', total.count ? fNum(total.avg) : '--');
-            setTxt('salary-kpi-avg-sub', total.count ? '有登錄的月份平均（含獎金）' : '尚無資料');
-
-            const cards = document.getElementById('salary-year-cards');
-            if (cards) {
-                cards.innerHTML = years.map(y => (
-                    '<button type="button" class="salary-year-card text-left" onclick="setSalaryYearFilter(\'' + y.year + '\')">' +
-                        '<div class="y">' + y.year + ' 年</div>' +
-                        '<div class="a c-stock">' + fNum(y.total) + '</div>' +
-                        '<div class="b">' + y.months + ' 個月' + (y.bonus > 0 ? ' · 獎金 ' + fNum(y.bonus) : '') + '</div>' +
-                    '</button>'
-                )).join('');
-            }
-            renderSalaryChart(years);
-
-            const filters = document.getElementById('salary-year-filters');
-            if (filters) {
-                const opts = ['all'].concat(years.map(y => y.year));
-                if (salaryYearFilter !== 'all' && opts.indexOf(salaryYearFilter) < 0) salaryYearFilter = 'all';
-                filters.innerHTML = opts.map(y => {
-                    const lab = y === 'all' ? '全部' : (y + ' 年');
-                    const on = salaryYearFilter === y ? ' is-on' : '';
-                    return '<button type="button" class="' + on.trim() + '" onclick="setSalaryYearFilter(\'' + y + '\')">' + lab + '</button>';
-                }).join('');
-            }
-
-            const filtered = salaryYearFilter === 'all' ? all : all.filter(r => String(r.month).slice(0, 4) === salaryYearFilter);
-            const tbody = document.getElementById('salary-list');
-            const empty = document.getElementById('salary-empty');
-            if (tbody) {
-                tbody.innerHTML = filtered.map(r => {
-                    const bonusSum = salaryBonusTotal(r.bonuses);
-                    const taxSum = salaryBonusTaxTotal(r.bonuses);
-                    const bonusNames = (r.bonuses || []).map(b => (b.name || '獎金')).filter(Boolean);
-                    let bonusDetail = '<span class="text-faint">—</span>';
-                    if (bonusSum > 0 || taxSum > 0) {
-                        bonusDetail = fNum(bonusSum);
-                        const bits = [];
-                        if (bonusNames.length) bits.push(bonusNames.join('、'));
-                        if (taxSum > 0) bits.push('扣稅 ' + fNum(taxSum));
-                        if (bits.length) bonusDetail += '<div class="text-[10px] text-muted mt-0.5">' + escapeHtml(bits.join(' · ')) + '</div>';
-                    }
-                    return '<tr class="row-hover">' +
-                        '<td class="p-4 font-bold">' + escapeHtml(salaryMonthLabel(r.month)) + '</td>' +
-                        '<td class="p-4 text-right c-stock">' + (num(r.amount) > 0 ? fNum(r.amount) : '<span class="text-faint">—</span>') + '</td>' +
-                        '<td class="p-4 text-right">' + bonusDetail + '</td>' +
-                        '<td class="p-4 text-right font-bold">' + fNum(salaryRowTotal(r)) + '</td>' +
-                        '<td class="p-4 text-muted">' + escapeHtml(r.note || '') + '</td>' +
-                        '<td class="p-4 text-center whitespace-nowrap">' +
-                            '<button type="button" class="btn-surface px-2 py-1 rounded-lg text-[11px] font-bold mr-1" onclick="editSalaryRecord(\'' + r.month + '\')">改</button>' +
-                            '<button type="button" class="btn-surface px-2 py-1 rounded-lg text-[11px] font-bold c-loss" onclick="deleteSalaryRecord(\'' + r.month + '\')">刪</button>' +
-                        '</td>' +
-                    '</tr>';
-                }).join('');
-            }
-            if (empty) empty.classList.toggle('hidden', filtered.length > 0);
-        }
-        function openSalaryPage() {
-            const monthEl = document.getElementById('salary-month');
-            if (monthEl && !monthEl.value) monthEl.value = salaryDefaultMonth();
-            if (typeof syncDatePicker === 'function' && monthEl) try { syncDatePicker(monthEl); } catch (e) {}
-            const host = document.getElementById('salary-bonus-rows');
-            if (host && !host.children.length) renderSalaryBonusRows([{ name: '', amount: '', tax: '' }]);
-            renderSalaryPage();
-            setTimeout(resizeSalaryChart, 40);
-        }
 
         function updateUI() {
             const goldTWD_g = curGoldUSD > 0 ? (curGoldUSD / 31.1035) * rateUSD : 0;
@@ -7943,9 +5667,6 @@
             }
             const chartArea = document.getElementById('chart-area');
             if (chartArea) chartArea.classList.toggle('privacy-masked', !!isPrivacyMode);
-            const goalWrap = document.getElementById('goal-chart-wrap');
-            if (goalWrap) goalWrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-
             const sSoldCost = sumSellBuyCost(stockSells);
             const gSoldCost = sumSellBuyCost(goldSells);
             const cSoldCost = sumSellBuyCost(collSells);
@@ -8028,14 +5749,9 @@
             renderCharts(gV, sV, cV, inc);
             if (currentView === 'overview') setTimeout(resizeOverviewCharts, 40);
             refreshCodeSelects();
-            if (currentView === 'peer') {
-                renderPeerCompare(tV);
-                renderGoalCalc();
-            }
-            if (currentView === 'salary') renderSalaryPage();
         }
 
-        let trendChartObj, allocChartObj, goalChartObj;
+        let trendChartObj, allocChartObj;
         let trendMiniCharts = [];
         let trendPainted = false;
         let trendEachLayout = false;
@@ -9309,9 +7025,6 @@
                 collects: collRecs,
                 stockSells, goldSells, collSells,
                 prices: marketPrices, priceMeta, includeFlags, allocTargets, assetEnabled: { stock: assetEnabled('stock'), gold: assetEnabled('gold') },
-                peerBirthYear, peerCash,
-                goalPlan,
-                salaryRecs,
                 stockCodes: collectStockCodes(),
                 goldBuyPricesByDate
             };
@@ -9361,23 +7074,6 @@
             }
             if (Array.isArray(data.stockCodes)) {
                 stockCodes = data.stockCodes.map(c => String(c).toUpperCase()).filter(Boolean);
-                touched = true;
-            }
-            if ('peerBirthYear' in data) {
-                peerBirthYear = parseInt(data.peerBirthYear, 10) || 0;
-                touched = true;
-            }
-            if ('peerCash' in data) {
-                peerCash = num(data.peerCash);
-                touched = true;
-            }
-            if (data.goalPlan && typeof data.goalPlan === 'object') {
-                goalPlan = data.goalPlan;
-                if (goalPlan.reinvest == null) goalPlan.reinvest = true;
-                touched = true;
-            }
-            if (Array.isArray(data.salaryRecs)) {
-                salaryRecs = normalizeSalaryList(data.salaryRecs);
                 touched = true;
             }
             if (data.goldBuyPricesByDate && typeof data.goldBuyPricesByDate === 'object') {
@@ -9706,16 +7402,12 @@
         function switchView(t) {
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
-            if ((t === 'stock' || t === 'peer') && !assetEnabled('stock')) t = 'overview';
-            if (t !== 'overview' && t !== 'peer' && t !== 'stock' && t !== 'gold' && t !== 'salary' && t !== 'settings') t = 'overview';
+            if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
+            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings') t = 'overview';
             currentView = t;
             document.body.dataset.view = t;
             const ov = document.getElementById('view-overview');
             if (ov) ov.classList.toggle('hidden', t !== 'overview');
-            const peer = document.getElementById('view-peer');
-            if (peer) peer.classList.toggle('hidden', t !== 'peer');
-            const salary = document.getElementById('view-salary');
-            if (salary) salary.classList.toggle('hidden', t !== 'salary');
             const settings = document.getElementById('view-settings');
             if (settings) settings.classList.toggle('hidden', t !== 'settings');
             const stock = document.getElementById('section-stock');
@@ -9729,10 +7421,8 @@
             });
             const titles = {
                 overview: ['總覽', '圖表與持倉摘要'],
-                peer: ['目標', '目標月領與同齡對照'],
                 stock: ['股票', '持倉、賣出、彙總與股利'],
                 gold: ['黃金', '持倉與已實現損益'],
-                salary: ['薪資', '每月薪水與歷年統計'],
                 settings: ['設定', '系統與資料設定']
             };
             const pair = titles[t] || ['資產管理', ''];
@@ -9740,12 +7430,6 @@
             const subEl = document.getElementById('page-sub');
             if (titleEl) titleEl.textContent = pair[0];
             if (subEl) subEl.textContent = pair[1];
-            if (t === 'peer') {
-                openGoalPage();
-                renderPeerCompare(computeAssetWorth().tV);
-                setTimeout(resizeGoalChart, 40);
-            }
-            if (t === 'salary') openSalaryPage();
             if (t === 'settings') openSettingsModal();
             else closeSettingsModal();
             closeSidebar();
@@ -9819,12 +7503,6 @@
             localStorage.setItem(K_ALLOC, JSON.stringify(allocTargets));
             localStorage.setItem(K_ASSET, JSON.stringify({ stock: assetEnabled('stock'), gold: assetEnabled('gold') }));
             localStorage.setItem(K_CODES, JSON.stringify(stockCodes));
-            if (peerBirthYear) localStorage.setItem(K_BIRTH, String(peerBirthYear));
-            else localStorage.removeItem(K_BIRTH);
-            if (peerCash > 0) localStorage.setItem(K_CASH, String(peerCash));
-            else localStorage.removeItem(K_CASH);
-            try { localStorage.setItem(K_GOAL, JSON.stringify(goalPlan)); } catch (e) {}
-            try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) {}
             if (lastDivCode) localStorage.setItem(K_DIV_LAST, lastDivCode);
             try { localStorage.setItem(K_DIV_CACHE, JSON.stringify(divHistoryCache)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_DIV_META, JSON.stringify(divFetchAt)); } catch (e) { /* quota */ }
@@ -10104,11 +7782,8 @@
                 divHistoryCache[code] = groups;
                 divFetchAt[code] = Date.now();
                 persistDividendState();
-                goalDivFetchAt[code] = Date.now();
                 renderDividendTable(groups);
                 renderHoldingPeriodDividendsFromCache();
-                const goalCode = stripTwStockCode((document.getElementById('goal-code') || {}).value);
-                if (goalCode === code) applyGoalDpsFromEvents(flattenDivEvents(groups), code);
                 if (status) status.textContent = code + ' · 共 ' + groups.reduce((s, g) => s + g.rows.length, 0) + ' 筆';
             } catch (e) {
                 console.error(e);
@@ -10194,7 +7869,6 @@
             divHistoryCache[c] = groups;
             divFetchAt[c] = Date.now();
             persistDividendState();
-            goalDivFetchAt[c] = Date.now();
             return flattenDivEvents(groups);
         }
         function renderExpectDividendRows(rows) {
@@ -10454,56 +8128,6 @@
                 eq: '公克 × 即時每公克金價',
                 body: '<p>下面的小字＝現值 − 金料成本。金料成本＝公克 × 購入金價；沒填購入金價時，改用總購入成本。</p>'
             },
-            'goal-dps': {
-                title: '每股年配息',
-                eq: '有殖利率時：現價 × 歷史平均殖利率',
-                body: '<p>平均殖利率用完整配息年的「全年現金股利 ÷ 除息前價平均」。沒有前價時，改用那些年的平均現金股利。</p><p>這是估計的未來一年配息，不是最近四季實發加總。股價漲了，估出來的配息會跟著變高。可以手動改。</p>'
-            },
-            'goal-shares': {
-                title: '需存股數',
-                eq: '目標月領 × 12 ÷ 每股年配息',
-                body: '<p>張數＝股數 ÷ 1000。顯示的股數會無條件進位到整股，預估本金仍用未進位的股數。</p>'
-            },
-            'goal-cap': {
-                title: '預估本金',
-                eq: '需存股數 × 現價',
-                body: '<p>還差本金＝還差股數 × 現價。現價、配息都假設之後不變。</p>'
-            },
-            'goal-eta': {
-                title: '預計完成時間',
-                eq: '每月加買，每 12 個月結一次股利',
-                body: '<p>每個月持股先加「每月投入 ÷ 現價」。每滿 12 個月，年度股利＝當時持股 × 每股年配息；有開再投入就用現價加買。</p><p>月領＝持股 × 年配息 ÷ 12，達到目標就停。年中才買的也領整年，所以達標時間會比實際快一點。沒有投入、也不能靠再投入增加持股時，顯示無法估算。</p>'
-            },
-            'goal-remain': {
-                title: '還差月領',
-                eq: '目標月領 − 目前每月股息',
-                body: '<p>小於或等於 0 就顯示已達標。底下的股數是還差的股數。</p>'
-            },
-            'goal-now': {
-                title: '目前每月股息',
-                eq: '目前持股 × 每股年配息 ÷ 12',
-                body: '<p>用畫面上的持股和年配息，不是券商實際入帳金額。</p>'
-            },
-            'goal-progress': {
-                title: '月領進度',
-                eq: '目前每月股息 ÷ 目標月領',
-                body: '<p>超過 100% 時進度條停在滿格。</p>'
-            },
-            'peer-you': {
-                title: '你的資產',
-                eq: '總覽淨值 ＋ 手填銀行存款',
-                body: '<p>總覽淨值是有計入的股票現值加黃金現值。銀行存款不要把已經算進股票、黃金的錢再填一次。</p>'
-            },
-            'peer-base': {
-                title: '同齡推估累積儲蓄',
-                eq: '從 22 歲加到「今年年齡 − 1」',
-                body: '<p>每一年用該年齡組的主計處「每人年儲蓄」。這是同齡基準，不含投資報酬，也不是官方排名。</p>'
-            },
-            'peer-ratio': {
-                title: '相對基準',
-                eq: '你的資產 ÷ 同齡累積基準',
-                body: '<p>差距＝你的資產 − 基準。2 倍以上標明顯高於，1 倍以上標高於，低於 0.7 倍標低於，其餘接近。</p>'
-            },
             'div-expect': {
                 title: '當期可領股息',
                 eq: '目前股數 × 這一期每股現金',
@@ -10611,8 +8235,6 @@
         window.addEventListener('resize', () => {
             if (typeof fitAllocCenterText === 'function') fitAllocCenterText();
             if (currentView === 'overview') resizeOverviewCharts();
-            if (currentView === 'peer') resizeGoalChart();
-            if (currentView === 'salary') resizeSalaryChart();
         });
     </script>
     <script src="./app-extras.js"></script>
@@ -10620,21 +8242,7 @@
         updateUI();
         enhanceAllSelects();
         enhanceAllDateInputs();
-        (function bootGreeting() {
-            let opened = false;
-            const show = () => {
-                if (!opened) {
-                    opened = true;
-                    openGreetingModal();
-                    return;
-                }
-                const el = document.getElementById('greeting-modal');
-                if (el && !el.classList.contains('hidden')) fillGreetingModal();
-                else saveWorthSnap(computeAssetWorth().tV);
-            };
-            fetchAllPrices().finally(show);
-            setTimeout(show, 1800);
-        })();
+        fetchAllPrices();
         if (typeof initExtras === 'function') initExtras();
     </script>
 
