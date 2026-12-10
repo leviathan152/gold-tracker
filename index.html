@@ -4020,7 +4020,7 @@
             </div>
             <div class="header-actions">
                 <input type="file" id="import-file" onchange="importData(event)" accept=".json,.JSON,.txt,.jason,application/json,text/plain">
-                <button type="button" id="div-alert-open" class="header-btn is-alert hidden" onclick="openDivAlertModal(false)" aria-haspopup="dialog">
+                <button type="button" id="div-alert-open" class="header-btn is-alert hidden" onclick="openDivAlertModal()" aria-haspopup="dialog">
                     <span class="div-alert-dot" aria-hidden="true"></span>
                     <span id="div-alert-open-label">本月除息</span>
                 </button>
@@ -4824,8 +4824,6 @@
             <p id="div-alert-lead" class="text-[12px] text-muted mb-3"></p>
             <div id="div-alert-list" class="div-alert-list"></div>
             <div class="div-alert-actions">
-                <button type="button" id="div-alert-calendar" class="btn-surface px-4 py-2 rounded-xl text-xs font-bold" onclick="downloadDivCalendar()" title="下載行事曆檔，用 Apple 行事曆打開即可加入除息日與發放日">加入 Apple 行事曆</button>
-                <button type="button" id="div-alert-notify" class="hidden btn-surface px-4 py-2 rounded-xl text-xs font-bold" onclick="enableDivPayNotify()">開啟桌面通知</button>
                 <button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="closeDivAlertModal()">知道了</button>
             </div>
         </div>
@@ -10174,29 +10172,6 @@
             if (!(n > 0)) return '--';
             return Number(n).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
         }
-        function loadDivAlertState() {
-            const empty = { exDismissed: {}, paySeen: {}, payNotified: {} };
-            try {
-                const o = JSON.parse(localStorage.getItem(K_DIV_ALERT) || '{}');
-                if (!o || typeof o !== 'object' || Array.isArray(o)) return empty;
-                return {
-                    exDismissed: o.exDismissed && typeof o.exDismissed === 'object' ? o.exDismissed : {},
-                    paySeen: o.paySeen && typeof o.paySeen === 'object' ? o.paySeen : {},
-                    payNotified: o.payNotified && typeof o.payNotified === 'object' ? o.payNotified : {}
-                };
-            } catch (e) { return empty; }
-        }
-        function saveDivAlertState(state) {
-            const today = localTodayISO();
-            const cut = isoShift(today, -400);
-            ['exDismissed', 'paySeen', 'payNotified'].forEach(bucket => {
-                Object.keys(state[bucket] || {}).forEach(k => {
-                    const date = String(k).split('|')[1] || '';
-                    if (date && date < cut) delete state[bucket][k];
-                });
-            });
-            try { localStorage.setItem(K_DIV_ALERT, JSON.stringify(state)); } catch (e) {}
-        }
         function holdingTwShares() {
             const map = {};
             getHoldingSharesByCode().forEach(h => {
@@ -10283,7 +10258,6 @@
             const left = cleanShares(cash - shares * price);
             return { cash, price, shares, left };
         }
-        function divAlertKey(item) { return item.code + '|' + item.cashEx; }
         function buildDivAlertsFromCache() {
             const today = localTodayISO();
             const month = today.slice(0, 7);
@@ -10427,7 +10401,6 @@
             const title = document.getElementById('div-alert-title');
             const lead = document.getElementById('div-alert-lead');
             const list = document.getElementById('div-alert-list');
-            const notifyBtn = document.getElementById('div-alert-notify');
             if (!list) return;
             const payN = divAlertItems.filter(i => i.paySoon).length;
             if (title) title.textContent = payN ? '股利發放提醒' : '本月除息明細';
@@ -10465,12 +10438,8 @@
                     <p class="div-alert-note">${escHtml(note)}</p>
                 </article>`;
             }).join('');
-            if (notifyBtn) {
-                const canAsk = payN > 0 && typeof Notification !== 'undefined' && Notification.permission === 'default';
-                notifyBtn.classList.toggle('hidden', !canAsk);
-            }
         }
-        function openDivAlertModal(fromAuto) {
+        function openDivAlertModal() {
             if (!divAlertItems.length) return;
             renderDivAlertBody();
             const el = document.getElementById('div-alert-modal');
@@ -10478,7 +10447,6 @@
             el.classList.remove('hidden');
             el.classList.add('flex');
             divAlertModalOpen = true;
-            if (fromAuto) pushDivPayNotifications(divAlertItems, false);
         }
         function closeDivAlertModal() {
             const el = document.getElementById('div-alert-modal');
@@ -10487,181 +10455,6 @@
                 el.classList.remove('flex');
             }
             divAlertModalOpen = false;
-        }
-        function pushDivPayNotifications(items, force) {
-            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-            const state = loadDivAlertState();
-            const today = localTodayISO();
-            let changed = false;
-            (items || []).filter(i => i.paySoon).forEach(item => {
-                const k = divAlertKey(item);
-                if (!force && state.payNotified[k] === today) return;
-                const when = fmtDivDateLong(item.cashPay) + '（' + relDayLabel(item.cashPay) + '）';
-                const body = isPrivacyMode
-                    ? (item.code + ' 將於 ' + when + ' 發放股利，入帳後記得再投入。')
-                    : (item.code + ' 預計 ' + when + ' 發放 ' + fNum(item.amount) + '，入帳後記得再投入。');
-                try {
-                    const n = new Notification('股利發放提醒', { body, tag: 'div-pay-' + k });
-                    n.onclick = () => { window.focus(); openDivAlertModal(false); };
-                } catch (e) { console.warn(e); }
-                state.payNotified[k] = today;
-                changed = true;
-            });
-            if (changed) saveDivAlertState(state);
-        }
-        function enableDivPayNotify() {
-            if (typeof Notification === 'undefined') {
-                alert('這個瀏覽器不支援桌面通知，仍會在頁面裡提醒。');
-                return;
-            }
-            Notification.requestPermission().then(perm => {
-                if (perm === 'granted') pushDivPayNotifications(divAlertItems, true);
-                renderDivAlertBody();
-            }).catch(() => {});
-        }
-        function icsEscape(s) {
-            return String(s == null ? '' : s)
-                .replace(/\\/g, '\\\\')
-                .replace(/\r\n|\n|\r/g, '\\n')
-                .replace(/,/g, '\\,')
-                .replace(/;/g, '\\;');
-        }
-        function foldIcsLine(line) {
-            let out = '';
-            let col = 0;
-            let first = true;
-            for (const ch of String(line)) {
-                const n = ch.charCodeAt(0) > 0x7ff ? 3 : (ch.charCodeAt(0) > 0x7f ? 2 : 1);
-                const limit = first ? 73 : 72;
-                if (col + n > limit) {
-                    out += '\r\n ';
-                    col = 1;
-                    first = false;
-                }
-                out += ch;
-                col += n;
-            }
-            return out;
-        }
-        function icsStamp(d) {
-            const p = n => String(n).padStart(2, '0');
-            return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate())
-                + 'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + 'Z';
-        }
-        function icsDay(iso) { return String(iso || '').replace(/-/g, ''); }
-        function collectUpcomingDivCalendarItems() {
-            const today = localTodayISO();
-            const items = [];
-            let cached = 0;
-            holdingTwShares().forEach(h => {
-                const rows = flattenDivEvents(divHistoryCache[h.code] || []);
-                if (rows.length) cached += 1;
-                const seen = {};
-                rows.forEach(e => {
-                    if (!(num(e.cash) > 0) || !e.cashEx) return;
-                    const key = h.code + '|' + e.cashEx;
-                    if (seen[key]) return;
-                    seen[key] = true;
-                    const exFuture = String(e.cashEx) >= today;
-                    const payFuture = !!(e.cashPay && String(e.cashPay) >= today);
-                    if (!exFuture && !payFuture) return;
-                    const pos = String(e.cashEx) <= today
-                        ? sharePositionBefore(h.code, e.cashEx)
-                        : { entitled: h.shares };
-                    if (!(pos.entitled > 1e-9)) return;
-                    items.push({
-                        code: h.code,
-                        cash: num(e.cash),
-                        cashEx: e.cashEx,
-                        cashPay: e.cashPay || '',
-                        sharesEntitled: pos.entitled,
-                        amount: Math.round(pos.entitled * num(e.cash)),
-                        exFuture,
-                        payFuture
-                    });
-                });
-            });
-            items.sort((a, b) => {
-                const da = a.exFuture ? a.cashEx : a.cashPay;
-                const db = b.exFuture ? b.cashEx : b.cashPay;
-                const byDate = String(da).localeCompare(String(db));
-                if (byDate) return byDate;
-                return a.code.localeCompare(b.code, 'zh-TW');
-            });
-            return { items, cached, holdings: holdingTwShares().length };
-        }
-        function divCalendarEventLines(item, kind) {
-            const isEx = kind === 'ex';
-            const date = isEx ? item.cashEx : item.cashPay;
-            const summary = item.code + (isEx ? ' 除息' : ' 股利入帳');
-            const lines = [item.code + (isEx ? ' 除息日' : ' 股利發放日')];
-            if (!isPrivacyMode) {
-                lines.push('每股現金 ' + fmtCashPerShare(item.cash) + ' 元');
-                lines.push((isEx ? '目前估計可領 ' : '預估可領 ') + fNum(item.amount) + '（' + shareCountText(item.sharesEntitled) + ' 股）');
-            }
-            if (isEx) lines.push('除息當天買進不算。除息前就持有的股數才領得到。');
-            else lines.push('入帳後記得再投入。');
-            if (!isEx && item.cashEx) lines.push('除息日 ' + fmtDivDate(item.cashEx) + '。');
-            const alarmDay = icsDay(date);
-            return [
-                'BEGIN:VEVENT',
-                'UID:gold-tracker-' + item.code + '-' + kind + '-' + date + '@local',
-                'DTSTAMP:' + icsStamp(new Date()),
-                'DTSTART;VALUE=DATE:' + icsDay(date),
-                'DTEND;VALUE=DATE:' + icsDay(isoShift(date, 1)),
-                'SUMMARY:' + icsEscape(summary),
-                'DESCRIPTION:' + icsEscape(lines.join('\n')),
-                'BEGIN:VALARM',
-                'ACTION:DISPLAY',
-                'DESCRIPTION:' + icsEscape(summary),
-                'TRIGGER;VALUE=DATE-TIME:' + alarmDay + 'T010000Z',
-                'END:VALARM',
-                'END:VEVENT'
-            ];
-        }
-        function buildDivCalendarIcs(items) {
-            const body = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Gold Tracker//Dividend//ZH',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH',
-                'X-WR-CALNAME:股利提醒',
-                'X-WR-TIMEZONE:Asia/Taipei'
-            ];
-            (items || []).forEach(item => {
-                if (item.exFuture) body.push.apply(body, divCalendarEventLines(item, 'ex'));
-                if (item.payFuture) body.push.apply(body, divCalendarEventLines(item, 'pay'));
-            });
-            body.push('END:VCALENDAR');
-            return body.map(foldIcsLine).join('\r\n') + '\r\n';
-        }
-        function downloadDivCalendar() {
-            const pack = collectUpcomingDivCalendarItems();
-            if (!pack.holdings) {
-                alert('目前沒有台股持股，沒有可加入行事曆的除息或發放日。');
-                return;
-            }
-            if (!pack.cached) {
-                alert('股利日期還沒載入。等本頁抓完除息資料後，再加入行事曆。');
-                return;
-            }
-            if (!pack.items.length) {
-                alert('目前沒有還沒到的除息日或發放日。');
-                return;
-            }
-            const ics = buildDivCalendarIcs(pack.items);
-            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = '股利提醒.ics';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2500);
-            const n = pack.items.reduce((s, item) => s + (item.exFuture ? 1 : 0) + (item.payFuture ? 1 : 0), 0);
-            alert('已下載「股利提醒.ics」，共 ' + n + ' 個事件。用「行事曆」打開這個檔案，選一個行事曆後加入。日期若之後有改，再下載一次；已經加過的同一天請先刪掉舊事件，避免重複。');
         }
         function paintDivAlerts() {
             divAlertItems = buildDivAlertsFromCache();
@@ -10679,7 +10472,7 @@
             }
             if (gen !== divAlertScanGen) return;
             paintDivAlerts();
-            if (autoOpen && !divAlertModalOpen && divAlertItems.length) openDivAlertModal(true);
+            if (autoOpen && !divAlertModalOpen && divAlertItems.length) openDivAlertModal();
         }
         function syncDivAlerts() {
             paintDivAlerts();
