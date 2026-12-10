@@ -2322,6 +2322,73 @@
             padding: 0 0.8rem;
         }
 
+        /* 手機：表單比一屏高，改由整頁捲動，避免下方紀錄被裁掉 */
+        @media (max-width: 860px) {
+            html:has(body[data-view="stock"]),
+            html:has(body[data-view="gold"]) {
+                height: auto;
+                overflow: visible;
+            }
+            body[data-view="stock"],
+            body[data-view="gold"] {
+                height: auto;
+                min-height: 100svh;
+                overflow-x: hidden;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            body[data-view="stock"] .app-frame,
+            body[data-view="gold"] .app-frame,
+            body[data-view="stock"] .app-main,
+            body[data-view="gold"] .app-main,
+            body[data-view="stock"] .app-shell,
+            body[data-view="gold"] .app-shell {
+                height: auto;
+                max-height: none;
+                min-height: 0;
+                overflow: visible;
+                flex: none;
+            }
+            body[data-view="stock"] #section-stock:not(.hidden),
+            body[data-view="gold"] #section-gold:not(.hidden),
+            body[data-view="stock"] #stock-panel-hold:not(.hidden),
+            body[data-view="stock"] #stock-panel-sell:not(.hidden),
+            body[data-view="stock"] #stock-panel-sum:not(.hidden),
+            body[data-view="stock"] #stock-panel-div:not(.hidden),
+            body[data-view="gold"] #gold-panel-hold:not(.hidden),
+            body[data-view="gold"] #gold-panel-sell:not(.hidden) {
+                display: block;
+                flex: none;
+                height: auto;
+                min-height: 0;
+                overflow: visible;
+            }
+            body[data-view="stock"] #section-stock:not(.hidden),
+            body[data-view="gold"] #section-gold:not(.hidden) {
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4.5rem);
+            }
+            body[data-view="stock"] .record-table,
+            body[data-view="gold"] .record-table {
+                display: block;
+                flex: none;
+                height: auto;
+                min-height: 0;
+                margin-bottom: 0.75rem !important;
+            }
+            body[data-view="stock"] .record-table .table-scroll,
+            body[data-view="gold"] .record-table .table-scroll,
+            body[data-view="stock"] #stock-panel-div .table-scroll {
+                display: block;
+                flex: none;
+                height: auto;
+                max-height: none;
+                min-height: 0;
+                overflow-x: auto;
+                overflow-y: visible;
+                overscroll-behavior: auto;
+            }
+        }
+
         .tabs-row {
             border-bottom: 1px solid var(--line);
             gap: 0.25rem;
