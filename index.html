@@ -1716,6 +1716,8 @@
         }
         #view-salary .sal-field input,
         #view-salary .sal-field select { width: 100%; }
+        #view-salary .sal-money-custom { margin-top: 0.35rem; }
+        #view-salary .sal-money-custom.hidden { display: none; }
         #view-salary select {
             color: var(--ink) !important;
             background-color: rgba(255, 255, 255, 0.92) !important;
@@ -4955,16 +4957,16 @@
                 </article>
                 <article class="kpi-card">
                     <div class="kpi-copy">
-                        <div class="kpi-k">年終獎金</div>
+                        <div class="kpi-k" title="最新一年的年終，對上更早年度的最高年終">年終獎金</div>
                         <div id="sal-kpi-perf" class="kpi-v">--</div>
-                        <div class="kpi-s" id="sal-kpi-perf-sub">最近一筆年度</div>
+                        <div class="kpi-s" id="sal-kpi-perf-sub">較歷年最高</div>
                     </div>
                 </article>
                 <article class="kpi-card">
                     <div class="kpi-copy">
-                        <div class="kpi-k">營運獎金</div>
+                        <div class="kpi-k" title="最新一年的營運獎金，對上更早年度的最高營運獎金">營運獎金</div>
                         <div id="sal-kpi-bonus" class="kpi-v">--</div>
-                        <div class="kpi-s" id="sal-kpi-bonus-sub">最近一筆年度</div>
+                        <div class="kpi-s" id="sal-kpi-bonus-sub">較歷年最高</div>
                     </div>
                 </article>
             </section>
@@ -4972,22 +4974,25 @@
                 <div class="sal-head sal-head-row">
                     <div>
                         <h3 class="stat-label mb-0" id="sal-form-title">新增年度</h3>
-                        <p class="panel-sub">直接填數字再按儲存。調薪和加薪幅度會依底薪自動計算。留空的欄位不會蓋掉原本的數字。</p>
+                        <p class="panel-sub">先選年份。底薪和獎金可從以前填過的金額選，或選「輸入新金額」。留空不會蓋掉原本的數字。</p>
                     </div>
                     <button type="button" class="sal-lock-btn" onclick="lockSalary()">鎖定</button>
                 </div>
                 <div class="sal-form-grid">
                     <label class="sal-field">民國年
-                        <input id="sal-year" type="number" inputmode="numeric" min="1" max="300" step="1" oninput="refreshSalaryPreview()">
+                        <select id="sal-year" onchange="onSalaryYearPick()"></select>
                     </label>
                     <label class="sal-field">年度底薪
-                        <input id="sal-base" type="number" inputmode="decimal" min="0" step="1" placeholder="例如 53500" oninput="refreshSalaryPreview()">
+                        <select id="sal-base-pick" onchange="onSalaryMoneyPick('sal-base')"></select>
+                        <input id="sal-base" class="sal-money-custom hidden" type="number" inputmode="decimal" min="0" step="1" placeholder="輸入金額" oninput="refreshSalaryPreview()">
                     </label>
                     <label class="sal-field">年終獎金
-                        <input id="sal-year-bonus" type="number" inputmode="decimal" min="0" step="1" placeholder="可留空">
+                        <select id="sal-year-bonus-pick" onchange="onSalaryMoneyPick('sal-year-bonus')"></select>
+                        <input id="sal-year-bonus" class="sal-money-custom hidden" type="number" inputmode="decimal" min="0" step="1" placeholder="輸入金額">
                     </label>
                     <label class="sal-field">營運獎金
-                        <input id="sal-ops-bonus" type="number" inputmode="decimal" min="0" step="1" placeholder="可留空">
+                        <select id="sal-ops-bonus-pick" onchange="onSalaryMoneyPick('sal-ops-bonus')"></select>
+                        <input id="sal-ops-bonus" class="sal-money-custom hidden" type="number" inputmode="decimal" min="0" step="1" placeholder="輸入金額">
                     </label>
                 </div>
                 <p class="sal-preview" id="sal-preview">填底薪後會顯示跟上一年的調薪。</p>
@@ -9601,6 +9606,113 @@
             renderSalaryMonthFilled();
             if (val) val.focus();
         }
+        function salaryYearChoices() {
+            const now = new Date().getFullYear() - 1911;
+            let min = now - 15;
+            let max = now + 1;
+            salaryList().forEach(r => {
+                if (r.year < min) min = r.year;
+                if (r.year > max) max = r.year;
+            });
+            const years = [];
+            for (let y = min; y <= max; y++) years.push(y);
+            return years;
+        }
+        function fillSalaryYearSelect(prefer) {
+            const sel = document.getElementById('sal-year');
+            if (!sel) return;
+            const keep = prefer != null ? String(prefer) : (sel.dataset.ready ? sel.value : '');
+            const years = salaryYearChoices();
+            const html = years.map(y => '<option value="' + y + '">' + y + '（' + (y + 1911) + '）</option>').join('');
+            if (sel.innerHTML !== html) sel.innerHTML = html;
+            const now = String(new Date().getFullYear() - 1911);
+            const fallback = years.some(y => String(y) === now) ? now : String(years[years.length - 1]);
+            if (keep && years.some(y => String(y) === String(keep))) sel.value = String(keep);
+            else sel.value = fallback;
+            if (typeof syncCodePicker === 'function') syncCodePicker(sel);
+        }
+        function salaryMoneyOptions(key) {
+            const seen = {};
+            salaryList().forEach(r => {
+                const n = r[key];
+                if (n == null || n === '' || !isFinite(Number(n))) return;
+                seen[String(Number(n))] = Number(n);
+            });
+            return Object.keys(seen).map(k => seen[k]).sort((a, b) => a - b);
+        }
+        function fillSalaryMoneyPick(pickId, inputId, key, current) {
+            const pick = document.getElementById(pickId);
+            const input = document.getElementById(inputId);
+            if (!pick) return;
+            const opts = salaryMoneyOptions(key);
+            let html = '<option value="">留空</option>';
+            opts.forEach(n => { html += '<option value="' + n + '">' + Math.round(n).toLocaleString('zh-TW') + '</option>'; });
+            html += '<option value="__custom">輸入新金額</option>';
+            const keepPick = current === undefined ? pick.value : '';
+            const keepInput = current === undefined && input ? input.value : '';
+            if (pick.innerHTML !== html) pick.innerHTML = html;
+            let chosen = current === undefined ? keepPick : (current == null || current === '' ? '' : String(current));
+            const known = chosen !== '' && chosen !== '__custom' && opts.some(n => String(n) === String(Number(chosen)));
+            if (chosen === '__custom' || (current !== undefined && chosen !== '' && !known)) {
+                pick.value = '__custom';
+                if (input) {
+                    input.classList.remove('hidden');
+                    if (current !== undefined && chosen !== '__custom') input.value = chosen;
+                    else if (current === undefined) input.value = keepInput;
+                }
+            } else if (known) {
+                pick.value = String(Number(chosen));
+                if (input) { input.value = pick.value; input.classList.add('hidden'); }
+            } else {
+                pick.value = '';
+                if (input) { input.value = ''; input.classList.add('hidden'); }
+            }
+            if (typeof syncCodePicker === 'function') syncCodePicker(pick);
+        }
+        function syncSalaryMoneyPicks() {
+            fillSalaryMoneyPick('sal-base-pick', 'sal-base', 'base');
+            fillSalaryMoneyPick('sal-year-bonus-pick', 'sal-year-bonus', 'yearBonus');
+            fillSalaryMoneyPick('sal-ops-bonus-pick', 'sal-ops-bonus', 'opsBonus');
+        }
+        function onSalaryMoneyPick(inputId) {
+            const pick = document.getElementById(inputId + '-pick');
+            const input = document.getElementById(inputId);
+            if (!pick || !input) return;
+            const custom = pick.value === '__custom';
+            input.classList.toggle('hidden', !custom);
+            if (custom) {
+                input.value = '';
+                input.focus();
+            } else {
+                input.value = pick.value;
+            }
+            if (inputId === 'sal-base') refreshSalaryPreview();
+        }
+        function setSalaryMoney(inputId, key, value) {
+            fillSalaryMoneyPick(inputId + '-pick', inputId, key, value == null ? '' : value);
+        }
+        function onSalaryYearPick() {
+            const year = salaryFormYear();
+            const rec = salaryList().find(r => r.year === year);
+            const title = document.getElementById('sal-form-title');
+            const saveBtn = document.getElementById('sal-save');
+            if (rec) {
+                salaryEditId = rec.id;
+                if (title) title.textContent = '編輯 ' + rec.year + ' 年';
+                if (saveBtn) saveBtn.textContent = '儲存';
+                setSalaryMoney('sal-base', 'base', rec.base);
+                setSalaryMoney('sal-year-bonus', 'yearBonus', rec.yearBonus);
+                setSalaryMoney('sal-ops-bonus', 'opsBonus', rec.opsBonus);
+            } else {
+                salaryEditId = '';
+                if (title) title.textContent = '新增年度';
+                if (saveBtn) saveBtn.textContent = '儲存';
+                setSalaryMoney('sal-base', 'base', '');
+                setSalaryMoney('sal-year-bonus', 'yearBonus', '');
+                setSalaryMoney('sal-ops-bonus', 'opsBonus', '');
+            }
+            refreshSalaryPreview();
+        }
         function salaryFormYear() {
             const year = parseInt((document.getElementById('sal-year') || {}).value, 10);
             if (!year || year < 1 || year > 300) return 0;
@@ -9891,12 +10003,10 @@
             const saveBtn = document.getElementById('sal-save');
             if (title) title.textContent = '新增年度';
             if (saveBtn) saveBtn.textContent = '儲存';
-            const year = document.getElementById('sal-year');
-            if (year) year.value = String(new Date().getFullYear() - 1911);
-            ['sal-base', 'sal-year-bonus', 'sal-ops-bonus'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
+            fillSalaryYearSelect(new Date().getFullYear() - 1911);
+            setSalaryMoney('sal-base', 'base', '');
+            setSalaryMoney('sal-year-bonus', 'yearBonus', '');
+            setSalaryMoney('sal-ops-bonus', 'opsBonus', '');
             refreshSalaryPreview();
         }
         function editSalary(id) {
@@ -9907,10 +10017,10 @@
             const saveBtn = document.getElementById('sal-save');
             if (title) title.textContent = '編輯 ' + rec.year + ' 年';
             if (saveBtn) saveBtn.textContent = '儲存';
-            document.getElementById('sal-year').value = rec.year;
-            document.getElementById('sal-base').value = rec.base == null ? '' : rec.base;
-            document.getElementById('sal-year-bonus').value = rec.yearBonus == null ? '' : rec.yearBonus;
-            document.getElementById('sal-ops-bonus').value = rec.opsBonus == null ? '' : rec.opsBonus;
+            fillSalaryYearSelect(rec.year);
+            setSalaryMoney('sal-base', 'base', rec.base);
+            setSalaryMoney('sal-year-bonus', 'yearBonus', rec.yearBonus);
+            setSalaryMoney('sal-ops-bonus', 'opsBonus', rec.opsBonus);
             refreshSalaryPreview();
             const card = document.getElementById('sal-form-card');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -9930,6 +10040,16 @@
             renderSalary();
         }
         function readOptionalSalaryMoney(id, label) {
+            const pick = document.getElementById(id + '-pick');
+            if (pick && pick.value !== '__custom') {
+                if (pick.value === '') return null;
+                const picked = Number(pick.value);
+                if (!isFinite(picked)) {
+                    alert(label + '請填數字，或留空。');
+                    return undefined;
+                }
+                return picked;
+            }
             const el = document.getElementById(id);
             const raw = el ? el.value.trim() : '';
             if (raw === '') return null;
@@ -9943,7 +10063,7 @@
         function saveSalaryForm() {
             const year = salaryFormYear();
             if (!year) {
-                alert('請填民國年，例如 115。');
+                alert('請選擇民國年。');
                 return;
             }
             const base = readOptionalSalaryMoney('sal-base', '底薪');
@@ -10062,14 +10182,47 @@
             if (added) saveSalaryRecs();
             try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
         }
+        function paintSalaryPeak(valueId, subId, latest, rows, key) {
+            const now = latest ? latest[key] : null;
+            setText(valueId, now == null ? '--' : fNum(now));
+            const sub = document.getElementById(subId);
+            if (!sub) return;
+            sub.classList.remove('c-gain', 'c-drop');
+            if (!latest || now == null) {
+                sub.textContent = latest ? ('民國 ' + latest.year + ' 年') : '尚無年度';
+                return;
+            }
+            const priors = rows.filter(r => r.year < latest.year && r[key] != null && isFinite(Number(r[key])));
+            if (!priors.length) {
+                sub.textContent = '民國 ' + latest.year + ' 年 · 尚無更早年度可比較';
+                return;
+            }
+            const peak = priors.reduce((a, b) => Number(b[key]) > Number(a[key]) ? b : a);
+            const base = Number(peak[key]);
+            if (!(base > 0)) {
+                sub.textContent = '民國 ' + latest.year + ' 年';
+                return;
+            }
+            const pct = (Number(now) - base) / base * 100;
+            if (Math.abs(pct) < 0.05) {
+                sub.textContent = '與歷年最高持平（' + peak.year + ' 年）';
+                return;
+            }
+            const abs = fmtSalaryPct(Math.abs(pct));
+            sub.textContent = (pct > 0 ? '較歷年最高增加 ' : '較歷年最高減少 ') + abs + '（' + peak.year + ' 年）';
+            sub.classList.add(pct > 0 ? 'c-gain' : 'c-drop');
+        }
         function renderSalary() {
             if (!salaryUnlocked) return;
             ensureSalarySeed();
             forgetSalaryMonths();
+            fillSalaryYearSelect();
             const yearEl = document.getElementById('sal-year');
             if (yearEl && !yearEl.dataset.ready) {
                 yearEl.dataset.ready = '1';
-                if (yearEl.value === '' && !salaryEditId) yearEl.value = String(new Date().getFullYear() - 1911);
+                onSalaryYearPick();
+            } else {
+                syncSalaryMoneyPicks();
             }
             const rows = salaryList();
             const latest = rows.length ? rows[rows.length - 1] : null;
@@ -10081,10 +10234,8 @@
             setText('sal-kpi-base-sub', yearLabel);
             setText('sal-kpi-raise', pct == null ? '--' : fmtSalaryPct(pct));
             setText('sal-kpi-raise-sub', raise == null ? '調薪金額 ÷ 當年底薪' : ('調薪 ' + (isPrivacyMode ? '****' : ((raise > 0 ? '+' : '') + Math.round(raise).toLocaleString('zh-TW')))));
-            setText('sal-kpi-perf', latest && latest.yearBonus != null ? fNum(latest.yearBonus) : '--');
-            setText('sal-kpi-perf-sub', yearLabel);
-            setText('sal-kpi-bonus', latest && latest.opsBonus != null ? fNum(latest.opsBonus) : '--');
-            setText('sal-kpi-bonus-sub', yearLabel);
+            paintSalaryPeak('sal-kpi-perf', 'sal-kpi-perf-sub', latest, rows, 'yearBonus');
+            paintSalaryPeak('sal-kpi-bonus', 'sal-kpi-bonus-sub', latest, rows, 'opsBonus');
             const body = document.getElementById('sal-list');
             if (body) {
                 let html = '';
