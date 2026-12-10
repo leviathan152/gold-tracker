@@ -2015,14 +2015,48 @@
             flex: none;
         }
         #view-backtest .bt-status {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
             margin: 0.35rem 0 0.6rem;
             color: var(--muted);
             font-size: 0.72rem;
             line-height: 1.5;
         }
+        #view-backtest.is-loading .bt-status::before,
+        #view-backtest .bt-spin {
+            width: 0.9rem;
+            height: 0.9rem;
+            flex: none;
+            border-radius: 50%;
+            border: 2px solid rgba(126, 182, 255, 0.35);
+            border-top-color: #7eb6ff;
+            animation: bt-spin 0.7s linear infinite;
+        }
+        #view-backtest.is-loading .bt-status::before { content: ''; }
         #view-backtest .bt-chart {
             position: relative;
             height: 280px;
+        }
+        #view-backtest .bt-loading {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            align-items: center;
+            justify-content: center;
+            background: rgba(7, 11, 24, 0.38);
+            border-radius: 12px;
+        }
+        #view-backtest.is-loading:not(.has-pack) .bt-loading { display: flex; }
+        #view-backtest .bt-loading .bt-spin { width: 1.7rem; height: 1.7rem; border-width: 2.5px; }
+        #view-backtest.is-loading .bt-rerun { opacity: 0.5; pointer-events: none; }
+        @keyframes bt-spin { to { transform: rotate(360deg); } }
+        html[data-theme="light"] #view-backtest .bt-loading { background: rgba(255, 255, 255, 0.72); }
+        html[data-theme="light"] #view-backtest.is-loading .bt-status::before,
+        html[data-theme="light"] #view-backtest .bt-spin {
+            border-color: rgba(37, 99, 235, 0.22);
+            border-top-color: #2563eb;
         }
         #view-backtest .bt-actions {
             display: flex;
@@ -4884,8 +4918,11 @@
                         <button type="button" class="bt-rerun" onclick="runBacktest(true)">重新計算</button>
                     </div>
                 </div>
-                <p class="bt-status" id="bt-status">開啟後會抓取收盤價。</p>
-                <div class="bt-chart"><canvas id="bt-chart"></canvas></div>
+                <p class="bt-status" id="bt-status" role="status">開啟後會抓取收盤價。</p>
+                <div class="bt-chart">
+                    <div class="bt-loading" aria-hidden="true"><span class="bt-spin"></span></div>
+                    <canvas id="bt-chart"></canvas>
+                </div>
                 <div class="bt-boards" id="bt-list"></div>
             </section>
         </div>
@@ -8758,6 +8795,11 @@
         let btToken = 0;
         const btPriceCache = {};
         let btChartMode = 'gain';
+        try {
+            const savedBtPx = JSON.parse(localStorage.getItem('WV20_BT_PX') || 'null');
+            if (savedBtPx && typeof savedBtPx === 'object') Object.assign(btPriceCache, savedBtPx);
+            if (localStorage.getItem('WV20_BT_MODE') === 'worth') btChartMode = 'worth';
+        } catch (e) {}
         function btMoney(n) {
             if (isPrivacyMode) return '****';
             const v = Math.round(Number(n) || 0);
@@ -8770,7 +8812,71 @@
         }
         function setBacktestChart(mode) {
             btChartMode = mode === 'worth' ? 'worth' : 'gain';
+            try { localStorage.setItem('WV20_BT_MODE', btChartMode); } catch (e) {}
+            const gainBtn = document.getElementById('bt-mode-gain');
+            const worthBtn = document.getElementById('bt-mode-worth');
+            if (gainBtn) gainBtn.classList.toggle('is-on', btChartMode !== 'worth');
+            if (worthBtn) worthBtn.classList.toggle('is-on', btChartMode === 'worth');
             if (btPack) paintBacktest(btPack);
+        }
+        function btAddDays(iso, n) {
+            const d = new Date(String(iso) + 'T12:00:00');
+            if (isNaN(d.getTime())) return '';
+            d.setDate(d.getDate() + n);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function btMapBounds(map) {
+            let first = '';
+            let last = '';
+            Object.keys(map || {}).forEach(d => {
+                if (!first || d < first) first = d;
+                if (!last || d > last) last = d;
+            });
+            return { first, last };
+        }
+        function btFetchedToday(at) {
+            if (!at) return false;
+            const d = new Date(at);
+            if (isNaN(d.getTime())) return false;
+            const n = new Date();
+            return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+        }
+        function btSavePxStore() {
+            try { localStorage.setItem('WV20_BT_PX', JSON.stringify(btPriceCache)); } catch (e) {}
+        }
+        function btStorePx(key, map) {
+            if (!map || !Object.keys(map).length) return;
+            btPriceCache[key] = { at: Date.now(), map };
+            btSavePxStore();
+        }
+        function btRangePlan(key, start, force) {
+            const hit = btPriceCache[key];
+            const map = hit && hit.map && typeof hit.map === 'object' ? hit.map : null;
+            const bounds = btMapBounds(map);
+            if (force || !bounds.first) return { mode: 'full', map: {} };
+            if (bounds.first <= start && btFetchedToday(hit.at)) return { mode: 'skip', map };
+            const today = localTodayISO();
+            const fwdFrom = bounds.last ? btAddDays(bounds.last, 1) : '';
+            return {
+                mode: 'merge',
+                map,
+                back: bounds.first > start ? { from: start, to: btAddDays(bounds.first, -1) } : null,
+                fwd: fwdFrom && fwdFrom <= today ? { from: fwdFrom } : null
+            };
+        }
+        function btSetBusy(on, text) {
+            const view = document.getElementById('view-backtest');
+            if (view) {
+                view.classList.toggle('is-loading', !!on);
+                if (on) view.setAttribute('aria-busy', 'true');
+                else view.removeAttribute('aria-busy');
+            }
+            const status = document.getElementById('bt-status');
+            if (status && text != null) status.textContent = text;
+        }
+        function btMarkPack(pack) {
+            const view = document.getElementById('view-backtest');
+            if (view) view.classList.toggle('has-pack', !!(pack && pack.points && pack.points.length));
         }
         function btSig() {
             const inc = activeInc();
@@ -8997,27 +9103,15 @@
                 return { date: day, total, by: { ...by }, worth, worthBy: { ...worthBy } };
             });
         }
-        async function btLoadStockCloses(code, start) {
-            const key = code + ':' + start;
-            const hit = btPriceCache[key];
-            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
-            const rows = await fetchFinMindDataset('TaiwanStockPrice', code, start);
-            const map = {};
-            rows.forEach(r => {
-                const d = normDay(r.date);
-                const p = Number(r.close);
-                if (d && p > 0) map[d] = p;
-            });
-            btPriceCache[key] = { at: Date.now(), map };
-            return map;
+        function btPutClose(map, date, price) {
+            const d = normDay(date);
+            const p = Number(price);
+            if (d && p > 0) map[d] = p;
         }
-        async function btLoadGoldUsd(start) {
-            const key = 'paxg:' + start;
-            const hit = btPriceCache[key];
-            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
-            const map = {};
-            let cursor = new Date(start + 'T00:00:00').getTime();
+        async function btPullBinance(map, from, untilMs) {
+            let cursor = new Date(from + 'T00:00:00').getTime();
             for (let i = 0; i < 8; i++) {
+                if (untilMs && cursor >= untilMs) break;
                 const res = await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=1d&startTime=' + cursor + '&limit=1000');
                 if (!res.ok) throw new Error('金價 HTTP ' + res.status);
                 const rows = await res.json();
@@ -9025,35 +9119,124 @@
                 rows.forEach(k => {
                     const dt = new Date(k[0]);
                     const d = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-                    const p = Number(k[4]);
-                    if (d && p > 0) map[d] = p;
+                    btPutClose(map, d, k[4]);
                 });
+                const lastOpen = rows[rows.length - 1][0];
+                if (untilMs && lastOpen >= untilMs) break;
                 if (rows.length < 1000) break;
-                cursor = rows[rows.length - 1][0] + 1;
+                cursor = lastOpen + 1;
             }
-            btPriceCache[key] = { at: Date.now(), map };
-            return map;
         }
-        async function btLoadFx(start, end) {
-            const key = 'fx:' + start + ':' + end;
-            const hit = btPriceCache[key];
-            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
-            const url = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=TWD&from=' + start + '&to=' + end;
+        async function btPullFx(map, from, to) {
+            if (!from || !to || from > to) return;
+            const url = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=TWD&from=' + from + '&to=' + to;
             const res = await fetch(url);
             if (!res.ok) throw new Error('匯率 HTTP ' + res.status);
             const data = await res.json();
-            const map = {};
             if (Array.isArray(data)) {
-                data.forEach(row => {
-                    const d = normDay(row && row.date);
-                    const v = Number(row && row.rate);
-                    if (d && v > 0) map[d] = v;
+                data.forEach(row => btPutClose(map, row && row.date, row && row.rate));
+            }
+        }
+        async function btLoadStockCloses(code, start, force) {
+            const key = 'stk:' + code;
+            const plan = btRangePlan(key, start, force);
+            if (plan.mode === 'skip') return plan.map;
+            if (plan.mode === 'merge' && !plan.back && !plan.fwd) {
+                btStorePx(key, plan.map);
+                return plan.map;
+            }
+            const map = plan.mode === 'merge' ? Object.assign({}, plan.map) : {};
+            const pull = async (from, to) => {
+                if (!from || (to && from > to)) return;
+                const rows = await fetchFinMindDataset('TaiwanStockPrice', code, from, to || '');
+                rows.forEach(r => btPutClose(map, r.date, r.close));
+            };
+            try {
+                if (plan.mode === 'full') await pull(start, '');
+                else {
+                    if (plan.back) await pull(plan.back.from, plan.back.to);
+                    if (plan.fwd) await pull(plan.fwd.from, '');
+                }
+            } catch (e) {
+                if (plan.map && Object.keys(plan.map).length) return plan.map;
+                throw e;
+            }
+            btStorePx(key, map);
+            return Object.keys(map).length ? map : (plan.map || {});
+        }
+        async function btLoadGoldUsd(start, force) {
+            const key = 'paxg';
+            const plan = btRangePlan(key, start, force);
+            if (plan.mode === 'skip') return plan.map;
+            if (plan.mode === 'merge' && !plan.back && !plan.fwd) {
+                btStorePx(key, plan.map);
+                return plan.map;
+            }
+            const map = plan.mode === 'merge' ? Object.assign({}, plan.map) : {};
+            try {
+                if (plan.mode === 'full') await btPullBinance(map, start, 0);
+                else {
+                    if (plan.back) await btPullBinance(map, plan.back.from, new Date(plan.back.to + 'T23:59:59').getTime());
+                    if (plan.fwd) await btPullBinance(map, plan.fwd.from, 0);
+                }
+            } catch (e) {
+                if (plan.map && Object.keys(plan.map).length) return plan.map;
+                throw e;
+            }
+            btStorePx(key, map);
+            return Object.keys(map).length ? map : (plan.map || {});
+        }
+        async function btLoadFx(start, end, force) {
+            const key = 'fx';
+            const plan = btRangePlan(key, start, force);
+            if (plan.mode === 'skip') return plan.map;
+            if (plan.mode === 'merge' && !plan.back && !plan.fwd) {
+                btStorePx(key, plan.map);
+                return plan.map;
+            }
+            const map = plan.mode === 'merge' ? Object.assign({}, plan.map) : {};
+            try {
+                if (plan.mode === 'full') await btPullFx(map, start, end);
+                else {
+                    if (plan.back) await btPullFx(map, plan.back.from, plan.back.to);
+                    if (plan.fwd) await btPullFx(map, plan.fwd.from, end);
+                }
+            } catch (e) {
+                if (plan.map && Object.keys(plan.map).length) return plan.map;
+                throw e;
+            }
+            btStorePx(key, map);
+            return Object.keys(map).length ? map : (plan.map || {});
+        }
+        function btSeriesFresh(key, start) {
+            return btRangePlan(key, start, false).mode === 'skip';
+        }
+        function btComposePrices(start, today, codes, wantGold, notes) {
+            const days = btEachDay(start, today);
+            const stockPx = {};
+            codes.forEach(code => {
+                const hit = btPriceCache['stk:' + code];
+                stockPx[code] = btForward(hit && hit.map, days);
+            });
+            const goldG = {};
+            if (wantGold) {
+                const usd = (btPriceCache.paxg && btPriceCache.paxg.map) || {};
+                let fx = (btPriceCache.fx && btPriceCache.fx.map) || {};
+                if (!Object.keys(fx).length && rateUSD > 0) {
+                    notes.push('黃金歷史匯率改用目前匯率');
+                    fx = {};
+                    days.forEach(d => { fx[d] = rateUSD; });
+                }
+                const usdFill = btForward(usd, days);
+                const fxFill = btForward(fx, days);
+                days.forEach(d => {
+                    if (usdFill[d] > 0 && fxFill[d] > 0) goldG[d] = (usdFill[d] / 31.1035) * fxFill[d];
                 });
             }
-            if (Object.keys(map).length) btPriceCache[key] = { at: Date.now(), map };
-            return map;
+            return { stockPx, goldG };
         }
         function paintBacktest(pack) {
+            btMarkPack(pack);
             const today = btLivePoint();
             const history = (pack.points || []).filter(p => p.date < today.date && p.by && Object.keys(p.by).length);
             const points = history.concat([today]);
@@ -9222,77 +9405,78 @@
                 }
             });
         }
+        function btPublish(sig, start, today, codes, wantGold, models, notes, saved) {
+            const built = btComposePrices(start, today, codes, wantGold, notes);
+            const points = btBuildPoints(btEachDay(start, today), built.stockPx, built.goldG, models);
+            const note = (notes.length ? notes.join('。') + '。' : '') + '自 ' + fmtDivDate(start) + ' 起，' + (saved ? '使用已儲存的收盤價' : '以每日收盤回測') + '；當日改用目前報價。';
+            btPack = { sig, points, note };
+            paintBacktest(btPack);
+        }
         async function runBacktest(force) {
-            const status = document.getElementById('bt-status');
             const inc = activeInc();
             const stock = inc.stockWorth ? btStockModel() : { lots: [], sells: [] };
             const gold = inc.goldWorth ? btGoldModel() : { lots: [], sells: [] };
             if (!stock.lots.length && !stock.sells.length && !gold.lots.length && !gold.sells.length) {
+                btToken++;
+                btSetBusy(false);
                 btPack = { points: [], note: '尚無持倉，登帳後才能回測。' };
                 paintBacktest(btPack);
                 return;
             }
             const sig = btSig();
-            if (!force && btPack && btPack.sig === sig && btPack.points && btPack.points.length) {
-                paintBacktest(btPack);
-                return;
-            }
             const dates = [];
             stock.lots.forEach(l => dates.push(l.date));
             gold.lots.forEach(l => dates.push(l.date));
             const start = dates.filter(Boolean).sort()[0];
             const today = localTodayISO();
             if (!start) {
+                btToken++;
+                btSetBusy(false);
                 btPack = { points: [], note: '持倉沒有日期，無法回測。' };
                 paintBacktest(btPack);
                 return;
             }
-            const token = ++btToken;
-            if (status) status.textContent = '正在抓每日收盤價…';
-            const notes = [];
-            const stockPx = {};
             const codes = [...new Set(stock.lots.map(l => l.code).concat(stock.sells.map(s => s.code)))].filter(Boolean);
-            await Promise.all(codes.map(async code => {
-                try {
-                    const raw = await btLoadStockCloses(code, start);
-                    if (!Object.keys(raw).length) notes.push(code + ' 沒有收盤價');
-                } catch (e) {
-                    notes.push(code + ' 收盤價抓取失敗');
-                }
-            }));
-            if (token !== btToken) return;
-            codes.forEach(code => {
-                const hit = btPriceCache[code + ':' + start];
-                stockPx[code] = btForward(hit && hit.map, btEachDay(start, today));
-            });
-            let goldG = {};
-            if (gold.lots.length || gold.sells.length) {
-                try {
-                    const usd = await btLoadGoldUsd(start);
-                    let fx = {};
-                    try { fx = await btLoadFx(start, today); }
-                    catch (e) { notes.push('歷史匯率抓取失敗，黃金改用目前匯率'); }
-                    if (!Object.keys(fx).length && rateUSD > 0) {
-                        notes.push('黃金歷史匯率改用目前匯率');
-                        fx = {};
-                        btEachDay(start, today).forEach(d => { fx[d] = rateUSD; });
-                    }
-                    const days = btEachDay(start, today);
-                    const usdFill = btForward(usd, days);
-                    const fxFill = btForward(fx, days);
-                    days.forEach(d => {
-                        if (usdFill[d] > 0 && fxFill[d] > 0) goldG[d] = (usdFill[d] / 31.1035) * fxFill[d];
-                    });
-                    if (!Object.keys(usd).length) notes.push('黃金收盤價抓取失敗');
-                } catch (e) {
-                    notes.push('黃金收盤價抓取失敗');
-                }
+            const wantGold = !!(gold.lots.length || gold.sells.length);
+            const models = { stock, gold };
+            const fresh = !force && codes.every(code => btSeriesFresh('stk:' + code, start)) && (!wantGold || (btSeriesFresh('paxg', start) && btSeriesFresh('fx', start)));
+            if (fresh) {
+                btSetBusy(false);
+                if (!(btPack && btPack.sig === sig && btPack.points && btPack.points.length)) {
+                    btPublish(sig, start, today, codes, wantGold, models, [], true);
+                } else paintBacktest(btPack);
+                return;
             }
-            if (token !== btToken) return;
-            const points = btBuildPoints(btEachDay(start, today), stockPx, goldG, { stock, gold });
-            const note = (notes.length ? notes.join('。') + '。' : '') + '自 ' + fmtDivDate(start) + ' 起，以每日收盤回測；當日改用目前報價。';
-            btPack = { sig, points, note };
-            paintBacktest(btPack);
+            const canPreview = !force && codes.every(code => btMapBounds(btPriceCache['stk:' + code] && btPriceCache['stk:' + code].map).first) && (!wantGold || (btMapBounds(btPriceCache.paxg && btPriceCache.paxg.map).first && btMapBounds(btPriceCache.fx && btPriceCache.fx.map).first));
+            if (canPreview) btPublish(sig, start, today, codes, wantGold, models, [], true);
+            const token = ++btToken;
+            btSetBusy(true, canPreview ? '正在更新最近的收盤價…' : '正在讀取收盤價…');
+            const notes = [];
+            try {
+                await Promise.all(codes.map(async code => {
+                    try {
+                        const raw = await btLoadStockCloses(code, start, !!force);
+                        if (!raw || !Object.keys(raw).length) notes.push(code + ' 沒有收盤價');
+                    } catch (e) {
+                        notes.push(code + ' 收盤價抓取失敗');
+                    }
+                }));
+                if (token !== btToken) return;
+                if (wantGold) {
+                    try {
+                        const usd = await btLoadGoldUsd(start, !!force);
+                        try { await btLoadFx(start, today, !!force); }
+                        catch (e) { notes.push('歷史匯率抓取失敗，黃金改用目前匯率'); }
+                        if (!usd || !Object.keys(usd).length) notes.push('黃金收盤價抓取失敗');
+                    } catch (e) {
+                        notes.push('黃金收盤價抓取失敗');
+                    }
+                }
+                if (token !== btToken) return;
+                btPublish(sig, start, today, codes, wantGold, models, notes, false);
+            } finally {
+                if (token === btToken) btSetBusy(false);
+            }
         }
         function salaryOptNum(v) {
             if (v === '' || v == null) return null;
@@ -10226,10 +10410,11 @@
             if (v == null || v === '' || v === '--') return '<span class="div-dash">--</span>';
             return v;
         }
-        async function fetchFinMindDataset(dataset, code, startDate) {
+        async function fetchFinMindDataset(dataset, code, startDate, endDate) {
             const c = stripTwStockCode(code);
-            const url = 'https://api.finmindtrade.com/api/v4/data?dataset=' + encodeURIComponent(dataset) +
+            let url = 'https://api.finmindtrade.com/api/v4/data?dataset=' + encodeURIComponent(dataset) +
                 '&data_id=' + encodeURIComponent(c) + '&start_date=' + encodeURIComponent(startDate);
+            if (endDate) url += '&end_date=' + encodeURIComponent(endDate);
             const res = await fetch(url);
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
@@ -11185,6 +11370,7 @@
             applyAppearance(input && input.checked ? 'dark' : 'light');
         }
         applyAppearance(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
+        if (btChartMode === 'worth') setBacktestChart('worth');
         syncIncludeToUI();
         syncAllocToUI();
         syncAssetToUI();
