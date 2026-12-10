@@ -1438,16 +1438,23 @@
         }
         .header-mark {
             position: relative;
+            display: grid;
+            place-items: center;
             width: 3.05rem;
             height: 3.05rem;
             border-radius: 1.05rem;
             flex-shrink: 0;
             background:
-                linear-gradient(165deg, rgba(255, 255, 255, 0.62), transparent 46%),
-                linear-gradient(135deg, #0746a8 0%, #0a5ad4 46%, #ffd60a 100%);
+                radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.42), transparent 42%),
+                linear-gradient(145deg, #2563eb 0%, #0f766e 100%);
             box-shadow:
-                0 12px 26px -12px rgba(10, 90, 212, 0.55),
-                inset 0 1px 0 rgba(255, 255, 255, 0.82);
+                0 12px 26px -12px rgba(15, 118, 110, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+        .header-mark-icon {
+            width: 62%;
+            height: 62%;
+            display: block;
         }
         .header-mark-dot {
             position: absolute;
@@ -2282,8 +2289,6 @@
             body[data-view="gold"] .app-shell { overflow: auto; }
             .record-table { min-height: 16rem; }
             .record-table .table-scroll { max-height: min(52vh, 30rem); }
-            #stock-price-bar:not(.hidden) > p { display: none; }
-            #stock-price-bar:not(.hidden) button { height: 2.75rem; }
         }
 
         body[data-view="stock"] .site-header,
@@ -2335,27 +2340,6 @@
             max-height: none;
             min-height: 0;
         }
-        #stock-price-bar:not(.hidden) {
-            margin-bottom: 0.55rem;
-            padding: 0.55rem 0.75rem;
-            gap: 0.35rem;
-            flex-shrink: 0;
-        }
-        #stock-price-bar:not(.hidden) > p {
-            margin: 0;
-            line-height: 1.3;
-        }
-        #stock-price-bar:not(.hidden) > div {
-            flex-direction: row !important;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            gap: 0.45rem;
-        }
-        #stock-price-bar:not(.hidden) button {
-            height: 2.25rem;
-            padding: 0 0.8rem;
-        }
-
         /* 手機：表單比一屏高，改由整頁捲動，避免下方紀錄被裁掉 */
         @media (max-width: 860px) {
             html:has(body[data-view="stock"]),
@@ -2701,8 +2685,7 @@
         #view-backtest.hidden,
         #view-salary.hidden,
         #section-stock.hidden,
-        #section-gold.hidden,
-        #stock-price-bar.hidden {
+        #section-gold.hidden {
             display: none !important;
         }
         #view-overview:not(.hidden) {
@@ -3123,11 +3106,10 @@
         #side-bar-stock { background: linear-gradient(90deg, #3d7bff, #7c5cff); }
         #side-bar-gold { background: linear-gradient(90deg, #ffb020, #ff5ea8); }
         .header-mark {
-            border-radius: 999px;
             background:
-                radial-gradient(circle at 35% 30%, #d7e4ff, transparent 28%),
-                linear-gradient(135deg, #5b8cff 0%, #7a5cff 48%, #ff6ad5 100%);
-            box-shadow: 0 0 22px rgba(110, 140, 255, 0.55);
+                radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.38), transparent 42%),
+                linear-gradient(145deg, #3b82f6 0%, #14b8a6 100%);
+            box-shadow: 0 0 22px rgba(20, 184, 166, 0.4);
         }
         .header-mark-dot { display: none; }
         .site-header::after {
@@ -4406,8 +4388,10 @@
     <aside class="app-sidebar" id="app-sidebar">
         <div class="sidebar-brand">
             <div class="header-mark" aria-hidden="true">
-                <span class="header-mark-dot stock"></span>
-                <span class="header-mark-dot gold"></span>
+                <svg class="header-mark-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 16.5 9.2 11l3.3 3.2L20 6.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14.2 6.5H20V12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </div>
             <div class="header-copy">
                 <h1 data-i18n="app.title">資產管理</h1>
@@ -4594,27 +4578,6 @@
                 </div>
             </div>
         </section>
-        </div>
-
-        <div id="stock-price-bar" class="hidden mb-6 panel-soft p-4 flex flex-col gap-4">
-            <p class="stat-label text-[10px] -mb-1">股價快取（可手動覆寫；開啟頁面時會自動抓取持倉代號）</p>
-            <div class="flex flex-col sm:flex-row sm:items-end gap-3 flex-wrap">
-                <div class="flex flex-col gap-1 min-w-[8rem] flex-1 sm:flex-initial sm:max-w-[14rem]">
-                    <label class="stat-label text-[10px]" for="market-code">代號</label>
-                    <div class="flex gap-2 items-stretch">
-                        <select id="market-code" class="w-full flex-1" onchange="onMarketCodeChange()">
-                            <option value="">選擇代號</option>
-                        </select>
-                        <button type="button" onclick="promptAddStockCode('market-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號">＋</button>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-1 min-w-[6rem] flex-1 sm:flex-initial sm:max-w-[10rem]">
-                    <label class="stat-label text-[10px]" for="market-price">現價</label>
-                    <input type="number" step="0.01" id="market-price" placeholder="例：580.5" class="w-full" onkeydown="if(event.key==='Enter'){event.preventDefault();updateMarketPrice();}">
-                </div>
-                <button type="button" onclick="updateMarketPrice()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold sm:self-end shrink-0">更新股價</button>
-                <button type="button" onclick="manageStockCodes()" class="btn-surface px-5 py-2.5 rounded-xl text-xs font-bold sm:self-end shrink-0">管理代號</button>
-            </div>
         </div>
 
         <div id="section-stock" class="hidden">
@@ -6061,8 +6024,10 @@
             alert(t('alert.codeRemoved', { c: c }));
         }
         function onMarketCodeChange() {
-            const c = document.getElementById('market-code').value;
+            const codeEl = document.getElementById('market-code');
             const priceEl = document.getElementById('market-price');
+            if (!codeEl || !priceEl) return;
+            const c = codeEl.value;
             if (c && marketPrices[c] != null) priceEl.value = marketPrices[c];
             else priceEl.value = '';
         }
@@ -8716,6 +8681,7 @@
         function updateMarketPrice() {
             const codeEl = document.getElementById('market-code');
             const priceEl = document.getElementById('market-price');
+            if (!codeEl || !priceEl) return;
             const c = rememberStockCode(codeEl.value);
             const p = parseFloat(priceEl.value);
             if (!c) { alert('請先選擇或新增標的代號。'); codeEl.focus(); return; }
@@ -8731,9 +8697,12 @@
             const c = rememberStockCode(code);
             if (!c || marketPrices[c] == null) return;
             refreshCodeSelects({ market: c });
-            document.getElementById('market-code').value = c;
-            syncCodePicker(document.getElementById('market-code'));
-            document.getElementById('market-price').value = marketPrices[c];
+            const codeEl = document.getElementById('market-code');
+            const priceEl = document.getElementById('market-price');
+            if (!codeEl || !priceEl) return;
+            codeEl.value = c;
+            syncCodePicker(codeEl);
+            priceEl.value = marketPrices[c];
         }
         function renderPriceTags() {
             const wrap = document.getElementById('price-tags');
@@ -10299,10 +10268,8 @@
             if (settings) settings.classList.toggle('hidden', t !== 'settings');
             const stock = document.getElementById('section-stock');
             const gold = document.getElementById('section-gold');
-            const price = document.getElementById('stock-price-bar');
             if (stock) stock.classList.toggle('hidden', t !== 'stock');
             if (gold) gold.classList.toggle('hidden', t !== 'gold');
-            if (price) price.classList.toggle('hidden', t !== 'stock');
             document.querySelectorAll('.app-nav-btn[data-view]').forEach(btn => {
                 btn.classList.toggle('is-on', btn.getAttribute('data-view') === t);
             });
