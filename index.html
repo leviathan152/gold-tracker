@@ -13,6 +13,8 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>資產管理</title>
+    <link rel="icon" type="image/png" href="app-icon.png">
+    <link rel="apple-touch-icon" href="app-icon.png">
     <meta name="theme-color" content="#070b18">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1444,17 +1446,14 @@
             height: 3.05rem;
             border-radius: 1.05rem;
             flex-shrink: 0;
-            background:
-                radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.42), transparent 42%),
-                linear-gradient(145deg, #2563eb 0%, #0f766e 100%);
-            box-shadow:
-                0 12px 26px -12px rgba(15, 118, 110, 0.55),
-                inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            background: transparent;
+            box-shadow: none;
         }
         .header-mark-icon {
-            width: 62%;
-            height: 62%;
+            width: 100%;
+            height: 100%;
             display: block;
+            object-fit: contain;
         }
         .header-mark-dot {
             position: absolute;
@@ -3106,10 +3105,8 @@
         #side-bar-stock { background: linear-gradient(90deg, #3d7bff, #7c5cff); }
         #side-bar-gold { background: linear-gradient(90deg, #ffb020, #ff5ea8); }
         .header-mark {
-            background:
-                radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.38), transparent 42%),
-                linear-gradient(145deg, #3b82f6 0%, #14b8a6 100%);
-            box-shadow: 0 0 22px rgba(20, 184, 166, 0.4);
+            background: transparent;
+            box-shadow: none;
         }
         .header-mark-dot { display: none; }
         .site-header::after {
@@ -4388,10 +4385,7 @@
     <aside class="app-sidebar" id="app-sidebar">
         <div class="sidebar-brand">
             <div class="header-mark" aria-hidden="true">
-                <svg class="header-mark-icon" viewBox="0 0 24 24" fill="none">
-                    <path d="M4 16.5 9.2 11l3.3 3.2L20 6.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M14.2 6.5H20V12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <img class="header-mark-icon" src="app-icon.png" alt="">
             </div>
             <div class="header-copy">
                 <h1 data-i18n="app.title">資產管理</h1>
