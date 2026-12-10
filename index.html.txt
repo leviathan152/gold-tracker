@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <script>
         try {
-            if (localStorage.getItem('WV20_MODE') === 'light') document.documentElement.dataset.theme = 'light';
+            var macApp = navigator.userAgent.indexOf('Electron') !== -1 || location.hash === '#mac';
+            if (macApp) {
+                document.documentElement.classList.add('mac-shell');
+                document.documentElement.dataset.theme = 'dark';
+            } else if (localStorage.getItem('WV20_MODE') === 'light') {
+                document.documentElement.dataset.theme = 'light';
+            }
         } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -134,9 +140,6 @@
         @keyframes tab-in {
             from { transform: scaleX(0.35); opacity: 0; }
             to { transform: scaleX(1); opacity: 1; }
-        }
-        @keyframes spin-once {
-            to { transform: rotate(360deg); }
         }
         .num-pop {
             display: inline-block;
@@ -891,17 +894,57 @@
             font-size: 0.92rem;
             font-weight: 800;
             letter-spacing: -0.02em;
+            white-space: nowrap;
+            min-width: 0;
         }
         .trend-mini-pnl {
             font-size: 0.82rem;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex: 0 0 auto;
+        }
+        .trend-minis.is-one-col {
+            grid-template-columns: 1fr !important;
         }
         .trend-mini-meta {
-            margin-top: 0.15rem;
+            margin: 0.28rem 0 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.12rem;
             font-size: 0.68rem;
-            line-height: 1.4;
+            line-height: 1.35;
             color: var(--muted);
+        }
+        .trend-mini-meta li {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+        .trend-mini-meta li::before {
+            content: '';
+            width: 0.28rem;
+            height: 0.28rem;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.45;
+            flex: 0 0 auto;
+            transform: translateY(-0.05rem);
+        }
+        .trend-mini-meta .k {
+            flex: 0 0 auto;
+        }
+        .trend-mini-meta .v {
+            margin-left: auto;
+            font-variant-numeric: tabular-nums;
+            font-weight: 650;
+            color: var(--ink, #1c2433);
+            text-align: right;
+            white-space: nowrap;
         }
         .trend-mini-key {
             display: flex;
@@ -1118,10 +1161,9 @@
             display: flex;
             flex-direction: column;
             height: 100%;
-            min-height: 100%;
+            min-height: 0;
             min-width: 0;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden;
         }
         .alloc-panel-head {
             display: flex;
@@ -1135,72 +1177,63 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0.35rem 0 0.75rem;
-            flex: 1;
+            padding: 0;
+            flex: 1 1 auto;
             width: 100%;
-            max-width: 100%;
+            height: auto;
             min-width: 0;
             min-height: 0;
             overflow: hidden;
         }
-        .alloc-halo {
-            position: absolute;
-            inset: 0;
-            width: auto;
-            height: auto;
-            border-radius: 50%;
-            background:
-                radial-gradient(circle at 35% 30%, rgba(255,255,255,0.98), transparent 44%),
-                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55), transparent 70%),
-                radial-gradient(circle at 70% 65%, rgba(245, 245, 247, 0.7), transparent 64%);
-            pointer-events: none;
+        .alloc-body {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.35rem;
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 auto;
+            width: 100%;
         }
-        .alloc-ring-track {
-            position: absolute;
-            inset: 5%;
-            width: auto;
-            height: auto;
-            border-radius: 50%;
-            border: 1px solid rgba(29, 29, 31, 0.06);
-            box-shadow:
-                inset 0 0 0 14px rgba(255,255,255,0.35),
-                0 18px 40px -28px rgba(29, 29, 31, 0.35);
-            pointer-events: none;
+        .alloc-side {
+            min-width: 0;
+            flex: 0 0 auto;
         }
         .alloc-chart-wrap {
             position: relative;
-            width: min(220px, 100%);
+            width: auto;
+            height: 100%;
             max-width: 100%;
             aspect-ratio: 1 / 1;
-            height: auto;
+            min-height: 0;
+            margin: 0 auto;
             flex: 0 0 auto;
-            overflow: hidden;
+            overflow: visible;
             cursor: pointer;
             z-index: 1;
-            container-type: size;
         }
         .alloc-chart-wrap canvas {
+            position: relative;
+            z-index: 1;
             display: block;
             width: 100% !important;
             height: 100% !important;
         }
         .alloc-chart-center {
-            position: absolute;
-            inset: 12%;
+            position: static;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.25s, transform 0.35s var(--ease-out);
+            align-items: flex-start;
+            justify-content: flex-start;
+            transition: opacity 0.25s;
             pointer-events: none;
-            text-align: center;
-            border-radius: 50%;
-            background:
-                radial-gradient(circle at 50% 40%, rgba(255,255,255,0.92), rgba(255,255,255,0.62) 70%, rgba(245,247,251,0.45));
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
-            padding: 0.45rem 0.55rem;
+            text-align: left;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            padding: 0.15rem 0.1rem 0.35rem;
             box-sizing: border-box;
-            overflow: hidden;
+            overflow: visible;
         }
         .alloc-chart-center.is-pulse {
             animation: alloc-center-pulse 0.45s var(--ease-out);
@@ -1209,37 +1242,29 @@
             0% { transform: scale(0.94); opacity: 0.7; }
             100% { transform: scale(1); opacity: 1; }
         }
-        .alloc-center-kicker {
-            font-size: 0.55rem;
-            font-weight: 800;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--faint);
-            margin-bottom: 0.15rem;
-            flex-shrink: 0;
-        }
+        .alloc-center-kicker { display: none; }
         .alloc-center-value {
-            font-size: clamp(0.62rem, 12cqw, 1.15rem);
+            font-size: 1.45rem;
             font-weight: 800;
-            letter-spacing: -0.04em;
+            letter-spacing: -0.045em;
             font-variant-numeric: tabular-nums;
             color: var(--ink);
-            line-height: 1.15;
+            line-height: 1.05;
             max-width: 100%;
-            width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            width: auto;
+            overflow: visible;
+            text-overflow: clip;
             white-space: nowrap;
             padding: 0;
-            text-align: center;
+            text-align: left;
         }
         .alloc-center-sub {
-            margin-top: 0.22rem;
-            font-size: clamp(0.48rem, 7cqw, 0.58rem);
-            font-weight: 700;
+            margin-top: 0.18rem;
+            font-size: 0.72rem;
+            font-weight: 600;
             color: var(--muted);
-            letter-spacing: 0.02em;
-            min-height: 0.85rem;
+            letter-spacing: 0;
+            min-height: 0;
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1254,43 +1279,28 @@
             margin-top: 0.35rem;
             flex-shrink: 0;
         }
-        .alloc-legend:has(> .alloc-legend-row:nth-child(2)) {
-            grid-template-columns: 1fr 1fr;
-        }
         .alloc-empty { grid-column: 1 / -1; }
         .alloc-legend-row {
-            display: flex;
-            flex-direction: column;
-            gap: 0.28rem;
-            padding: 0.42rem 0.6rem;
-            border-radius: 12px;
-            border: 1px solid var(--line);
-            background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.38));
+            display: grid;
+            grid-template-columns: 10px minmax(0, 1fr) auto;
+            align-items: center;
+            column-gap: 0.5rem;
+            row-gap: 0;
+            padding: 0.28rem 0.15rem;
+            border-radius: 8px;
+            border: 0;
+            background: transparent;
             cursor: pointer;
-            transition: border-color 0.25s, transform 0.25s var(--ease-out), box-shadow 0.25s, background 0.25s;
+            transition: background 0.2s;
             text-align: left;
             font: inherit;
             width: 100%;
             color: inherit;
             min-width: 0;
+            box-shadow: none;
         }
-        .alloc-legend-row:hover {
-            transform: translateY(-1px);
-            border-color: var(--line-strong);
-            box-shadow: 0 12px 24px -20px rgba(29, 29, 31, 0.4);
-        }
-        .alloc-legend-row.is-active {
-            border-color: transparent;
-            box-shadow: 0 14px 28px -18px rgba(29, 29, 31, 0.35);
-        }
-        .alloc-legend-row.is-active[data-key="stock"] {
-            background: linear-gradient(135deg, rgba(0,122,255,0.16), rgba(255,255,255,0.72));
-            box-shadow: 0 14px 28px -18px rgba(10, 90, 212, 0.35);
-        }
-        .alloc-legend-row.is-active[data-key="gold"] {
-            background: linear-gradient(135deg, rgba(255,159,10,0.18), rgba(255,255,255,0.72));
-            box-shadow: 0 14px 28px -18px rgba(255, 159, 10, 0.35);
-        }
+        .alloc-legend-row:hover { background: rgba(120, 140, 180, 0.08); }
+        .alloc-legend-row.is-active { background: rgba(120, 140, 180, 0.12); }
         .alloc-legend-row.is-dim {
             opacity: 0.45;
         }
@@ -1301,28 +1311,31 @@
             min-width: 0;
         }
         .alloc-legend-swatch {
-            width: 8px;
-            height: 8px;
-            border-radius: 4px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
             flex-shrink: 0;
-            align-self: center;
-            box-shadow: 0 0 0 3px rgba(255,255,255,0.7);
+            justify-self: center;
+            box-shadow: none;
         }
         .alloc-legend-name {
-            flex: 1;
             min-width: 0;
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.04em;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .alloc-legend-pct {
-            font-size: 0.88rem;
-            font-weight: 800;
+            font-size: 0.78rem;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
             letter-spacing: -0.02em;
             color: var(--ink);
             flex-shrink: 0;
         }
+        .alloc-legend-foot { grid-column: 2 / -1; }
         .alloc-legend-meta {
             min-width: 0;
         }
@@ -1516,21 +1529,6 @@
             background: rgba(255, 255, 255, 0.62);
         }
         .header-btn:active { transform: scale(0.96); }
-        .header-btn.is-primary {
-            background: #e8edf4;
-            color: #1c2433;
-            box-shadow: none;
-        }
-        .header-btn.is-primary:hover {
-            background: #d5dbe6;
-            color: #1c2433;
-            transform: translateY(-1px);
-        }
-        .header-btn.is-primary:active { transform: scale(0.96); }
-        .header-btn.is-busy svg {
-            animation: spin-once 0.8s linear infinite;
-        }
-
         @media (max-width: 640px) {
             .site-header {
                 flex-direction: column;
@@ -1654,8 +1652,468 @@
                 grid-column: 1 / -1;
             }
         }
-        body[data-view="settings"] .app-shell {
+        body[data-view="settings"] .app-shell,
+        body[data-view="backtest"] .app-shell,
+        body[data-view="salary"] .app-shell {
             overflow: auto;
+        }
+        #view-salary:not(.hidden) {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding-bottom: 1.5rem;
+        }
+        #view-salary .sal-private {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+        #view-salary.is-locked .sal-private { display: none; }
+        #view-salary:not(.is-locked) #sal-lock { display: none; }
+        #sal-lock {
+            max-width: 26rem;
+            margin: 1.5rem auto;
+            width: 100%;
+        }
+        #sal-lock h3 { margin-bottom: 0.35rem; }
+        #sal-lock .sal-lock-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.85rem;
+        }
+        .sal-head-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .sal-lock-btn {
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex: none;
+        }
+        .sal-lock-btn:hover { color: var(--ink); }
+        #view-salary .sal-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #view-salary .sal-head { margin-bottom: 0.85rem; }
+        #view-salary .sal-form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.7rem 0.75rem;
+        }
+        #view-salary .sal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.28rem;
+            min-width: 0;
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        #view-salary .sal-field input,
+        #view-salary .sal-field select { width: 100%; }
+        #view-salary select {
+            color: var(--ink) !important;
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border: 1px solid rgba(28, 36, 51, 0.16) !important;
+            color-scheme: light;
+        }
+        html:not([data-theme="light"]) #view-salary select {
+            background-color: rgba(16, 24, 46, 0.92) !important;
+            border-color: rgba(130, 164, 255, 0.28) !important;
+            color: #e8eefc !important;
+            color-scheme: dark;
+        }
+        #view-salary select option {
+            background: #fff;
+            color: #1c2433;
+        }
+        html:not([data-theme="light"]) #view-salary select option {
+            background: #10182e;
+            color: #e8eefc;
+        }
+        #view-salary .sal-preview,
+        #view-salary .sal-hint {
+            margin: 0.7rem 0 0;
+            color: var(--muted);
+            font-size: 0.74rem;
+            line-height: 1.5;
+        }
+        #view-salary .sal-months-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        #view-salary .sal-months-head > span {
+            color: var(--ink);
+            font-size: 0.78rem;
+            font-weight: 750;
+        }
+        #view-salary .sal-avg-read {
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        #view-salary .sal-avg-read b {
+            color: var(--ink);
+            font-size: 1rem;
+            margin-left: 0.25rem;
+        }
+        #view-salary .sal-month-edit,
+        #view-salary .sal-bonus-edit {
+            display: grid;
+            grid-template-columns: minmax(7.5rem, 10rem) minmax(0, 1fr) auto;
+            gap: 0.55rem;
+            align-items: end;
+            margin-top: 0.65rem;
+        }
+        #view-salary .sal-month-apply,
+        #view-salary .sal-bonus-apply {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.5rem 0.9rem;
+            background: rgba(122, 162, 255, 0.16);
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.74rem;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            height: 2.25rem;
+        }
+        #view-salary .sal-month-apply:hover,
+        #view-salary .sal-bonus-apply:hover { filter: brightness(1.06); }
+        #view-salary .sal-month-filled,
+        #view-salary .sal-bonus-filled {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.7rem;
+            min-height: 1.6rem;
+        }
+        #view-salary .sal-month-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            border: 1px solid var(--line);
+            border-radius: 0.55rem;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.28rem 0.28rem 0.28rem 0.55rem;
+            cursor: pointer;
+        }
+        #view-salary .sal-month-chip.is-on {
+            border-color: rgba(122, 162, 255, 0.55);
+            background: rgba(122, 162, 255, 0.12);
+        }
+        #view-salary .sal-month-chip span {
+            font-variant-numeric: tabular-nums;
+            color: var(--muted);
+            font-weight: 650;
+        }
+        #view-salary .sal-month-chip button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.78rem;
+            line-height: 1;
+            padding: 0.15rem 0.35rem;
+            cursor: pointer;
+            border-radius: 0.35rem;
+        }
+        #view-salary .sal-month-chip button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+        #view-salary .sal-month-empty {
+            color: var(--faint);
+            font-size: 0.74rem;
+        }
+        #view-salary .sal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 0.9rem;
+        }
+        #view-salary .sal-save {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.42rem 0.95rem;
+            background: var(--stock);
+            color: #fff;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 750;
+            cursor: pointer;
+        }
+        #view-salary .sal-save:hover { filter: brightness(1.08); }
+        #view-salary .sal-chart {
+            position: relative;
+            height: 260px;
+        }
+        #view-salary .sal-chart-empty {
+            margin: 0.2rem 0 0;
+            color: var(--faint);
+            font-size: 0.78rem;
+        }
+        #view-salary .sal-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #view-salary .sal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            table-layout: auto;
+        }
+        #view-salary .sal-table th {
+            text-align: right;
+            color: var(--muted);
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 0.2rem 0.45rem 0.45rem;
+            white-space: nowrap;
+        }
+        #view-salary .sal-table th:first-child,
+        #view-salary .sal-table td.sal-year-cell { text-align: left; }
+        #view-salary .sal-table td {
+            padding: 0.55rem 0.45rem;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            border-top: 1px solid var(--line);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        #view-salary .sal-table tr.sal-row-main td { border-top: 1px solid var(--line); }
+        #view-salary .sal-table tr.sal-row-months td {
+            padding: 0 0.45rem 0.75rem;
+            text-align: left;
+            white-space: normal;
+            border-top: 0;
+        }
+        #view-salary .sal-month-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 0.3rem;
+        }
+        #view-salary .sal-month-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.12rem;
+            min-height: 2.35rem;
+            padding: 0.28rem 0.1rem;
+            border-radius: 0.45rem;
+            background: rgba(126, 182, 255, 0.08);
+            color: var(--faint);
+            font-size: 0.6rem;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        #view-salary .sal-month-cell b {
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-month-cell.is-empty b { color: var(--faint); font-weight: 650; }
+        #view-salary .sal-month-toggle {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 750;
+            cursor: pointer;
+            padding: 0.1rem 0.2rem;
+        }
+        #view-salary .sal-month-toggle.is-on { color: var(--ink); }
+        @media (max-width: 900px) {
+            #view-salary .sal-month-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        }
+        #view-salary .sal-table tr.is-total td {
+            font-weight: 800;
+            background: rgba(126, 182, 255, 0.08);
+        }
+        #view-salary .sal-ce {
+            display: block;
+            margin-top: 0.08rem;
+            color: var(--faint);
+            font-size: 0.64rem;
+            font-weight: 650;
+        }
+        #view-salary .sal-sub {
+            display: block;
+            margin-top: 0.08rem;
+            color: var(--faint);
+            font-size: 0.62rem;
+            font-weight: 650;
+        }
+        #view-salary .sal-ops {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.35rem;
+        }
+        #view-salary .sal-ops button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 0.1rem 0.25rem;
+        }
+        #view-salary .sal-ops button:hover { color: var(--ink); }
+        #view-salary input[readonly] { opacity: 0.72; }
+        @media (max-width: 1100px) {
+            #view-salary .sal-kpis,
+            #view-salary .sal-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            #view-salary .sal-kpis,
+            #view-salary .sal-form-grid { grid-template-columns: 1fr 1fr; }
+            #view-salary .sal-months-head { flex-direction: column; align-items: stretch; }
+            #view-salary .sal-avg-read { align-self: flex-start; }
+            #view-salary .sal-month-edit,
+            #view-salary .sal-bonus-edit { grid-template-columns: 1fr 1fr; }
+            #view-salary .sal-month-apply,
+            #view-salary .sal-bonus-apply { grid-column: 1 / -1; }
+        }
+        #view-backtest:not(.hidden) {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding-bottom: 1.5rem;
+        }
+        #view-backtest .ov-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        @media (max-width: 860px) {
+            #view-backtest .ov-kpis { grid-template-columns: 1fr; }
+        }
+        #view-backtest .bt-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        #view-backtest .bt-rerun {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.38rem 0.8rem;
+            background: rgba(255, 255, 255, 0.55);
+            color: inherit;
+            font-size: 0.72rem;
+            font-weight: 750;
+            cursor: pointer;
+            flex: none;
+        }
+        #view-backtest .bt-status {
+            margin: 0.35rem 0 0.6rem;
+            color: var(--muted);
+            font-size: 0.72rem;
+            line-height: 1.5;
+        }
+        #view-backtest .bt-chart {
+            position: relative;
+            height: 280px;
+        }
+        #view-backtest .bt-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex: none;
+        }
+        #view-backtest .bt-boards {
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            margin-top: 0.9rem;
+        }
+        #view-backtest .bt-board h4 {
+            margin: 0;
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+        #view-backtest .bt-board .bt-hint {
+            margin: 0.15rem 0 0.45rem;
+            color: var(--muted);
+            font-size: 0.7rem;
+        }
+        #view-backtest .bt-table-wrap { overflow-x: auto; }
+        #view-backtest .bt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+        }
+        #view-backtest .bt-table th {
+            text-align: right;
+            color: var(--muted);
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 0.28rem 0.5rem 0.4rem;
+            white-space: nowrap;
+        }
+        #view-backtest .bt-table th:first-child,
+        #view-backtest .bt-table td:first-child { text-align: left; }
+        #view-backtest .bt-table td {
+            padding: 0.58rem 0.5rem;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            white-space: nowrap;
+        }
+        #view-backtest .bt-table tr.is-total td {
+            font-weight: 800;
+            background: rgba(126, 182, 255, 0.08);
+        }
+        #view-backtest .bt-board.is-worth .bt-table tr.is-total td { background: rgba(255, 176, 32, 0.1); }
+        #view-backtest .bt-date { color: var(--muted); font-weight: 650; }
+        #view-backtest .bt-meter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.4rem;
+            min-width: 6.8rem;
+        }
+        #view-backtest .bt-meter i {
+            position: relative;
+            display: inline-block;
+            width: 4.4rem;
+            height: 0.42rem;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+        #view-backtest .bt-meter i::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--w, 0%);
+            background: #3b6cff;
+            border-radius: inherit;
+        }
+        #view-backtest .bt-board.is-worth .bt-meter i::after { background: #e09000; }
+        html[data-theme="light"] #view-backtest .bt-table td { border-top-color: rgba(28, 36, 51, 0.07); }
+        html[data-theme="light"] #view-backtest .bt-table tr.is-total td { background: rgba(37, 99, 235, 0.05); }
+        html[data-theme="light"] #view-backtest .bt-board.is-worth .bt-table tr.is-total td { background: rgba(217, 119, 6, 0.08); }
+        html[data-theme="light"] #view-backtest .bt-meter i { background: rgba(28, 36, 51, 0.1); }
+        html[data-theme="light"] #view-backtest .bt-rerun {
+            background: #fff;
+            border: 1px solid rgba(28, 36, 51, 0.1);
+        }
+        @media (max-width: 720px) {
+            #view-backtest .bt-actions { flex-wrap: wrap; justify-content: flex-end; }
         }
 
         .live-dot {
@@ -2141,6 +2599,8 @@
         }
         #view-overview.hidden,
         #view-settings.hidden,
+        #view-backtest.hidden,
+        #view-salary.hidden,
         #section-stock.hidden,
         #section-gold.hidden,
         #stock-price-bar.hidden {
@@ -2174,14 +2634,15 @@
                 display: contents;
             }
             #view-overview .ov-charts > .card:first-child {
-                grid-column: 1 / span 4;
+                grid-column: 1 / span 3;
                 grid-row: 1;
                 min-height: 0;
             }
             #view-overview .alloc-panel {
-                grid-column: 5 / span 2;
+                grid-column: 4 / span 3;
                 grid-row: 1 / -1;
                 align-self: stretch;
+                height: 100%;
             }
             #view-overview .ov-charts > .card.alloc-panel {
                 height: auto;
@@ -2197,11 +2658,11 @@
                 grid-column: 1 / span 2;
             }
             #view-overview .stat-card.gold {
-                grid-column: 3 / span 2;
+                grid-column: 3 / span 1;
             }
             body.asset-off-gold:not(.asset-off-stock) #view-overview .stat-card.stock,
             body.asset-off-stock:not(.asset-off-gold) #view-overview .stat-card.gold {
-                grid-column: 1 / span 4;
+                grid-column: 1 / span 3;
             }
         }
         #view-overview .ov-charts > .card,
@@ -2228,7 +2689,14 @@
             min-height: 4.5rem;
         }
         #view-overview .ov-charts > .card.is-minis { overflow: auto; }
-        #view-overview .trend-minis { flex: 1 1 auto; min-height: 0; }
+        #view-overview .trend-minis {
+            flex: 1 1 auto;
+            min-height: 0;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        @media (max-width: 520px) {
+            #view-overview .trend-minis { grid-template-columns: 1fr; }
+        }
         #view-overview .ov-charts > .card.is-minis > #chart-area,
         #view-overview .ov-charts > .card.is-minis > #trend-legend,
         #view-overview .ov-charts > .card.is-minis > #trend-readout {
@@ -2252,11 +2720,11 @@
         }
         #view-overview .alloc-panel-head { margin-bottom: 0.2rem; flex-shrink: 0; }
         #view-overview .alloc-stage {
-            flex: 1 1 0;
-            min-height: 7.5rem;
-            height: auto;
+            flex: 0 0 auto;
+            width: min(48%, 280px);
+            height: 260px;
+            min-height: 220px;
             padding: 0;
-            container-type: size;
         }
         #view-overview .alloc-overview {
             position: relative;
@@ -2306,7 +2774,7 @@
         }
         #view-overview .alloc-overview .text-xs { font-size: 0.58rem; }
         #view-overview .alloc-chart-wrap {
-            width: min(100%, 100cqh);
+            width: min(100%, 15.5rem);
             height: auto;
             aspect-ratio: 1 / 1;
         }
@@ -2440,10 +2908,10 @@
                 min-height: 0;
             }
             #view-overview .alloc-stage {
-                flex: 1.4 1 8.5rem;
-                min-height: 8.5rem;
-                height: auto;
-                container-type: size;
+                flex: 0 0 auto;
+                width: min(100%, 260px);
+                height: 240px;
+                min-height: 220px;
             }
             #view-overview .alloc-legend {
                 gap: 0.2rem;
@@ -2572,7 +3040,6 @@
             box-shadow: none;
             padding: 0;
         }
-        .header-btn.is-primary,
         .btn-primary,
         .btn-gold,
         .btn-sell {
@@ -2580,7 +3047,6 @@
             color: #1c2433;
             box-shadow: none;
         }
-        .header-btn.is-primary:hover,
         .btn-primary:hover,
         .btn-gold:hover,
         .btn-sell:hover {
@@ -2735,7 +3201,7 @@
         .kpi-badge.is-violet .glyph { stroke: #e0c4ff; }
         #view-overview .ov-charts {
             display: grid !important;
-            grid-template-columns: minmax(0, 1.75fr) minmax(16.5rem, 0.85fr);
+            grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
             gap: 0.85rem;
             flex: none !important;
             min-height: 0;
@@ -2769,28 +3235,32 @@
             min-height: 260px !important;
         }
         #view-overview .alloc-panel {
-            height: auto !important;
-            min-height: 0;
-            overflow: visible;
+            height: 100% !important;
+            min-height: 0 !important;
+            align-self: stretch;
+            overflow: hidden;
         }
         #view-overview .alloc-stage {
-            flex: none !important;
-            height: 210px !important;
-            min-height: 190px !important;
+            flex: 0 0 auto !important;
+            width: min(48%, 280px) !important;
+            height: 260px !important;
+            min-height: 220px !important;
+            overflow: visible !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(196px, 78%);
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 220px !important;
             margin: 0 auto;
         }
         #view-overview .alloc-chart-center {
-            background: radial-gradient(circle at 50% 38%, rgba(22, 34, 68, 0.98), rgba(8, 14, 32, 0.94));
-            box-shadow: inset 0 0 0 1px rgba(140, 170, 255, 0.16);
+            background: transparent;
+            box-shadow: none;
         }
-        #view-overview .alloc-center-kicker,
-        #view-overview .alloc-center-sub { color: #8ea0c4; }
+        #view-overview .alloc-center-sub { color: #9eb4dc; }
         #view-overview .alloc-center-value {
-            color: #f4f7ff;
-            font-size: clamp(0.68rem, 8.2cqw, 0.86rem) !important;
+            color: #f7fbff;
+            text-shadow: none;
         }
         .alloc-head-side {
             display: flex;
@@ -2804,13 +3274,13 @@
             overflow: auto;
         }
         #view-overview .alloc-legend {
-            display: flex !important;
-            flex-direction: column;
-            gap: 0.4rem;
+            display: grid !important;
+            grid-template-columns: 1fr;
+            gap: 0.05rem;
         }
         #view-overview .alloc-legend-row {
-            background: rgba(8, 16, 36, 0.55) !important;
-            border-color: rgba(140, 170, 255, 0.16) !important;
+            background: transparent !important;
+            border-color: transparent !important;
             box-shadow: none !important;
         }
         #view-overview .alloc-legend-amt {
@@ -3016,7 +3486,6 @@
             border: 1px solid rgba(28, 36, 51, 0.12);
             color: #1c2433;
         }
-        html[data-theme="light"] .header-btn.is-primary,
         html[data-theme="light"] .btn-primary,
         html[data-theme="light"] .btn-gold,
         html[data-theme="light"] .btn-sell,
@@ -3025,7 +3494,6 @@
             color: #f7f8fa;
             box-shadow: none;
         }
-        html[data-theme="light"] .header-btn.is-primary:hover,
         html[data-theme="light"] .btn-primary:hover,
         html[data-theme="light"] .btn-gold:hover,
         html[data-theme="light"] .btn-sell:hover {
@@ -3075,25 +3543,28 @@
         html[data-theme="light"] .meter-list b,
         html[data-theme="light"] #view-overview .alloc-center-value { color: #1c2433; }
         html[data-theme="light"] #view-overview .alloc-chart-center {
-            background: #ffffff;
-            box-shadow: inset 0 0 0 1px rgba(28, 36, 51, 0.08);
+            background: transparent;
+            box-shadow: none;
         }
+        html[data-theme="light"] #view-overview .alloc-center-value { text-shadow: none; }
         html[data-theme="light"] #view-overview .alloc-center-kicker,
         html[data-theme="light"] #view-overview .alloc-center-sub { color: #5c6b84; }
         html[data-theme="light"] #view-overview .alloc-legend-row {
-            background: #f4f7fb !important;
-            border-color: rgba(28, 36, 51, 0.08) !important;
+            background: transparent !important;
+            border-color: transparent !important;
             box-shadow: none !important;
+        }
+        html[data-theme="light"] #view-overview .alloc-legend-row:hover,
+        html[data-theme="light"] #view-overview .alloc-legend-row.is-active {
+            background: rgba(28, 36, 51, 0.05) !important;
         }
         html[data-theme="light"] #view-overview .alloc-legend-amt,
         html[data-theme="light"] #view-overview .alloc-legend-foot { color: #3d4d68; }
         html[data-theme="light"] #view-overview .alloc-legend-pct { color: #1c2433; }
         html[data-theme="light"] .alloc-bar { background: rgba(28, 36, 51, 0.08); }
         html[data-theme="light"] .alloc-bar-target { background: #1c2433; }
-        html[data-theme="light"] .alloc-halo { opacity: 0.2; }
-        html[data-theme="light"] .alloc-ring-track {
-            border-color: rgba(28, 36, 51, 0.06);
-            box-shadow: 0 12px 28px -20px rgba(28, 36, 51, 0.28);
+        html[data-theme="light"] .alloc-chart-wrap canvas {
+            filter: none;
         }
         html[data-theme="light"] .kpi-badge.is-blue .disc { fill: #e7efff; }
         html[data-theme="light"] .kpi-badge.is-blue .glyph { stroke: #1d4ed8; }
@@ -3200,7 +3671,7 @@
         }
         body.asset-off-gold:not(.asset-off-stock) #view-overview .stat-card.stock,
         body.asset-off-stock:not(.asset-off-gold) #view-overview .stat-card.gold {
-            grid-column: 1 / -1 !important;
+            grid-column: 1 / span 3 !important;
         }
         @media (max-width: 1100px) {
             .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3233,8 +3704,9 @@
                 flex: none !important;
             }
             #view-overview .alloc-stage {
-                height: 200px !important;
-                min-height: 180px !important;
+                width: min(100%, 280px) !important;
+                height: 240px !important;
+                min-height: 220px !important;
                 flex: none !important;
             }
             #view-overview .ov-stats { grid-template-columns: 1fr !important; }
@@ -3257,25 +3729,47 @@
             min-height: 0 !important;
             grid-template-rows: minmax(0, 1fr);
         }
-        #view-overview .ov-charts > .card:first-child,
-        #view-overview .alloc-panel {
+        #view-overview .ov-charts > .card:first-child {
             height: 100% !important;
             min-height: 0 !important;
         }
-        #view-overview .chart-container,
-        #view-overview .alloc-stage {
+        #view-overview .chart-container {
             flex: 1 1 auto !important;
             height: auto !important;
             min-height: 0 !important;
+        }
+        #view-overview .alloc-panel {
+            height: 100% !important;
+            min-height: 0 !important;
+            align-self: stretch;
+        }
+        #view-overview .alloc-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
         }
         #view-overview .alloc-stage {
             display: flex;
             align-items: center;
             justify-content: center;
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            height: auto !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            max-width: none !important;
+            overflow: hidden !important;
         }
         #view-overview .alloc-chart-wrap {
-            width: min(340px, 88%, 100cqh) !important;
-            height: auto !important;
+            width: auto !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
         }
         #view-overview .ov-stats { display: none !important; }
         #view-overview .ov-stats.is-open {
@@ -3341,8 +3835,38 @@
             #view-overview .alloc-stage,
             #view-overview.has-detail .alloc-stage {
                 flex: none !important;
+                width: min(100%, 280px) !important;
                 height: 240px !important;
                 min-height: 220px !important;
+            }
+            #view-overview .alloc-body { flex-direction: column; align-items: stretch; }
+        }
+        @media (min-width: 861px) {
+            #view-overview .ov-charts > .card.is-minis {
+                display: flex !important;
+                flex-direction: column;
+                height: 100% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+            }
+            #view-overview .ov-charts > .card.is-minis > .chart-panel-head {
+                flex: 0 0 auto;
+            }
+            #view-overview .ov-charts > .card.is-minis > .trend-minis {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow: auto;
+                align-content: start;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                scrollbar-width: thin;
+                scrollbar-color: rgba(120, 140, 180, 0.55) transparent;
+            }
+            #view-overview .ov-charts > .card.is-minis > .trend-minis::-webkit-scrollbar {
+                width: 8px;
+            }
+            #view-overview .ov-charts > .card.is-minis > .trend-minis::-webkit-scrollbar-thumb {
+                background: rgba(120, 140, 180, 0.55);
+                border-radius: 8px;
             }
         }
 
@@ -3370,7 +3894,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.85rem;
-            max-height: min(62vh, 36rem);
+            max-height: min(72vh, 42rem);
             overflow: auto;
             padding-right: 0.15rem;
         }
@@ -3421,9 +3945,10 @@
         }
         .div-alert-grid dt { color: var(--muted); }
         .div-alert-grid dd { margin: 0; font-weight: 650; word-break: keep-all; }
+        .div-alert-grid dd.is-emph { color: var(--gold-deep); }
         @media (max-width: 640px) {
             .div-alert-grid { grid-template-columns: 4.6rem minmax(0, 1fr); }
-            .div-alert-list { max-height: min(46vh, 24rem); }
+            .div-alert-list { max-height: min(64vh, 36rem); }
         }
         .div-alert-note {
             margin: 0.65rem 0 0;
@@ -3442,6 +3967,201 @@
         html[data-theme="light"] .header-btn.is-alert { color: #0f766e; }
         html[data-theme="light"] .header-btn.is-alert.is-pay,
         html[data-theme="light"] .div-alert-callout { color: #9a6700; }
+
+        /* Mac 視窗：深色側欄 + 圖表卡片 */
+        html.mac-shell {
+            color-scheme: dark;
+            font-size: 15px;
+            --ink: #f5f5f7;
+            --ink-soft: #d1d1d6;
+            --muted: #98989d;
+            --faint: #6e6e73;
+            --paper: #2c2c2e;
+            --paper-strong: #323234;
+            --line: rgba(255, 255, 255, 0.06);
+            --line-strong: rgba(255, 255, 255, 0.12);
+            --stock: #64d2ff;
+            --stock-deep: #64d2ff;
+            --gold: #ffd60a;
+            --gold-deep: #ffd60a;
+            --sage: #30d158;
+            --sage-deep: #30d158;
+            --gain: #ff453a;
+            --drop: #30d158;
+            --body-base: #1c1c1e;
+            --radius: 16px;
+            --shadow: none;
+            --glass: none;
+        }
+        html.mac-shell body {
+            background: #1c1c1e !important;
+            color: #f5f5f7;
+        }
+        html.mac-shell body::after { display: none !important; }
+        html.mac-shell .app-frame,
+        html.mac-shell .app-main,
+        html.mac-shell .app-shell { background: #1c1c1e; }
+        html.mac-shell .app-sidebar {
+            width: 208px;
+            padding-top: 52px;
+            background: #161618 !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+            box-shadow: none !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+        html.mac-shell .sidebar-brand { display: none; }
+        html.mac-shell .sidebar-kicker {
+            text-transform: none !important;
+            letter-spacing: 0.01em !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            color: #8e8e93 !important;
+            margin: 14px 12px 4px !important;
+        }
+        html.mac-shell .app-nav-btn {
+            width: 100%;
+            border-radius: 8px;
+            padding: 0.42rem 0.7rem;
+            color: #f5f5f7 !important;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: none !important;
+        }
+        html.mac-shell .app-nav-btn svg { width: 15px; height: 15px; opacity: 0.92; }
+        html.mac-shell .app-nav-btn:hover { background: rgba(255, 255, 255, 0.06) !important; color: #fff !important; }
+        html.mac-shell .app-nav-btn.is-on {
+            background: #3a3a3c !important;
+            color: #0a84ff !important;
+            box-shadow: none !important;
+        }
+        html.mac-shell .app-nav-btn.is-on::before { display: none !important; }
+        html.mac-shell .status-meter { color: #8e8e93; }
+        html.mac-shell .status-meter b { background: rgba(255, 255, 255, 0.08); }
+        html.mac-shell #side-bar-stock { background: #64d2ff; }
+        html.mac-shell #side-bar-gold { background: #ffd60a; }
+        html.mac-shell .app-main {
+            padding: 18px 16px 18px 14px;
+        }
+        html.mac-shell .site-header {
+            margin-bottom: 12px;
+            padding-bottom: 0;
+            border-bottom: 0 !important;
+            box-shadow: none !important;
+        }
+        html.mac-shell .site-header::after { display: none !important; }
+        html.mac-shell .thead-bar,
+        html.mac-shell .table-scroll thead.thead-bar th,
+        html.mac-shell .table-scroll .div-table thead th,
+        html.mac-shell .div-table thead th,
+        html.mac-shell #view-salary .sal-table th,
+        html.mac-shell #view-backtest .bt-table th {
+            background: #323234 !important;
+            color: #98989d !important;
+            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+        }
+        html.mac-shell .sub-on-stock,
+        html.mac-shell .sub-on-gold {
+            background: #3a3a3c !important;
+            border-color: transparent !important;
+            color: #0a84ff !important;
+        }
+        html.mac-shell .header-copy h1 {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        html.mac-shell .header-subtitle { display: none; }
+        html.mac-shell .header-actions { background: transparent !important; box-shadow: none !important; }
+        html.mac-shell .header-btn {
+            height: 28px;
+            border-radius: 8px;
+            background: #2c2c2e;
+            color: #f5f5f7;
+        }
+        html.mac-shell .header-btn:hover { background: #3a3a3c; }
+        html.mac-shell .card,
+        html.mac-shell .kpi-card,
+        html.mac-shell .stat-card.stock,
+        html.mac-shell .stat-card.gold,
+        html.mac-shell .stat-card.coll,
+        html.mac-shell .stat-card.overview,
+        html.mac-shell .panel-soft,
+        html.mac-shell .price-row,
+        html.mac-shell .rebalance-card,
+        html.mac-shell .trend-mini {
+            background: #2c2c2e !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-radius: 16px !important;
+        }
+        html.mac-shell .card:hover,
+        html.mac-shell .kpi-card:hover,
+        html.mac-shell .stat-card:hover { background: #2c2c2e !important; transform: none; }
+        html.mac-shell .stat-card::before,
+        html.mac-shell .stat-card::after,
+        html.mac-shell .kpi-badge { display: none !important; }
+        html.mac-shell .kpi-k,
+        html.mac-shell .panel-sub,
+        html.mac-shell .stat-label { color: #8e8e93 !important; letter-spacing: 0; text-transform: none; }
+        html.mac-shell .kpi-v { color: #f5f5f7; font-weight: 650; }
+        html.mac-shell .kpi-s { color: #8e8e93; }
+        html.mac-shell #view-overview .ov-charts > .card.is-minis {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        html.mac-shell #view-overview .trend-minis {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px;
+        }
+        html.mac-shell .trend-mini { padding: 14px 14px 8px; }
+        html.mac-shell .trend-mini-name {
+            color: #f5f5f7 !important;
+            font-size: 22px;
+            font-weight: 650;
+            letter-spacing: -0.03em;
+        }
+        html.mac-shell .trend-mini-plot { height: 168px; }
+        html.mac-shell .trend-mini-meta { color: #8e8e93; }
+        html.mac-shell .trend-mini-meta .v { color: #f5f5f7; }
+        html.mac-shell .btn-primary,
+        html.mac-shell .btn-gold,
+        html.mac-shell .btn-sell,
+        html.mac-shell .trend-split button.is-on {
+            background: #3a3a3c !important;
+            color: #f5f5f7 !important;
+            box-shadow: none !important;
+            filter: none !important;
+        }
+        html.mac-shell .btn-surface,
+        html.mac-shell .btn-ghost,
+        html.mac-shell .trend-split,
+        html.mac-shell .sub-off {
+            background: #1c1c1e !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            color: #f5f5f7 !important;
+        }
+        html.mac-shell input,
+        html.mac-shell select,
+        html.mac-shell textarea,
+        html.mac-shell #view-salary select,
+        html.mac-shell .code-pick-btn,
+        html.mac-shell .date-pick-btn {
+            background: #1c1c1e !important;
+            background-color: #1c1c1e !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: #f5f5f7 !important;
+            color-scheme: dark;
+        }
+        html.mac-shell .chart-readout {
+            background: #1c1c1e;
+            border-color: rgba(255, 255, 255, 0.06);
+            color: #d1d1d6;
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -3463,6 +4183,14 @@
             <button type="button" class="app-nav-btn is-on" data-view="overview" onclick="switchView('overview')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.6"/><rect x="13.3" y="3.5" width="7.2" height="4.6" rx="1.4"/><rect x="13.3" y="10.6" width="7.2" height="9.9" rx="1.6"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.6"/></svg>
                 總覽
+            </button>
+            <button type="button" class="app-nav-btn" data-view="backtest" onclick="switchView('backtest')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5c2.2-4.2 4.2-1.2 6.2-4.6 1.6-2.7 2.8-1.4 4.2.2 1.2 1.4 2.2.6 3.4-1.6"/><path d="M4 19.2h16"/><circle cx="17.2" cy="8.2" r="1.3"/></svg>
+                回測
+            </button>
+            <button type="button" class="app-nav-btn" data-view="salary" onclick="switchView('salary')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="2"/><path d="M3.2 10.2h17.6"/><path d="M7.2 14.4h3.2"/></svg>
+                薪資
             </button>
             <p class="sidebar-kicker">資產</p>
             <button type="button" class="app-nav-btn" data-view="stock" onclick="switchView('stock')">
@@ -3499,16 +4227,12 @@
             </div>
             <div class="header-actions">
                 <input type="file" id="import-file" onchange="importData(event)" accept=".json,.JSON,.txt,.jason,application/json,text/plain">
-                <button type="button" id="div-alert-open" class="header-btn is-alert hidden" onclick="openDivAlertModal(false)" aria-haspopup="dialog">
+                <button type="button" id="div-alert-open" class="header-btn is-alert hidden" onclick="openDivAlertModal()" aria-haspopup="dialog">
                     <span class="div-alert-dot" aria-hidden="true"></span>
                     <span id="div-alert-open-label">本月除息</span>
                 </button>
                 <button type="button" id="formula-open" class="header-btn header-formula" aria-label="計算說明" title="計算說明">
                     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M8.2 14.2a6 6 0 1 1 7.6 0c-.5.5-.8 1.1-.8 1.8V17H9v-1c0-.7-.3-1.3-.8-1.8z"/></svg>
-                </button>
-                <button type="button" onclick="fetchAllPrices()" class="header-btn is-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.2-5.8"/><path d="M21 4v6h-6"/></svg>
-                    刷新
                 </button>
             </div>
         </header>
@@ -3573,7 +4297,7 @@
                 <div class="alloc-panel-head">
                     <div>
                         <h3 class="stat-label mb-0 formula-lab"><span data-i18n="chart.alloc">資產配置</span></h3>
-                        <p class="panel-sub" id="alloc-sub">游標移到圓環可看明細，點股票可看各股占比</p>
+                        <p class="panel-sub" id="alloc-sub">點區塊看明細，點股票可看各股占比</p>
                     </div>
                     <div class="alloc-head-side">
                         <div id="alloc-split" class="trend-split hidden" role="group" aria-label="配置範圍">
@@ -3583,20 +4307,22 @@
                         <span id="alloc-vs-label" class="text-[10px] text-faint font-semibold tracking-wide" data-i18n="chart.allocVs">實際 vs 目標</span>
                     </div>
                 </div>
-                <div class="alloc-stage">
-                    <div class="alloc-chart-wrap" id="alloc-chart-wrap" title="點擊區塊或下方圖例檢視細節">
-                        <div class="alloc-halo" aria-hidden="true"></div>
-                        <div class="alloc-ring-track" aria-hidden="true"></div>
-                        <canvas id="allocationChart"></canvas>
+                <div class="alloc-body">
+                    <div class="alloc-stage">
+                        <div class="alloc-chart-wrap" id="alloc-chart-wrap">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="alloc-side">
                         <div class="alloc-chart-center" id="alloc-center">
                             <span class="alloc-center-kicker" id="alloc-center-label" data-i18n="chart.net">淨值</span>
                             <span id="center-total-worth" class="alloc-center-value">--</span>
                             <span class="alloc-center-sub" id="alloc-center-sub"></span>
                         </div>
+                        <div id="alloc-target-panel" class="alloc-legend"></div>
+                        <div id="rebalance-panel"></div>
                     </div>
                 </div>
-                <div id="alloc-target-panel" class="alloc-legend"></div>
-                <div id="rebalance-panel"></div>
             </div>
         </section>
 
@@ -3635,7 +4361,7 @@
         </div>
 
         <div id="stock-price-bar" class="hidden mb-6 panel-soft p-4 flex flex-col gap-4">
-            <p class="stat-label text-[10px] -mb-1">股價快取（可手動覆寫；「刷新即時資料」會自動抓取持倉代號）</p>
+            <p class="stat-label text-[10px] -mb-1">股價快取（可手動覆寫；開啟頁面時會自動抓取持倉代號）</p>
             <div class="flex flex-col sm:flex-row sm:items-end gap-3 flex-wrap">
                 <div class="flex flex-col gap-1 min-w-[8rem] flex-1 sm:flex-initial sm:max-w-[14rem]">
                     <label class="stat-label text-[10px]" for="market-code">代號</label>
@@ -3903,6 +4629,174 @@
                 </div>
             </div>
         </div>
+        <div id="view-backtest" class="hidden">
+            <section class="ov-kpis" aria-label="獲利回測">
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="目前未實現損益＋已實現損益">當日獲利</div>
+                        <div id="bt-today" class="kpi-v">--</div>
+                        <div class="kpi-s">未實現＋已實現</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="持有期間每日收盤回測的最高獲利">歷史最高獲利</div>
+                        <div id="bt-peak" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-peak-date">尚無資料</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="當日獲利 − 歷史最高獲利">與高點差距</div>
+                        <div id="bt-gap" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-gap-sub">相對於歷史最高</div>
+                    </div>
+                </article>
+            </section>
+            <section class="ov-kpis" aria-label="總額回測">
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="目前持倉的市值，不含已賣出的現金">當日總額</div>
+                        <div id="bt-worth-today" class="kpi-v">--</div>
+                        <div class="kpi-s">持倉現值</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="持有期間每日收盤回測的最高持倉現值">歷史最高總額</div>
+                        <div id="bt-worth-peak" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-worth-peak-date">尚無資料</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="當日總額 − 歷史最高總額">總額差距</div>
+                        <div id="bt-worth-gap" class="kpi-v">--</div>
+                        <div class="kpi-s" id="bt-worth-gap-sub">相對於歷史最高總額</div>
+                    </div>
+                </article>
+            </section>
+            <section class="card">
+                <div class="bt-head">
+                    <div>
+                        <h3 class="stat-label mb-0">回測曲線</h3>
+                        <p class="panel-sub">用每日收盤價回推。獲利＝未實現損益＋已實現損益。總額＝當天持倉現值。</p>
+                    </div>
+                    <div class="bt-actions">
+                        <div class="trend-split" role="group" aria-label="回測曲線">
+                            <button type="button" id="bt-mode-gain" class="is-on" onclick="setBacktestChart('gain')">獲利</button>
+                            <button type="button" id="bt-mode-worth" onclick="setBacktestChart('worth')">總額</button>
+                        </div>
+                        <button type="button" class="bt-rerun" onclick="runBacktest(true)">重新計算</button>
+                    </div>
+                </div>
+                <p class="bt-status" id="bt-status">開啟後會抓取收盤價。</p>
+                <div class="bt-chart"><canvas id="bt-chart"></canvas></div>
+                <div class="bt-boards" id="bt-list"></div>
+            </section>
+        </div>
+        <div id="view-salary" class="hidden is-locked">
+            <section class="card" id="sal-lock">
+                <h3 class="stat-label mb-0">薪資已鎖定</h3>
+                <p class="panel-sub">輸入管理密碼才能看底薪、調薪和獎金。離開這個頁面會再鎖上。</p>
+                <label class="sal-field" style="margin-top:0.9rem">管理密碼
+                    <input id="sal-lock-input" type="password" autocomplete="current-password" placeholder="管理密碼" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSalaryUnlock();}">
+                </label>
+                <div class="sal-lock-actions">
+                    <button type="button" class="sal-save" onclick="submitSalaryUnlock()">解鎖</button>
+                </div>
+            </section>
+            <div class="sal-private">
+            <section class="ov-kpis sal-kpis" aria-label="薪資摘要">
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k">目前底薪</div>
+                        <div id="sal-kpi-base" class="kpi-v">--</div>
+                        <div class="kpi-s" id="sal-kpi-base-sub">尚無年度</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="調薪金額 ÷ 當年底薪">最近加薪幅度</div>
+                        <div id="sal-kpi-raise" class="kpi-v">--</div>
+                        <div class="kpi-s" id="sal-kpi-raise-sub">調薪金額 ÷ 當年底薪</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k">年終獎金</div>
+                        <div id="sal-kpi-perf" class="kpi-v">--</div>
+                        <div class="kpi-s" id="sal-kpi-perf-sub">最近一筆年度</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k">營運獎金</div>
+                        <div id="sal-kpi-bonus" class="kpi-v">--</div>
+                        <div class="kpi-s" id="sal-kpi-bonus-sub">最近一筆年度</div>
+                    </div>
+                </article>
+            </section>
+            <section class="card" id="sal-form-card">
+                <div class="sal-head sal-head-row">
+                    <div>
+                        <h3 class="stat-label mb-0" id="sal-form-title">新增年度</h3>
+                        <p class="panel-sub">直接填數字再按儲存。調薪和加薪幅度會依底薪自動計算。留空的欄位不會蓋掉原本的數字。</p>
+                    </div>
+                    <button type="button" class="sal-lock-btn" onclick="lockSalary()">鎖定</button>
+                </div>
+                <div class="sal-form-grid">
+                    <label class="sal-field">民國年
+                        <input id="sal-year" type="number" inputmode="numeric" min="1" max="300" step="1" oninput="refreshSalaryPreview()">
+                    </label>
+                    <label class="sal-field">年度底薪
+                        <input id="sal-base" type="number" inputmode="decimal" min="0" step="1" placeholder="例如 53500" oninput="refreshSalaryPreview()">
+                    </label>
+                    <label class="sal-field">年終獎金
+                        <input id="sal-year-bonus" type="number" inputmode="decimal" min="0" step="1" placeholder="可留空">
+                    </label>
+                    <label class="sal-field">營運獎金
+                        <input id="sal-ops-bonus" type="number" inputmode="decimal" min="0" step="1" placeholder="可留空">
+                    </label>
+                </div>
+                <p class="sal-preview" id="sal-preview">填底薪後會顯示跟上一年的調薪。</p>
+                <div class="sal-actions">
+                    <button type="button" class="bt-rerun" onclick="clearSalaryForm()">清空</button>
+                    <button type="button" class="sal-save" id="sal-save" onclick="saveSalaryForm()">儲存</button>
+                </div>
+            </section>
+            <section class="card">
+                <div class="sal-head">
+                    <h3 class="stat-label mb-0">底薪與獎金</h3>
+                    <p class="panel-sub">折線是年度底薪，長條是年終與營運獎金。</p>
+                </div>
+                <p class="sal-chart-empty" id="sal-chart-empty">存下第一筆年度後，這裡會畫出底薪與獎金。</p>
+                <div class="sal-chart hidden" id="salary-chart-wrap"><canvas id="salary-chart"></canvas></div>
+            </section>
+            <section class="card">
+                <div class="sal-head">
+                    <h3 class="stat-label mb-0">年度紀錄</h3>
+                    <p class="panel-sub">由舊到新。調薪＝今年底薪 − 上一年底薪，加薪幅度＝調薪 ÷ 當年底薪。</p>
+                </div>
+                <div class="sal-table-wrap" id="sal-table-wrap">
+                    <table class="sal-table">
+                        <thead id="sal-list-head">
+                            <tr>
+                                <th>年度</th>
+                                <th>底薪</th>
+                                <th>調薪</th>
+                                <th>加薪幅度</th>
+                                <th>年終獎金</th>
+                                <th>營運獎金</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="sal-list"></tbody>
+                    </table>
+                </div>
+            </section>
+            </div>
+        </div>
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
                 <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開各章，收合雜訊</p>
@@ -4137,7 +5031,6 @@
             <p id="div-alert-lead" class="text-[12px] text-muted mb-3"></p>
             <div id="div-alert-list" class="div-alert-list"></div>
             <div class="div-alert-actions">
-                <button type="button" id="div-alert-notify" class="hidden btn-surface px-4 py-2 rounded-xl text-xs font-bold" onclick="enableDivPayNotify()">開啟桌面通知</button>
                 <button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="closeDivAlertModal()">知道了</button>
             </div>
         </div>
@@ -4175,7 +5068,6 @@
                 'header.kicker': 'Portfolio',
                 'header.sub': '股票與黃金 · 即時總覽',
                 'btn.settings': '設定',
-                'btn.refresh': '刷新即時資料',
                 'btn.close': '關閉',
                 'chart.trend': '資產成長趨勢',
                 'chart.hintReadout': '將游標移到圖表上，即可檢視當日淨值、投入與漲跌；點圖例可開關系列。',
@@ -4285,6 +5177,21 @@
         const defaultAlloc = { stock: 50, gold: 50, coll: 0 };
         const defaultAssets = { stock: true, gold: true };
 
+        let salaryRecs = [];
+        try {
+            const savedSalary = JSON.parse(localStorage.getItem(K_SALARY) || '[]');
+            if (Array.isArray(savedSalary)) salaryRecs = savedSalary;
+        } catch (e) {}
+        let salaryEditId = '';
+        let salaryChart = null;
+        let salaryChartSig = '';
+        let salaryUnlocked = false;
+        let salaryMonthDraft = Array(12).fill(null);
+        let salaryMonthEditorReady = false;
+        let salaryBonusDraft = { year: null, ops: null };
+        let salaryMonthOpen = {};
+        let salaryTouchedMonths = {};
+        let salaryTouchedBonus = { year: false, ops: false };
         let stockRecs = JSON.parse(localStorage.getItem(K_STK)) || [];
         let goldRecs = JSON.parse(localStorage.getItem(K_GLD)) || [];
         let collRecs = JSON.parse(localStorage.getItem(K_COLL)) || [];
@@ -4979,45 +5886,39 @@
         }
 
         async function fetchAllPrices() {
-            const refreshBtn = document.querySelector('.header-btn.is-primary');
-            if (refreshBtn) refreshBtn.classList.add('is-busy');
-            try {
-                if (assetEnabled('gold')) {
+            if (assetEnabled('gold')) {
+                try {
+                    const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+                    const d = await res.json();
+                    curGoldUSD = parseFloat(d.price);
+                } catch (e) { console.error('金價更新失敗', e); }
+                try {
+                    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+                    const d = await res.json();
+                    if (d && d.rates && d.rates.TWD) rateUSD = Number(d.rates.TWD);
+                } catch (e) {
                     try {
-                        const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
-                        const d = await res.json();
-                        curGoldUSD = parseFloat(d.price);
-                    } catch (e) { console.error('金價更新失敗', e); }
-                    try {
-                        const res = await fetch('https://open.er-api.com/v6/latest/USD');
-                        const d = await res.json();
+                        const d = await fetchViaProxy('https://api.exchangerate.host/latest?base=USD&symbols=TWD');
                         if (d && d.rates && d.rates.TWD) rateUSD = Number(d.rates.TWD);
-                    } catch (e) {
-                        try {
-                            const d = await fetchViaProxy('https://api.exchangerate.host/latest?base=USD&symbols=TWD');
-                            if (d && d.rates && d.rates.TWD) rateUSD = Number(d.rates.TWD);
-                        } catch (e2) { console.error('匯率更新失敗', e2); }
-                    }
+                    } catch (e2) { console.error('匯率更新失敗', e2); }
                 }
-                updateUI();
-                if (assetEnabled('stock')) {
-                    try {
-                        if (codesToFetch().length) await fetchStockPricesOnly(true);
-                    } catch (e) { console.error(e); }
-                    try {
-                        const divEl = document.getElementById('div-code');
-                        const divCode = stripTwStockCode((divEl && divEl.value) || lastDivCode);
-                        if (divCode && looksLikeTwStock(divCode) && typeof loadDividendHistory === 'function') {
-                            if (divEl && !stripTwStockCode(divEl.value)) {
-                                divEl.value = divCode;
-                                if (typeof syncCodePicker === 'function') syncCodePicker(divEl);
-                            }
-                            await loadDividendHistory(true);
+            }
+            updateUI();
+            if (assetEnabled('stock')) {
+                try {
+                    if (codesToFetch().length) await fetchStockPricesOnly(true);
+                } catch (e) { console.error(e); }
+                try {
+                    const divEl = document.getElementById('div-code');
+                    const divCode = stripTwStockCode((divEl && divEl.value) || lastDivCode);
+                    if (divCode && looksLikeTwStock(divCode) && typeof loadDividendHistory === 'function') {
+                        if (divEl && !stripTwStockCode(divEl.value)) {
+                            divEl.value = divCode;
+                            if (typeof syncCodePicker === 'function') syncCodePicker(divEl);
                         }
-                    } catch (e) { console.error('股利年表更新失敗', e); }
-                }
-            } finally {
-                if (refreshBtn) refreshBtn.classList.remove('is-busy');
+                        await loadDividendHistory(true);
+                    }
+                } catch (e) { console.error('股利年表更新失敗', e); }
             }
         }
 
@@ -5468,9 +6369,13 @@
             lastDivCode = '';
             divAlertHoldKey = null;
             divAlertItems = [];
+            salaryRecs = [];
+            salaryEditId = '';
+            salaryChartSig = '';
             isPrivacyMode = true;
             persistPrivacyMode();
             [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_DIV_ALERT, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP, K_GREET_PX].forEach(k => localStorage.removeItem(k));
+            try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
             saveAll();
             try { clearStockForm(); } catch (e) {}
             try { clearGoldForm(); } catch (e) {}
@@ -5478,6 +6383,7 @@
             try { clearStockSellForm(); } catch (e) {}
             try { clearGoldSellForm(); } catch (e) {}
             try { clearCollSellForm(); } catch (e) {}
+            try { clearSalaryForm(); } catch (e) {}
             const marketPrice = document.getElementById('market-price');
             if (marketPrice) marketPrice.value = '';
             const divStatus = document.getElementById('div-status');
@@ -5601,40 +6507,27 @@
                 return;
             }
 
-            panel.innerHTML = rows.map((r, idx) => {
+                panel.innerHTML = rows.map((r, idx) => {
                 const pct = tot > 0 ? (r.cur / tot * 100) : 0;
                 const pctStr = isPrivacyMode ? '****' : (pct >= 99.95 ? '100' : pct.toFixed(1)) + '%';
-                const amtStr = isPrivacyMode ? '****' : 'NT$' + Math.round(r.cur).toLocaleString('zh-TW');
                 const tgt = Math.max(0, Math.min(100, r.target || 0));
                 const delta = showBoth && tot > 0 && !isPrivacyMode ? (pct - tgt) : null;
                 let deltaStr = '';
                 if (r.kind === 'code' && !isPrivacyMode && r.stockShare != null) {
                     deltaStr = '占股票 ' + (r.stockShare * 100).toFixed(1) + '%';
-                } else if (showBoth) {
-                    deltaStr = tgt > 0 ? ('目標 ' + tgt.toFixed(0) + '%') : '目標 —';
-                    if (delta != null && tgt > 0) {
-                        const sign = delta > 0.05 ? '+' : delta < -0.05 ? '−' : '±';
-                        deltaStr = tgt.toFixed(0) + '% · ' + sign + Math.abs(delta).toFixed(0) + '%';
-                    }
+                } else if (showBoth && tgt > 0) {
+                    const sign = delta == null ? '' : (delta > 0.05 ? '+' : delta < -0.05 ? '−' : '±');
+                    deltaStr = delta == null
+                        ? ('目標 ' + tgt.toFixed(0) + '%')
+                        : ('目標 ' + tgt.toFixed(0) + '% · ' + sign + Math.abs(delta).toFixed(0) + '%');
                 }
                 const active = allocFocusIndex === idx ? ' is-active' : '';
                 const dim = allocFocusIndex != null && allocFocusIndex !== idx ? ' is-dim' : '';
-                return `<button type="button" class="alloc-legend-row${active}${dim}" data-key="${r.key}" data-idx="${idx}" onclick="focusAllocSegment(${idx})">
-                    <div class="alloc-legend-top">
-                        <span class="alloc-legend-swatch" style="background:${r.grad}"></span>
-                        <span class="alloc-legend-name ${r.cls}">${r.name}</span>
-                        <span class="alloc-legend-pct">${pctStr}</span>
-                    </div>
-                    <div class="alloc-legend-meta">
-                        <div class="alloc-bar">
-                            <i style="width:${Math.min(100, pct)}%;background:${r.grad}"></i>
-                            ${tgt > 0 ? `<span class="alloc-bar-target" style="left:${tgt}%"></span>` : ''}
-                        </div>
-                    </div>
-                    <div class="alloc-legend-detail">
-                        <span class="alloc-legend-amt">${amtStr}</span>
-                        ${deltaStr ? `<span class="alloc-legend-foot">${deltaStr}</span>` : ''}
-                    </div>
+                return `<button type="button" class="alloc-legend-row${active}${dim}" data-key="${escapeHtml(r.key)}" data-idx="${idx}" onclick="focusAllocSegment(${idx})">
+                    <span class="alloc-legend-swatch" style="background:${r.grad}"></span>
+                    <span class="alloc-legend-name">${escapeHtml(r.name)}</span>
+                    <span class="alloc-legend-pct">${pctStr}</span>
+                    ${deltaStr ? `<span class="alloc-legend-foot">${escapeHtml(deltaStr)}</span>` : ''}
                 </button>`;
             }).join('');
 
@@ -5866,9 +6759,24 @@
             }
 
             renderCharts(gV, sV, cV, inc);
+            if (typeof renderSalary === 'function') renderSalary();
             if (currentView === 'overview') setTimeout(resizeOverviewCharts, 40);
+            if (currentView === 'backtest' && btPack) paintBacktest(btPack);
             refreshCodeSelects();
             if (typeof syncDivAlerts === 'function') syncDivAlerts();
+            pushMacStatus();
+        }
+
+        function pushMacStatus() {
+            if (!window.macShell || typeof window.macShell.setStatus !== 'function') return;
+            const worth = document.getElementById('total-all-worth');
+            const gold = document.getElementById('gold-price-unit');
+            const perf = document.getElementById('total-all-perf');
+            window.macShell.setStatus({
+                worth: worth ? worth.textContent : '',
+                gold: gold ? gold.textContent : '',
+                perf: perf ? perf.textContent : ''
+            });
         }
 
         let trendChartObj, allocChartObj;
@@ -5978,7 +6886,7 @@
                     el.style.fontSize = size + 'rem';
                 }
             };
-            fit(v, 1.2, 0.62);
+            fit(v, 1.45, 0.9);
             fit(s, 0.62, 0.48);
         }
         function setAllocCenter(label, valueHtml, sub) {
@@ -6203,8 +7111,9 @@
             const detail = allocStockView === 'each' && stocks.length > 1;
             const slices = [];
             if (detail) {
+                const pastels = ['#F4B6AE', '#A8D8B9', '#A9C6F2', '#DCC8F5', '#F6C7D8', '#B7E0D8', '#F8CFA8', '#C9D6F5'];
                 stocks.forEach((x, i) => {
-                    const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
+                    const color = pastels[i % pastels.length];
                     slices.push({
                         key: 'code:' + x.code,
                         name: x.code,
@@ -6214,8 +7123,8 @@
                         cost: x.cost,
                         shares: x.shares,
                         stockShare: stockTotal > 0 ? x.worth / stockTotal : 0,
-                        colors: pair,
-                        grad: 'linear-gradient(90deg, ' + pair[1] + ', ' + pair[0] + ')',
+                        colors: [color, color],
+                        grad: color,
                         cls: 'c-stock'
                     });
                 });
@@ -6225,8 +7134,8 @@
                     name: t('label.stock'),
                     kind: 'stock',
                     worth: sV,
-                    colors: ['#4c8dff', '#8eb6ff'],
-                    grad: 'linear-gradient(90deg, #2f6fe6, #4c8dff)',
+                    colors: ['#A9C6F2', '#A9C6F2'],
+                    grad: '#A9C6F2',
                     cls: 'c-stock'
                 });
             }
@@ -6236,8 +7145,8 @@
                     name: t('label.gold'),
                     kind: 'gold',
                     worth: gV,
-                    colors: ['#ffb020', '#ffe08a'],
-                    grad: 'linear-gradient(90deg, #e09400, #ffb020)',
+                    colors: ['#F6E3A1', '#F6E3A1'],
+                    grad: '#F6E3A1',
                     cls: 'c-gold'
                 });
             }
@@ -6247,8 +7156,8 @@
                     name: '收藏',
                     kind: 'coll',
                     worth: cV,
-                    colors: ['#d70015', '#ff375f'],
-                    grad: 'linear-gradient(90deg, #d70015, #ff375f)',
+                    colors: ['#F4B6AE', '#F4B6AE'],
+                    grad: '#F4B6AE',
                     cls: ''
                 });
             }
@@ -6271,7 +7180,7 @@
             if (sub) {
                 sub.textContent = detailOn
                     ? '各股占淨值，加總就是股票占比'
-                    : '點股票或切到細項，可看各股占比';
+                    : '點區塊看明細，點股票可看各股占比';
             }
             const vs = document.getElementById('alloc-vs-label');
             if (vs) vs.classList.toggle('hidden', !!detailOn);
@@ -6362,6 +7271,7 @@
             return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
         }
         function renderTrendMinis(labels, items, fmtTickDate, chartMotion) {
+            const macLook = document.documentElement.classList.contains('mac-shell');
             destroyTrendMinis();
             const host = document.getElementById('trend-minis');
             if (!host) return;
@@ -6400,10 +7310,12 @@
                 return '<article class="trend-mini">' +
                     '<div class="trend-mini-head"><span class="trend-mini-name" style="color:' + item.color + '">' + escapeHtml(item.name) + '</span>' +
                     '<span class="trend-mini-pnl ' + tone + '">' + escapeHtml(pctTxt) + '</span></div>' +
-                    '<div class="trend-mini-meta">現值 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) +
-                    ' · 本金 ' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) +
-                    ' · 收益 ' + escapeHtml(trendMoneyText(gain)) + '</div>' +
-                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + item.color + '"><i class="is-dash"></i>本金</span></div>' +
+                    '<ul class="trend-mini-meta">' +
+                    '<li><span class="k">現值</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) + '</span></li>' +
+                    '<li><span class="k">本金</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) + '</span></li>' +
+                    '<li><span class="k">收益</span><span class="v ' + tone + '">' + escapeHtml(trendMoneyText(gain)) + '</span></li>' +
+                    '</ul>' +
+                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + (macLook ? '#ff9f0a' : item.color) + '"><i class="is-dash"></i>本金</span></div>' +
                     '<div class="trend-mini-plot"><canvas id="trend-mini-' + i + '"></canvas></div>' +
                     '</article>';
             }).join('');
@@ -6419,18 +7331,20 @@
                                 label: TREND_WORTH,
                                 data: item.worth,
                                 borderColor: item.color,
-                                backgroundColor: item.color,
-                                borderWidth: 2.2,
+                                backgroundColor: macLook
+                                    ? (c) => trendAreaGradient(c.chart.ctx, c.chart.chartArea, item.color + '66', item.color + '00')
+                                    : item.color,
+                                borderWidth: macLook ? 2 : 2.2,
                                 pointRadius: 0,
                                 pointHoverRadius: 4,
                                 tension: 0.42,
-                                fill: false
+                                fill: macLook
                             },
                             {
                                 label: TREND_COST,
                                 data: item.cost,
-                                borderColor: item.color,
-                                backgroundColor: item.color,
+                                borderColor: macLook ? 'rgba(255, 159, 10, 0.9)' : item.color,
+                                backgroundColor: macLook ? 'rgba(255, 159, 10, 0.9)' : item.color,
                                 borderWidth: 1.6,
                                 borderDash: [4, 3],
                                 pointRadius: 0,
@@ -6501,7 +7415,7 @@
                                     font: { size: 10 },
                                     callback: (v) => fmtMiniMoneyTick(v)
                                 },
-                                grid: { color: 'rgba(150, 180, 255, 0.12)' },
+                                grid: { color: (document.documentElement.classList.contains('mac-shell') ? 'rgba(255,255,255,0.06)' : 'rgba(150, 180, 255, 0.12)') },
                                 border: { display: false }
                             }
                         },
@@ -6511,9 +7425,102 @@
                 trendMiniCharts.push(chart);
             });
             requestAnimationFrame(() => {
+                fitTrendMinisCols();
                 trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
             });
+            ensureTrendMinisObserver();
         }
+        let trendMinisObserver = null;
+        function trendMiniHeadCramped(head) {
+            if (!head) return false;
+            const name = head.querySelector('.trend-mini-name');
+            const pnl = head.querySelector('.trend-mini-pnl');
+            if (!name || !pnl) return head.scrollWidth > head.clientWidth + 1;
+            const gap = parseFloat(getComputedStyle(head).columnGap || getComputedStyle(head).gap) || 0;
+            const need = name.scrollWidth + pnl.scrollWidth + gap;
+            return need > head.clientWidth + 1 || name.scrollWidth > name.clientWidth + 1;
+        }
+        function fitTrendMinisCols() {
+            const host = document.getElementById('trend-minis');
+            if (!host || host.classList.contains('hidden')) return;
+            const cards = host.querySelectorAll('.trend-mini');
+            if (!cards.length) {
+                host.classList.remove('is-one-col');
+                return;
+            }
+            const wasOne = host.classList.contains('is-one-col');
+            host.classList.remove('is-one-col');
+            void host.offsetWidth;
+            let cramped = false;
+            host.querySelectorAll('.trend-mini-head').forEach((head) => {
+                if (trendMiniHeadCramped(head)) cramped = true;
+            });
+            host.classList.toggle('is-one-col', cramped);
+            if (wasOne !== cramped) {
+                requestAnimationFrame(() => {
+                    trendMiniCharts.forEach((chart) => { try { chart.resize(); } catch (e) {} });
+                });
+            }
+        }
+        function ensureTrendMinisObserver() {
+            const host = document.getElementById('trend-minis');
+            if (!host || typeof ResizeObserver === 'undefined') return;
+            if (trendMinisObserver) return;
+            let ticking = false;
+            trendMinisObserver = new ResizeObserver(() => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    ticking = false;
+                    fitTrendMinisCols();
+                });
+            });
+            trendMinisObserver.observe(host);
+        }
+        const allocSliceLabelPlugin = {
+            id: 'allocSliceLabels',
+            afterDatasetsDraw(chart) {
+                const meta = chart.getDatasetMeta(0);
+                const ds = chart.data.datasets && chart.data.datasets[0];
+                if (!meta || !ds || !meta.data) return;
+                const labels = chart.data.labels || [];
+                if (!labels.length || labels[0] === t('chart.noItem')) return;
+                const values = ds.data.map((n) => Number(n) || 0);
+                const total = values.reduce((sum, n) => sum + n, 0);
+                if (total <= 0) return;
+                const shown = values.filter((n) => n > 0).length;
+                const ctx = chart.ctx;
+                const light = document.documentElement.dataset.theme === 'light';
+                ctx.save();
+                ctx.textBaseline = 'middle';
+                meta.data.forEach((arc, i) => {
+                    if (!arc || arc.circumference < 0.12) return;
+                    const pct = values[i] / total * 100;
+                    if (pct < (shown > 5 ? 7 : 3.5)) return;
+                    const ang = (arc.startAngle + arc.endAngle) / 2;
+                    const cos = Math.cos(ang);
+                    const sin = Math.sin(ang);
+                    let x = arc.x + cos * (arc.outerRadius + 14);
+                    const y = arc.y + sin * (arc.outerRadius + 14);
+                    const align = cos > 0.3 ? 'left' : (cos < -0.3 ? 'right' : 'center');
+                    if (align === 'left') x += 2;
+                    if (align === 'right') x -= 2;
+                    const pctText = isPrivacyMode ? '****' : ((pct >= 99.95 ? '100' : pct.toFixed(1)) + '%');
+                    ctx.textAlign = align;
+                    ctx.fillStyle = light ? '#1c2433' : '#f4f7ff';
+                    ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                    ctx.fillText(String(labels[i] || ''), x, y - 8);
+                    ctx.fillStyle = light ? '#5c6b84' : '#9eb4dc';
+                    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                    ctx.fillText(pctText, x, y + 8);
+                });
+                ctx.restore();
+            }
+        };
+        if (typeof Chart !== 'undefined' && Chart.registry.plugins.get('allocAura')) {
+            Chart.unregister(Chart.registry.plugins.get('allocAura'));
+        }
+        if (typeof Chart !== 'undefined' && !Chart.registry.plugins.get('allocSliceLabels')) Chart.register(allocSliceLabelPlugin);
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
                 gV, sV, cV, inc, p: !!isPrivacyMode,
@@ -6581,37 +7588,33 @@
             syncAllocDetail();
 
             allocChartObj = new Chart(ctxA, {
-                type: 'doughnut',
+                type: 'pie',
                 data: {
                     labels: alUse,
                     datasets: [{
                         data: adUse,
                         backgroundColor: (context) => {
-                            const chart = context.chart;
-                            const { ctx, chartArea } = chart;
-                            if (!chartArea || !acPairs.length) return 'rgba(148, 163, 184, 0.4)';
                             const i = context.dataIndex;
-                            if (alUse[0] === t('chart.noItem')) return 'rgba(148, 163, 184, 0.35)';
-                            const pair = acPairs[i] || ['#94a3b8', '#cbd5e1'];
-                            if (allocFocusIndex != null && allocFocusIndex !== i) {
-                                return 'rgba(148, 163, 184, 0.16)';
-                            }
-                            return makeAllocGradient(ctx, chartArea, pair[0], pair[1]);
+                            if (!acPairs.length || alUse[0] === t('chart.noItem')) return '#E6EAF2';
+                            if (allocFocusIndex != null && allocFocusIndex !== i) return 'rgba(198, 206, 220, 0.45)';
+                            const pair = acPairs[i] || ['#E6EAF2', '#E6EAF2'];
+                            return pair[0];
                         },
-                        borderColor: chartGap(),
-                        borderWidth: ad.length > 1 ? 4 : 0,
-                        hoverBorderWidth: ad.length > 1 ? 4 : 0,
-                        borderRadius: 12,
+                        borderColor: 'transparent',
+                        borderWidth: 0,
+                        hoverBorderWidth: 0,
+                        borderRadius: ad.length > 1 ? 16 : 0,
+                        borderAlign: 'center',
                         hoverOffset: 6,
-                        spacing: ad.length > 1 ? 3 : 0
+                        spacing: ad.length > 1 ? 5 : 0
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '76%',
+                    cutout: 0,
                     rotation: -90,
-                    layout: { padding: 4 },
+                    layout: { padding: 42 },
                     onClick: (evt, elements) => {
                         if (!elements.length || alUse[0] === t('chart.noItem')) {
                             resetAllocCenter();
@@ -6668,8 +7671,8 @@
                     },
                     animation: {
                         animateRotate: chartMotion > 0,
-                        duration: chartMotion,
-                        easing: 'easeOutQuart'
+                        duration: chartMotion > 0 ? 700 : 0,
+                        easing: 'easeOutCubic'
                     }
                 }
             });
@@ -6784,24 +7787,31 @@
                 pointHoverBorderColor: '#070b18',
                 pointStyle: 'circle'
             };
+            const macLook = document.documentElement.classList.contains('mac-shell');
             const trendDatasets = [
                 {
                     ...lineBase,
                     label: TREND_WORTH,
                     data: worthData,
-                    borderColor: '#5ce1ff',
-                    borderWidth: 3,
+                    borderColor: macLook ? '#30d158' : '#5ce1ff',
+                    borderWidth: macLook ? 2 : 3,
                     fill: true,
-                    pointHoverBackgroundColor: '#5ce1ff',
-                    backgroundColor: (c) => trendAreaGradient(c.chart.ctx, c.chart.chartArea, 'rgba(92, 225, 255, 0.22)', 'rgba(92, 225, 255, 0)')
+                    pointHoverBackgroundColor: macLook ? '#30d158' : '#5ce1ff',
+                    backgroundColor: (c) => trendAreaGradient(
+                        c.chart.ctx,
+                        c.chart.chartArea,
+                        macLook ? 'rgba(48, 209, 88, 0.38)' : 'rgba(92, 225, 255, 0.22)',
+                        macLook ? 'rgba(48, 209, 88, 0)' : 'rgba(92, 225, 255, 0)'
+                    )
                 },
                 {
                     ...lineBase,
                     label: TREND_COST,
                     data: tData,
-                    borderColor: '#3ddc84',
-                    borderWidth: 2.4,
-                    pointHoverBackgroundColor: '#3ddc84'
+                    borderColor: macLook ? 'rgba(255, 159, 10, 0.9)' : '#3ddc84',
+                    borderWidth: macLook ? 1.6 : 2.4,
+                    borderDash: macLook ? [5, 4] : undefined,
+                    pointHoverBackgroundColor: macLook ? '#ff9f0a' : '#3ddc84'
                 }
             ];
             resetTrendReadout();
@@ -6877,7 +7887,7 @@
                                     return 'NT$' + Math.round(Number(v) || 0).toLocaleString('zh-TW');
                                 }
                             },
-                            grid: { color: 'rgba(150, 180, 255, 0.12)', drawBorder: false },
+                            grid: { color: (document.documentElement.classList.contains('mac-shell') ? 'rgba(255,255,255,0.06)' : 'rgba(150, 180, 255, 0.12)'), drawBorder: false },
                             border: { display: false },
                             afterFit: (scale) => { scale.width = Math.max(scale.width, 88); }
                         }
@@ -7146,7 +8156,8 @@
                 stockSells, goldSells, collSells,
                 prices: marketPrices, priceMeta, includeFlags, allocTargets, assetEnabled: { stock: assetEnabled('stock'), gold: assetEnabled('gold') },
                 stockCodes: collectStockCodes(),
-                goldBuyPricesByDate
+                goldBuyPricesByDate,
+                salary: salaryRecs
             };
         }
         function exportAllData() {
@@ -7208,6 +8219,12 @@
                     n++;
                 });
                 if (n > 0) touched = true;
+            }
+            if (Array.isArray(data.salary)) {
+                salaryRecs = data.salary;
+                salaryEditId = '';
+                salaryChartSig = '';
+                touched = true;
             }
             if (!touched) {
                 alert('找不到可還原的資料欄位，請確認為本系統匯出的備份檔。');
@@ -7520,15 +8537,1227 @@
                 } catch (e) {}
             });
         }
+        let btPack = null;
+        let btChart = null;
+        let btToken = 0;
+        const btPriceCache = {};
+        let btChartMode = 'gain';
+        function btMoney(n) {
+            if (isPrivacyMode) return '****';
+            const v = Math.round(Number(n) || 0);
+            const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+            return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
+        }
+        function btAmount(n) {
+            if (isPrivacyMode) return '****';
+            return 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
+        }
+        function setBacktestChart(mode) {
+            btChartMode = mode === 'worth' ? 'worth' : 'gain';
+            if (btPack) paintBacktest(btPack);
+        }
+        function btSig() {
+            const inc = activeInc();
+            return JSON.stringify({
+                s: stockRecs.map(r => [r.date, r.code, r.shares, r.cost, r.dividend, r.type]),
+                g: goldRecs.map(r => [r.date, r.weight, r.unit, r.cost]),
+                ss: stockSells.map(s => [s.date, s.code, s.qty, s.qtyUnit, s.buyCost]),
+                gs: goldSells.map(s => [s.date, s.weight, s.unit, s.buyCost]),
+                stock: !!inc.stockWorth,
+                gold: !!inc.goldWorth,
+                v: 2
+            });
+        }
+        function btTakeSlices(snap, need, measure) {
+            const rows = (snap || []).slice().sort((a, b) => {
+                const da = normDay(a.date), db = normDay(b.date);
+                if (da === db) return 0;
+                return da < db ? -1 : 1;
+            });
+            const out = [];
+            let left = need;
+            rows.forEach(lot => {
+                if (left <= 1e-9) return;
+                const size = measure(lot);
+                if (!(size > 0)) return;
+                const take = Math.min(size, left);
+                out.push({ lot, take, ratio: take / size });
+                left -= take;
+            });
+            return out;
+        }
+        function btStockModel() {
+            const lots = [];
+            const sells = [];
+            stockRecs.forEach(r => {
+                if ((r.type || 'buy') === 'cash_div') return;
+                const shares = num(r.shares);
+                const date = normDay(r.date);
+                if (!(shares > 1e-9) || !date) return;
+                lots.push({ code: stripTwStockCode(r.code), date, shares, cost: netHoldingCashCost(r) });
+            });
+            stockSells.forEach(s => {
+                const code = stripTwStockCode(s.code);
+                const date = normDay(s.date);
+                const shares = stockQtyToShares(s.qty, s.qtyUnit || 'share');
+                if (!code || !date || !(shares > 0)) return;
+                const snap = Array.isArray(s.deductSnap) ? s.deductSnap : null;
+                sells.push({ code, date, shares, profit: sellProfit(s), replay: !!snap });
+                if (!snap) return;
+                btTakeSlices(snap, shares, lot => num(lot.shares)).forEach(slice => {
+                    const d = normDay(slice.lot.date);
+                    if (!d) return;
+                    lots.push({
+                        code,
+                        date: d,
+                        shares: slice.take,
+                        cost: netHoldingCashCost(slice.lot) * slice.ratio
+                    });
+                });
+            });
+            lots.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            sells.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            return { lots, sells };
+        }
+        function btGoldModel() {
+            const lots = [];
+            const sells = [];
+            goldRecs.forEach(r => {
+                const grams = goldToGrams(r.weight, r.unit);
+                const date = normDay(r.date);
+                if (!(grams > 1e-9) || !date) return;
+                lots.push({ date, grams, cost: num(r.cost) });
+            });
+            goldSells.forEach(s => {
+                const grams = goldToGrams(s.weight, s.unit);
+                const date = normDay(s.date);
+                if (!date || !(grams > 0)) return;
+                const snap = Array.isArray(s.deductSnap) ? s.deductSnap : null;
+                sells.push({ date, grams, profit: sellProfit(s), replay: !!snap });
+                if (!snap) return;
+                btTakeSlices(snap, grams, lot => goldToGrams(lot.weight, lot.unit)).forEach(slice => {
+                    const d = normDay(slice.lot.date);
+                    if (!d) return;
+                    lots.push({ date: d, grams: slice.take, cost: num(slice.lot.cost) * slice.ratio });
+                });
+            });
+            lots.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            sells.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+            return { lots, sells };
+        }
+        function btFifoTake(open, code, qty, key) {
+            let need = qty;
+            open.forEach(lot => {
+                if (need <= 1e-9) return;
+                if (code && lot.code !== code) return;
+                const have = lot[key];
+                if (!(have > 0)) return;
+                const take = Math.min(have, need);
+                const ratio = take / have;
+                lot[key] = have - take;
+                lot.cost *= (1 - ratio);
+                need -= take;
+            });
+        }
+        function btEachDay(start, end) {
+            const out = [];
+            const d = new Date(String(start) + 'T12:00:00');
+            const last = new Date(String(end) + 'T12:00:00');
+            if (isNaN(d.getTime()) || isNaN(last.getTime())) return out;
+            while (d <= last) {
+                out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+                d.setDate(d.getDate() + 1);
+            }
+            return out;
+        }
+        function btForward(map, dates) {
+            const out = {};
+            let last = null;
+            dates.forEach(d => {
+                if (map && map[d] > 0) last = map[d];
+                if (last > 0) out[d] = last;
+            });
+            return out;
+        }
+        function btLivePoint() {
+            const inc = activeInc();
+            const by = {};
+            const worthBy = {};
+            let total = 0;
+            let worth = 0;
+            if (inc.stockWorth) {
+                stockRecs.forEach(r => {
+                    if ((r.type || 'buy') === 'cash_div') return;
+                    const shares = num(r.shares);
+                    if (!(shares > 1e-9)) return;
+                    const code = stripTwStockCode(r.code);
+                    const px = num(marketPrices[r.code] || marketPrices[code] || r.buyPrice);
+                    const value = px > 0 ? shares * px : netHoldingCashCost(r);
+                    by[code] = (by[code] || 0) + (value - netHoldingCashCost(r));
+                    worthBy[code] = (worthBy[code] || 0) + value;
+                    total += value - netHoldingCashCost(r);
+                    worth += value;
+                });
+                stockSells.forEach(s => {
+                    const code = stripTwStockCode(s.code);
+                    if (!code) return;
+                    const p = sellProfit(s);
+                    by[code] = (by[code] || 0) + p;
+                    total += p;
+                });
+            }
+            if (inc.goldWorth) {
+                const gpx = currentGoldTwdPerGram();
+                let gain = 0;
+                let held = 0;
+                goldRecs.forEach(r => {
+                    const grams = goldToGrams(r.weight, r.unit);
+                    if (!(grams > 1e-9)) return;
+                    const value = gpx > 0 ? grams * gpx : num(r.cost);
+                    gain += value - num(r.cost);
+                    held += value;
+                });
+                goldSells.forEach(s => { gain += sellProfit(s); });
+                if (held > 0 || gain !== 0) {
+                    by['黃金'] = gain;
+                    worthBy['黃金'] = held;
+                    total += gain;
+                    worth += held;
+                }
+            }
+            return { date: localTodayISO(), total, by, worth, worthBy };
+        }
+        function btBuildPoints(dates, stockPx, goldG, models) {
+            const openS = [];
+            const openG = [];
+            const realized = {};
+            let si = 0, ssi = 0, gi = 0, gsi = 0;
+            const stock = models.stock;
+            const gold = models.gold;
+            return dates.map(day => {
+                while (si < stock.lots.length && stock.lots[si].date <= day) openS.push({ ...stock.lots[si++] });
+                while (ssi < stock.sells.length && stock.sells[ssi].date <= day) {
+                    const ev = stock.sells[ssi++];
+                    if (ev.replay) btFifoTake(openS, ev.code, ev.shares, 'shares');
+                    realized[ev.code] = (realized[ev.code] || 0) + ev.profit;
+                }
+                while (gi < gold.lots.length && gold.lots[gi].date <= day) openG.push({ ...gold.lots[gi++] });
+                while (gsi < gold.sells.length && gold.sells[gsi].date <= day) {
+                    const ev = gold.sells[gsi++];
+                    if (ev.replay) btFifoTake(openG, '', ev.grams, 'grams');
+                    realized['黃金'] = (realized['黃金'] || 0) + ev.profit;
+                }
+                const by = {};
+                const worthBy = {};
+                let total = 0;
+                let worth = 0;
+                openS.forEach(lot => {
+                    if (!(lot.shares > 1e-6)) return;
+                    const px = stockPx[lot.code] && stockPx[lot.code][day];
+                    const value = px > 0 ? lot.shares * px : lot.cost;
+                    by[lot.code] = (by[lot.code] || 0) + (value - lot.cost);
+                    worthBy[lot.code] = (worthBy[lot.code] || 0) + value;
+                });
+                if (gold.lots.length || gold.sells.length) {
+                    let unreal = 0;
+                    let heldWorth = 0;
+                    let held = false;
+                    openG.forEach(lot => {
+                        if (!(lot.grams > 1e-6)) return;
+                        held = true;
+                        const px = goldG[day];
+                        const value = px > 0 ? lot.grams * px : lot.cost;
+                        unreal += value - lot.cost;
+                        heldWorth += value;
+                    });
+                    if (held || realized['黃金']) by['黃金'] = unreal;
+                    if (held) worthBy['黃金'] = heldWorth;
+                }
+                Object.keys(realized).forEach(name => {
+                    by[name] = (by[name] || 0) + realized[name];
+                });
+                Object.keys(by).forEach(name => { total += by[name]; });
+                Object.keys(worthBy).forEach(name => { worth += worthBy[name]; });
+                return { date: day, total, by: { ...by }, worth, worthBy: { ...worthBy } };
+            });
+        }
+        async function btLoadStockCloses(code, start) {
+            const key = code + ':' + start;
+            const hit = btPriceCache[key];
+            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
+            const rows = await fetchFinMindDataset('TaiwanStockPrice', code, start);
+            const map = {};
+            rows.forEach(r => {
+                const d = normDay(r.date);
+                const p = Number(r.close);
+                if (d && p > 0) map[d] = p;
+            });
+            btPriceCache[key] = { at: Date.now(), map };
+            return map;
+        }
+        async function btLoadGoldUsd(start) {
+            const key = 'paxg:' + start;
+            const hit = btPriceCache[key];
+            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
+            const map = {};
+            let cursor = new Date(start + 'T00:00:00').getTime();
+            for (let i = 0; i < 8; i++) {
+                const res = await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=1d&startTime=' + cursor + '&limit=1000');
+                if (!res.ok) throw new Error('金價 HTTP ' + res.status);
+                const rows = await res.json();
+                if (!Array.isArray(rows) || !rows.length) break;
+                rows.forEach(k => {
+                    const dt = new Date(k[0]);
+                    const d = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+                    const p = Number(k[4]);
+                    if (d && p > 0) map[d] = p;
+                });
+                if (rows.length < 1000) break;
+                cursor = rows[rows.length - 1][0] + 1;
+            }
+            btPriceCache[key] = { at: Date.now(), map };
+            return map;
+        }
+        async function btLoadFx(start, end) {
+            const key = 'fx:' + start + ':' + end;
+            const hit = btPriceCache[key];
+            if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
+            const url = 'https://api.frankfurter.dev/v2/rates?base=USD&quotes=TWD&from=' + start + '&to=' + end;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('匯率 HTTP ' + res.status);
+            const data = await res.json();
+            const map = {};
+            if (Array.isArray(data)) {
+                data.forEach(row => {
+                    const d = normDay(row && row.date);
+                    const v = Number(row && row.rate);
+                    if (d && v > 0) map[d] = v;
+                });
+            }
+            if (Object.keys(map).length) btPriceCache[key] = { at: Date.now(), map };
+            return map;
+        }
+        function paintBacktest(pack) {
+            const today = btLivePoint();
+            const history = (pack.points || []).filter(p => p.date < today.date && p.by && Object.keys(p.by).length);
+            const points = history.concat([today]);
+            const peak = points.reduce((best, p) => (p.total > best.total + 0.5 ? p : best), points[0] || today);
+            const worthPeak = points.reduce((best, p) => ((Number(p.worth) || 0) > (Number(best.worth) || 0) + 0.5 ? p : best), points[0] || today);
+            const gap = today.total - peak.total;
+            const atPeak = Math.abs(gap) < 1;
+            const worthNow = Number(today.worth) || 0;
+            const worthHigh = Number(worthPeak.worth) || 0;
+            const worthGap = worthNow - worthHigh;
+            const worthAtPeak = Math.abs(worthGap) < 1;
+            const paintKpi = (id, text, val, signed) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text;
+                el.classList.remove('c-gain', 'c-drop');
+                if (signed && text !== '持平') el.classList.add(pnlCls(val));
+            };
+            paintKpi('bt-today', btMoney(today.total), today.total, true);
+            paintKpi('bt-peak', btMoney(peak.total), peak.total, true);
+            paintKpi('bt-gap', atPeak ? '持平' : btMoney(gap), gap, !atPeak);
+            paintKpi('bt-worth-today', btAmount(worthNow), worthNow, false);
+            paintKpi('bt-worth-peak', btAmount(worthHigh), worthHigh, false);
+            paintKpi('bt-worth-gap', worthAtPeak ? '持平' : btMoney(worthGap), worthGap, !worthAtPeak);
+            const peakDate = document.getElementById('bt-peak-date');
+            const gapSub = document.getElementById('bt-gap-sub');
+            const worthPeakDate = document.getElementById('bt-worth-peak-date');
+            const worthGapSub = document.getElementById('bt-worth-gap-sub');
+            if (peakDate) peakDate.textContent = atPeak ? '當日就是最高' : (fmtDivDate(peak.date) + ' 的收盤');
+            if (gapSub) {
+                if (atPeak) gapSub.textContent = '目前站在歷史最高';
+                else if (peak.total > 0) gapSub.textContent = '相當於高點的 ' + Math.round(today.total / peak.total * 100) + '%';
+                else gapSub.textContent = '高點仍未獲利';
+            }
+            if (worthPeakDate) worthPeakDate.textContent = worthAtPeak ? '當日就是最高' : (fmtDivDate(worthPeak.date) + ' 的收盤');
+            if (worthGapSub) {
+                if (worthAtPeak) worthGapSub.textContent = '目前站在歷史最高總額';
+                else if (worthHigh > 0) worthGapSub.textContent = '相當於高點的 ' + Math.round(worthNow / worthHigh * 100) + '%';
+                else worthGapSub.textContent = '尚無總額';
+            }
+            const names = [];
+            const seen = {};
+            points.forEach(p => Object.keys(p.by || {}).forEach(name => {
+                if (seen[name]) return;
+                seen[name] = true;
+                names.push(name);
+            }));
+            names.sort((a, b) => (a === '黃金') - (b === '黃金') || a.localeCompare(b, 'en'));
+            const btShortDate = (iso) => {
+                const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+                if (!m) return '—';
+                const md = Number(m[2]) + '/' + Number(m[3]);
+                return m[1] === String(new Date().getFullYear()) ? md : (m[1].slice(2) + '/' + md);
+            };
+            const btBest = (pick) => {
+                let best = null;
+                points.forEach(p => {
+                    const v = Number(pick(p)) || 0;
+                    if (!best || v > best.total + 0.5) best = { date: p.date, total: v };
+                });
+                return best || { date: today.date, total: 0 };
+            };
+            const btShare = (now, high) => {
+                if (!(high > 0)) return null;
+                if (Math.abs(now - high) < 1) return { pct: 100, text: '100%' };
+                const pct = Math.round(now / high * 100);
+                if (pct < 0) return { pct: 0, text: '轉虧', loss: true };
+                return { pct, text: pct + '%' };
+            };
+            const btBar = (share) => {
+                if (!share) return '<span class="bt-date">—</span>';
+                const w = Math.max(0, Math.min(100, share.pct));
+                return '<span class="bt-meter"><i style="--w:' + w + '%"></i><b class="' + (share.loss ? 'c-drop' : '') + '">' + share.text + '</b></span>';
+            };
+            const btRow = (name, now, best, amount, isTotal) => {
+                const diff = now - best.total;
+                const here = Math.abs(diff) < 1;
+                const level = amount ? btAmount : btMoney;
+                return '<tr class="' + (isTotal ? 'is-total' : '') + '">' +
+                    '<td>' + escapeHtml(name) + '</td>' +
+                    '<td class="' + (amount ? '' : pnlCls(now)) + '">' + level(now) + '</td>' +
+                    '<td>' + level(best.total) + '</td>' +
+                    '<td class="bt-date">' + (here ? '今天' : (best.total > 0 ? btShortDate(best.date) : '—')) + '</td>' +
+                    '<td class="' + (here ? '' : pnlCls(diff)) + '">' + (here ? '已在高點' : btMoney(diff)) + '</td>' +
+                    '<td>' + btBar(btShare(now, best.total)) + '</td>' +
+                    '</tr>';
+            };
+            const btBoard = (title, hint, rows, worth) => {
+                return '<section class="bt-board' + (worth ? ' is-worth' : '') + '">' +
+                    '<h4>' + title + '</h4>' +
+                    '<p class="bt-hint">' + hint + '</p>' +
+                    '<div class="bt-table-wrap"><table class="bt-table"><thead><tr>' +
+                    '<th>標的</th><th>今天</th><th>歷史最高</th><th>日期</th><th>還差</th><th>佔高點</th>' +
+                    '</tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+            };
+            const list = document.getElementById('bt-list');
+            if (list) {
+                const gainRows = btRow('合計', today.total, { date: peak.date, total: peak.total }, false, true) +
+                    names.map(name => btRow(name, Number(today.by && today.by[name]) || 0, btBest(p => p.by && p.by[name]), false, false)).join('');
+                const worthRows = btRow('合計', worthNow, { date: worthPeak.date, total: worthHigh }, true, true) +
+                    names.map(name => btRow(name, Number(today.worthBy && today.worthBy[name]) || 0, btBest(p => p.worthBy && p.worthBy[name]), true, false)).join('');
+                list.innerHTML = btBoard('獲利', '今天對上這段期間的最高。100% 表示還在最高，轉虧表示已從獲利變成虧損。', gainRows, false) +
+                    btBoard('總額', '今天的持倉市值，對上曾經到過的最高市值。', worthRows, true);
+            }
+            const status = document.getElementById('bt-status');
+            if (status) status.textContent = pack.note || '';
+            const canvas = document.getElementById('bt-chart');
+            if (!canvas || !points.length) return;
+            const markDate = btChartMode === 'worth' ? worthPeak.date : peak.date;
+            const shown = points.length <= 420 ? points : points.filter((p, i) => i % Math.ceil(points.length / 360) === 0 || p.date === peak.date || p.date === worthPeak.date || i === points.length - 1);
+            const light = document.documentElement.dataset.theme === 'light';
+            const ink = light ? '#5b6478' : '#9aafd4';
+            const gainBtn = document.getElementById('bt-mode-gain');
+            const worthBtn = document.getElementById('bt-mode-worth');
+            if (gainBtn) gainBtn.classList.toggle('is-on', btChartMode !== 'worth');
+            if (worthBtn) worthBtn.classList.toggle('is-on', btChartMode === 'worth');
+            const series = btChartMode === 'worth'
+                ? { label: '總額', values: shown.map(p => Math.round(Number(p.worth) || 0)), high: Math.round(worthHigh), color: light ? '#d97706' : '#ffb020', fill: light ? 'rgba(217, 119, 6, 0.1)' : 'rgba(255, 176, 32, 0.14)' }
+                : { label: '獲利', values: shown.map(p => Math.round(p.total)), high: Math.round(peak.total), color: light ? '#2563eb' : '#7eb6ff', fill: light ? 'rgba(37, 99, 235, 0.08)' : 'rgba(126, 182, 255, 0.12)' };
+            const tip = btChartMode === 'worth' ? btAmount : btMoney;
+            if (btChart) { btChart.destroy(); btChart = null; }
+            btChart = new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: shown.map(p => p.date),
+                    datasets: [
+                        {
+                            label: series.label,
+                            data: series.values,
+                            borderColor: series.color,
+                            backgroundColor: series.fill,
+                            borderWidth: 2,
+                            pointRadius: shown.map(p => p.date === markDate ? 4 : 0),
+                            pointBackgroundColor: '#f59e0b',
+                            tension: 0.28,
+                            fill: true
+                        },
+                        {
+                            label: '歷史最高',
+                            data: shown.map(() => series.high),
+                            borderColor: '#f59e0b',
+                            borderDash: [5, 4],
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { labels: { color: ink, boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: items => fmtDivDate(items[0] && items[0].label),
+                                label: item => item.dataset.label + ' ' + tip(item.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: ink, maxTicksLimit: 6, callback: function(value) { return fmtDivDate(this.getLabelForValue(value)).slice(2); } }, grid: { display: false } },
+                        y: { ticks: { color: ink, callback: v => tip(v) }, grid: { color: light ? 'rgba(28,36,51,0.06)' : 'rgba(255,255,255,0.06)' } }
+                    }
+                }
+            });
+        }
+        async function runBacktest(force) {
+            const status = document.getElementById('bt-status');
+            const inc = activeInc();
+            const stock = inc.stockWorth ? btStockModel() : { lots: [], sells: [] };
+            const gold = inc.goldWorth ? btGoldModel() : { lots: [], sells: [] };
+            if (!stock.lots.length && !stock.sells.length && !gold.lots.length && !gold.sells.length) {
+                btPack = { points: [], note: '尚無持倉，登帳後才能回測。' };
+                paintBacktest(btPack);
+                return;
+            }
+            const sig = btSig();
+            if (!force && btPack && btPack.sig === sig && btPack.points && btPack.points.length) {
+                paintBacktest(btPack);
+                return;
+            }
+            const dates = [];
+            stock.lots.forEach(l => dates.push(l.date));
+            gold.lots.forEach(l => dates.push(l.date));
+            const start = dates.filter(Boolean).sort()[0];
+            const today = localTodayISO();
+            if (!start) {
+                btPack = { points: [], note: '持倉沒有日期，無法回測。' };
+                paintBacktest(btPack);
+                return;
+            }
+            const token = ++btToken;
+            if (status) status.textContent = '正在抓每日收盤價…';
+            const notes = [];
+            const stockPx = {};
+            const codes = [...new Set(stock.lots.map(l => l.code).concat(stock.sells.map(s => s.code)))].filter(Boolean);
+            await Promise.all(codes.map(async code => {
+                try {
+                    const raw = await btLoadStockCloses(code, start);
+                    if (!Object.keys(raw).length) notes.push(code + ' 沒有收盤價');
+                } catch (e) {
+                    notes.push(code + ' 收盤價抓取失敗');
+                }
+            }));
+            if (token !== btToken) return;
+            codes.forEach(code => {
+                const hit = btPriceCache[code + ':' + start];
+                stockPx[code] = btForward(hit && hit.map, btEachDay(start, today));
+            });
+            let goldG = {};
+            if (gold.lots.length || gold.sells.length) {
+                try {
+                    const usd = await btLoadGoldUsd(start);
+                    let fx = {};
+                    try { fx = await btLoadFx(start, today); }
+                    catch (e) { notes.push('歷史匯率抓取失敗，黃金改用目前匯率'); }
+                    if (!Object.keys(fx).length && rateUSD > 0) {
+                        notes.push('黃金歷史匯率改用目前匯率');
+                        fx = {};
+                        btEachDay(start, today).forEach(d => { fx[d] = rateUSD; });
+                    }
+                    const days = btEachDay(start, today);
+                    const usdFill = btForward(usd, days);
+                    const fxFill = btForward(fx, days);
+                    days.forEach(d => {
+                        if (usdFill[d] > 0 && fxFill[d] > 0) goldG[d] = (usdFill[d] / 31.1035) * fxFill[d];
+                    });
+                    if (!Object.keys(usd).length) notes.push('黃金收盤價抓取失敗');
+                } catch (e) {
+                    notes.push('黃金收盤價抓取失敗');
+                }
+            }
+            if (token !== btToken) return;
+            const points = btBuildPoints(btEachDay(start, today), stockPx, goldG, { stock, gold });
+            const note = (notes.length ? notes.join('。') + '。' : '') + '自 ' + fmtDivDate(start) + ' 起，以每日收盤回測；當日改用目前報價。';
+            btPack = { sig, points, note };
+            paintBacktest(btPack);
+        }
+        function salaryOptNum(v) {
+            if (v === '' || v == null) return null;
+            const n = Number(v);
+            return isFinite(n) ? n : null;
+        }
+        function salaryMonthsOf(rec) {
+            const src = rec && Array.isArray(rec.months) ? rec.months : [];
+            const months = [];
+            for (let i = 0; i < 12; i++) months.push(salaryOptNum(src[i]));
+            return months;
+        }
+        function salaryList() {
+            return salaryRecs.map((r, i) => {
+                if (!r || typeof r !== 'object') return null;
+                const year = parseInt(r.year, 10);
+                if (!year) return null;
+                if (!r.id) r.id = 'sal-' + year + '-' + i;
+                return {
+                    id: String(r.id),
+                    ori: i,
+                    year: year,
+                    base: salaryOptNum(r.base),
+                    months: salaryMonthsOf(r),
+                    perfAvg: salaryOptNum(r.perfAvg),
+                    yearBonus: salaryOptNum(r.yearBonus),
+                    opsBonus: salaryOptNum(r.opsBonus)
+                };
+            }).filter(Boolean).sort((a, b) => a.year - b.year || a.ori - b.ori);
+        }
+        function salaryPerfInfo(rec) {
+            const filled = (rec.months || []).filter(v => v != null);
+            if (filled.length) {
+                const sum = filled.reduce((a, b) => a + b, 0);
+                return { value: sum / filled.length, note: filled.length + ' 個月' };
+            }
+            if (rec.perfAvg != null) return { value: rec.perfAvg, note: '手填' };
+            return { value: null, note: '' };
+        }
+        function salaryRaiseOf(rec, prev) {
+            if (!prev || prev.base == null || rec.base == null) return null;
+            return rec.base - prev.base;
+        }
+        function salaryRaisePct(raise, base) {
+            if (raise == null || !(base > 0)) return null;
+            return raise / base * 100;
+        }
+        function salaryAnnual(rec) {
+            if (!rec || (rec.base == null && rec.yearBonus == null && rec.opsBonus == null)) return null;
+            return (rec.base || 0) * 12 + (rec.yearBonus || 0) + (rec.opsBonus || 0);
+        }
+        function fmtSalaryPct(p) {
+            if (p == null || !isFinite(p)) return '—';
+            if (isPrivacyMode) return '****';
+            return (Math.round(p * 10) / 10).toFixed(1) + '%';
+        }
+        function fmtSalaryPerf(n) {
+            if (n == null || !isFinite(n)) return '—';
+            if (isPrivacyMode) return '****';
+            return (Math.round(n * 1000) / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+        }
+        function fmtSalaryMoney(v) {
+            if (v == null || !isFinite(Number(v))) return '<span class="text-faint">—</span>';
+            return fNum(Number(v));
+        }
+        function saveSalaryRecs() {
+            try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) {}
+        }
+        function ensureSalaryMonths() {
+            if (salaryMonthEditorReady) return;
+            const pick = document.getElementById('sal-month-pick');
+            if (!pick) return;
+            pick.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = (i + 1) + '月';
+                pick.appendChild(opt);
+            }
+            salaryMonthEditorReady = true;
+            if (!salaryMonthDraft || salaryMonthDraft.length !== 12) salaryMonthDraft = Array(12).fill(null);
+            if (!salaryBonusDraft) salaryBonusDraft = { year: null, ops: null };
+            syncSalaryMonthEditor();
+            syncSalaryBonusEditor();
+        }
+        function salaryFormMonths() {
+            return salaryMonthDraft.map(v => (v == null || v === '') ? '' : String(v));
+        }
+        function salaryMonthLabel(i) {
+            return (i + 1) + '月';
+        }
+        function salaryMonthFmt(n) {
+            return (Math.round(n * 1000) / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+        }
+        function currentSalaryMonthIndex() {
+            const pick = document.getElementById('sal-month-pick');
+            const i = pick ? parseInt(pick.value, 10) : 0;
+            return (i >= 0 && i < 12) ? i : 0;
+        }
+        function onSalaryMonthPick() {
+            const i = currentSalaryMonthIndex();
+            const val = document.getElementById('sal-month-val');
+            if (val) val.value = salaryMonthDraft[i] == null ? '' : salaryMonthDraft[i];
+            renderSalaryMonthFilled();
+            if (val) val.focus();
+        }
+        function salaryFormYear() {
+            const year = parseInt((document.getElementById('sal-year') || {}).value, 10);
+            if (!year || year < 1 || year > 300) return 0;
+            return year;
+        }
+        function salaryTargetRec(year, create) {
+            let rec = salaryRecs.find(r => parseInt(r && r.year, 10) === year);
+            if (!rec && salaryEditId) rec = salaryRecs.find(r => String(r && r.id) === String(salaryEditId));
+            if (!rec && create) {
+                rec = {
+                    id: 'sal-' + Date.now().toString(36),
+                    year: year,
+                    base: null,
+                    months: Array(12).fill(null),
+                    perfAvg: null,
+                    yearBonus: null,
+                    opsBonus: null
+                };
+                salaryRecs.push(rec);
+            }
+            if (!rec) return null;
+            rec.year = year;
+            if (!Array.isArray(rec.months)) rec.months = Array(12).fill(null);
+            while (rec.months.length < 12) rec.months.push(null);
+            rec.months.length = 12;
+            return rec;
+        }
+        function commitSalaryPiece() {
+            const year = salaryFormYear();
+            if (!year) return false;
+            const rec = salaryTargetRec(year, true);
+            if (!rec) return false;
+            const baseInput = salaryOptNum((document.getElementById('sal-base') || {}).value);
+            if (baseInput > 0) rec.base = baseInput;
+            for (let i = 0; i < 12; i++) {
+                if (!salaryTouchedMonths[i]) continue;
+                const n = salaryMonthDraft[i];
+                rec.months[i] = (n == null || n === '' || !isFinite(Number(n))) ? null : Number(n);
+            }
+            if (salaryTouchedBonus.year) rec.yearBonus = salaryBonusDraft.year == null ? null : Number(salaryBonusDraft.year);
+            if (salaryTouchedBonus.ops) rec.opsBonus = salaryBonusDraft.ops == null ? null : Number(salaryBonusDraft.ops);
+            rec.perfAvg = null;
+            salaryEditId = String(rec.id);
+            salaryChartSig = '';
+            saveSalaryRecs();
+            renderSalary();
+            return true;
+        }
+        function applySalaryMonthVal() {
+            ensureSalaryMonths();
+            const i = currentSalaryMonthIndex();
+            const val = document.getElementById('sal-month-val');
+            const raw = val ? val.value.trim() : '';
+            if (raw === '') {
+                salaryMonthDraft[i] = null;
+            } else {
+                const n = Number(raw);
+                if (!isFinite(n)) {
+                    alert(salaryMonthLabel(i) + '的績效淨值不是數字。');
+                    return;
+                }
+                salaryMonthDraft[i] = n;
+            }
+            salaryTouchedMonths[i] = true;
+            const saved = commitSalaryPiece();
+            let next = -1;
+            for (let j = i + 1; j < 12; j++) {
+                if (salaryMonthDraft[j] == null) { next = j; break; }
+            }
+            if (next < 0) {
+                for (let j = 0; j < i; j++) {
+                    if (salaryMonthDraft[j] == null) { next = j; break; }
+                }
+            }
+            const pick = document.getElementById('sal-month-pick');
+            if (next >= 0 && pick) {
+                pick.value = String(next);
+                if (val) val.value = '';
+            } else if (val) {
+                val.value = salaryMonthDraft[i] == null ? '' : salaryMonthDraft[i];
+            }
+            syncSalaryPerfField();
+            const hint = document.getElementById('sal-perf-hint');
+            if (hint) {
+                hint.textContent = saved
+                    ? (salaryMonthLabel(i) + ' 已存進 ' + salaryFormYear() + ' 年，其他月份可以以後再補。')
+                    : '已記在表單上。先填民國年，再按寫入就會直接存。';
+            }
+            if (val) val.focus();
+        }
+        function selectSalaryMonth(i) {
+            ensureSalaryMonths();
+            const pick = document.getElementById('sal-month-pick');
+            if (pick) pick.value = String(i);
+            onSalaryMonthPick();
+        }
+        function clearSalaryMonth(i, ev) {
+            if (ev) ev.stopPropagation();
+            ensureSalaryMonths();
+            salaryMonthDraft[i] = null;
+            salaryTouchedMonths[i] = true;
+            if (currentSalaryMonthIndex() === i) {
+                const val = document.getElementById('sal-month-val');
+                if (val) val.value = '';
+            }
+            const saved = commitSalaryPiece();
+            syncSalaryPerfField();
+            const hint = document.getElementById('sal-perf-hint');
+            if (hint && saved) hint.textContent = salaryMonthLabel(i) + ' 已從 ' + salaryFormYear() + ' 年清掉。';
+        }
+        function renderSalaryMonthFilled() {
+            const host = document.getElementById('sal-month-filled');
+            if (!host) return;
+            const cur = currentSalaryMonthIndex();
+            const items = [];
+            for (let i = 0; i < 12; i++) {
+                if (salaryMonthDraft[i] == null) continue;
+                items.push({ i: i, v: salaryMonthDraft[i] });
+            }
+            if (!items.length) {
+                host.innerHTML = '<span class="sal-month-empty">還沒有寫入任何月份。</span>';
+                return;
+            }
+            host.innerHTML = items.map(it => {
+                const on = it.i === cur ? ' is-on' : '';
+                return '<div class="sal-month-chip' + on + '" role="button" tabindex="0" onclick="selectSalaryMonth(' + it.i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();selectSalaryMonth(' + it.i + ');}">'
+                    + salaryMonthLabel(it.i) + ' <span>' + salaryMonthFmt(it.v) + '</span>'
+                    + '<button type="button" aria-label="清除' + salaryMonthLabel(it.i) + '" onclick="clearSalaryMonth(' + it.i + ', event)">✕</button>'
+                    + '</div>';
+            }).join('');
+        }
+        function syncSalaryMonthEditor() {
+            ensureSalaryMonths();
+            const pick = document.getElementById('sal-month-pick');
+            const val = document.getElementById('sal-month-val');
+            let i = currentSalaryMonthIndex();
+            if (!salaryMonthDraft.some(v => v != null)) {
+                i = 0;
+                if (pick) pick.value = '0';
+            }
+            if (val) val.value = salaryMonthDraft[i] == null ? '' : salaryMonthDraft[i];
+            renderSalaryMonthFilled();
+        }
+        function syncSalaryPerfField() {
+            const avgEl = document.getElementById('sal-avg');
+            const hint = document.getElementById('sal-perf-hint');
+            const filled = salaryMonthDraft.filter(v => v != null && isFinite(v));
+            if (avgEl) {
+                if (!filled.length) avgEl.textContent = '—';
+                else {
+                    const avg = filled.reduce((a, b) => a + b, 0) / filled.length;
+                    avgEl.textContent = salaryMonthFmt(avg);
+                }
+            }
+            if (hint) hint.textContent = filled.length
+                ? ('已用 ' + filled.length + ' 個月份計算平均。可以只存其中一個月。')
+                : '選一個月、填淨值，按寫入就會直接存。空白月份不計入平均。';
+            renderSalaryMonthFilled();
+            refreshSalaryPreview();
+        }
+        function salaryBonusLabel(kind) {
+            return kind === 'ops' ? '營運獎金' : '年終獎金';
+        }
+        function currentSalaryBonusKind() {
+            const pick = document.getElementById('sal-bonus-pick');
+            return pick && pick.value === 'ops' ? 'ops' : 'year';
+        }
+        function onSalaryBonusPick() {
+            const kind = currentSalaryBonusKind();
+            const val = document.getElementById('sal-bonus-val');
+            if (val) val.value = salaryBonusDraft[kind] == null ? '' : salaryBonusDraft[kind];
+            renderSalaryBonusFilled();
+            if (val) val.focus();
+        }
+        function applySalaryBonusVal() {
+            const kind = currentSalaryBonusKind();
+            const val = document.getElementById('sal-bonus-val');
+            const raw = val ? val.value.trim() : '';
+            if (raw === '') {
+                salaryBonusDraft[kind] = null;
+            } else {
+                const n = Number(raw);
+                if (!isFinite(n)) {
+                    alert(salaryBonusLabel(kind) + '請填數字，或留空。');
+                    return;
+                }
+                salaryBonusDraft[kind] = n;
+            }
+            salaryTouchedBonus[kind] = true;
+            const saved = commitSalaryPiece();
+            const other = kind === 'year' ? 'ops' : 'year';
+            const pick = document.getElementById('sal-bonus-pick');
+            if (salaryBonusDraft[other] == null && pick) {
+                pick.value = other;
+                if (val) val.value = '';
+            } else if (val) {
+                val.value = salaryBonusDraft[kind] == null ? '' : salaryBonusDraft[kind];
+            }
+            renderSalaryBonusFilled();
+            const hint = document.getElementById('sal-bonus-hint');
+            if (hint) {
+                hint.textContent = saved
+                    ? (salaryBonusLabel(kind) + ' 已存進 ' + salaryFormYear() + ' 年，另一項可以以後再補。')
+                    : '已記在表單上。先填民國年，再按寫入就會直接存。';
+            }
+            if (val) val.focus();
+        }
+        function selectSalaryBonus(kind) {
+            const pick = document.getElementById('sal-bonus-pick');
+            if (pick) pick.value = kind === 'ops' ? 'ops' : 'year';
+            onSalaryBonusPick();
+        }
+        function clearSalaryBonus(kind, ev) {
+            if (ev) ev.stopPropagation();
+            salaryBonusDraft[kind] = null;
+            salaryTouchedBonus[kind] = true;
+            if (currentSalaryBonusKind() === kind) {
+                const val = document.getElementById('sal-bonus-val');
+                if (val) val.value = '';
+            }
+            const saved = commitSalaryPiece();
+            renderSalaryBonusFilled();
+            const hint = document.getElementById('sal-bonus-hint');
+            if (hint && saved) hint.textContent = salaryBonusLabel(kind) + ' 已從 ' + salaryFormYear() + ' 年清掉。';
+        }
+        function renderSalaryBonusFilled() {
+            const host = document.getElementById('sal-bonus-filled');
+            const hint = document.getElementById('sal-bonus-hint');
+            if (!host) return;
+            const cur = currentSalaryBonusKind();
+            const items = [];
+            if (salaryBonusDraft.year != null) items.push({ kind: 'year', v: salaryBonusDraft.year });
+            if (salaryBonusDraft.ops != null) items.push({ kind: 'ops', v: salaryBonusDraft.ops });
+            if (!items.length) {
+                host.innerHTML = '<span class="sal-month-empty">還沒有寫入獎金。</span>';
+                if (hint) hint.textContent = '選一項、填金額，按寫入就會直接存。';
+                return;
+            }
+            host.innerHTML = items.map(it => {
+                const on = it.kind === cur ? ' is-on' : '';
+                const shown = isPrivacyMode ? '****' : Math.round(it.v).toLocaleString('zh-TW');
+                return '<div class="sal-month-chip' + on + '" role="button" tabindex="0" onclick="selectSalaryBonus(\'' + it.kind + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();selectSalaryBonus(\'' + it.kind + '\');}">'
+                    + salaryBonusLabel(it.kind) + ' <span>' + shown + '</span>'
+                    + '<button type="button" aria-label="清除' + salaryBonusLabel(it.kind) + '" onclick="clearSalaryBonus(\'' + it.kind + '\', event)">✕</button>'
+                    + '</div>';
+            }).join('');
+            if (hint) hint.textContent = '已寫入 ' + items.length + ' 筆獎金。可再選另一項繼續填。';
+        }
+        function syncSalaryBonusEditor() {
+            const pick = document.getElementById('sal-bonus-pick');
+            const val = document.getElementById('sal-bonus-val');
+            let kind = currentSalaryBonusKind();
+            if (salaryBonusDraft.year == null && salaryBonusDraft.ops != null) kind = 'ops';
+            else if (salaryBonusDraft.year != null && salaryBonusDraft.ops == null) kind = 'year';
+            if (pick) pick.value = kind;
+            if (val) val.value = salaryBonusDraft[kind] == null ? '' : salaryBonusDraft[kind];
+            renderSalaryBonusFilled();
+        }
+        function refreshSalaryPreview() {
+            const el = document.getElementById('sal-preview');
+            if (!el) return;
+            const year = parseInt((document.getElementById('sal-year') || {}).value, 10);
+            const base = salaryOptNum((document.getElementById('sal-base') || {}).value);
+            if (!(base > 0)) {
+                el.textContent = '先填底薪。存檔後會跟上一年比較調薪與加薪幅度。';
+                return;
+            }
+            if (isPrivacyMode) {
+                el.textContent = '數值已隱藏。調薪＝今年底薪 − 上一年底薪，加薪幅度＝調薪 ÷ 當年底薪。';
+                return;
+            }
+            const rows = salaryList().filter(r => r.id !== salaryEditId && r.base != null);
+            const prev = rows.filter(r => !year || r.year < year).pop() || null;
+            if (!prev) {
+                el.textContent = '這是第一筆底薪，尚無調薪可比較。';
+                return;
+            }
+            const raise = base - prev.base;
+            const pct = salaryRaisePct(raise, base);
+            const sign = raise > 0 ? '+' : '';
+            el.textContent = '相對於 ' + prev.year + ' 年底薪 ' + Math.round(prev.base).toLocaleString('zh-TW')
+                + '：調薪 ' + sign + Math.round(raise).toLocaleString('zh-TW')
+                + '，加薪幅度 ' + fmtSalaryPct(pct) + '（調薪 ÷ 當年底薪）。';
+        }
+        function clearSalaryForm() {
+            salaryEditId = '';
+            const title = document.getElementById('sal-form-title');
+            const saveBtn = document.getElementById('sal-save');
+            if (title) title.textContent = '新增年度';
+            if (saveBtn) saveBtn.textContent = '儲存';
+            const year = document.getElementById('sal-year');
+            if (year) year.value = String(new Date().getFullYear() - 1911);
+            ['sal-base', 'sal-year-bonus', 'sal-ops-bonus'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            refreshSalaryPreview();
+        }
+        function editSalary(id) {
+            const rec = salaryList().find(r => r.id === id);
+            if (!rec) return;
+            salaryEditId = rec.id;
+            const title = document.getElementById('sal-form-title');
+            const saveBtn = document.getElementById('sal-save');
+            if (title) title.textContent = '編輯 ' + rec.year + ' 年';
+            if (saveBtn) saveBtn.textContent = '儲存';
+            document.getElementById('sal-year').value = rec.year;
+            document.getElementById('sal-base').value = rec.base == null ? '' : rec.base;
+            document.getElementById('sal-year-bonus').value = rec.yearBonus == null ? '' : rec.yearBonus;
+            document.getElementById('sal-ops-bonus').value = rec.opsBonus == null ? '' : rec.opsBonus;
+            refreshSalaryPreview();
+            const card = document.getElementById('sal-form-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function toggleSalaryMonths(id) {
+            salaryMonthOpen[id] = !salaryMonthOpen[id];
+            renderSalary();
+        }
+        function deleteSalary(id) {
+            const rec = salaryList().find(r => r.id === id);
+            if (!rec) return;
+            if (!confirm('刪除 ' + rec.year + ' 年的薪資紀錄？')) return;
+            salaryRecs = salaryRecs.filter(r => String(r && r.id) !== id);
+            if (salaryEditId === id) clearSalaryForm();
+            salaryChartSig = '';
+            saveSalaryRecs();
+            renderSalary();
+        }
+        function readOptionalSalaryMoney(id, label) {
+            const el = document.getElementById(id);
+            const raw = el ? el.value.trim() : '';
+            if (raw === '') return null;
+            const n = Number(raw);
+            if (!isFinite(n)) {
+                alert(label + '請填數字，或留空。');
+                return undefined;
+            }
+            return n;
+        }
+        function saveSalaryForm() {
+            const year = salaryFormYear();
+            if (!year) {
+                alert('請填民國年，例如 115。');
+                return;
+            }
+            const base = readOptionalSalaryMoney('sal-base', '底薪');
+            const yearBonus = readOptionalSalaryMoney('sal-year-bonus', '年終獎金');
+            const opsBonus = readOptionalSalaryMoney('sal-ops-bonus', '營運獎金');
+            if (base === undefined || yearBonus === undefined || opsBonus === undefined) return;
+            if (base == null && yearBonus == null && opsBonus == null) {
+                alert('至少填一項：底薪、年終獎金或營運獎金。');
+                return;
+            }
+            let rec = salaryRecs.find(r => parseInt(r && r.year, 10) === year);
+            const editing = !!salaryEditId && rec && String(rec.id) === String(salaryEditId);
+            if (!rec) {
+                rec = { id: 'sal-' + Date.now().toString(36), year: year, base: null, yearBonus: null, opsBonus: null };
+                salaryRecs.push(rec);
+            }
+            rec.year = year;
+            if (editing) {
+                rec.base = base;
+                rec.yearBonus = yearBonus;
+                rec.opsBonus = opsBonus;
+            } else {
+                if (base != null) rec.base = base;
+                if (yearBonus != null) rec.yearBonus = yearBonus;
+                if (opsBonus != null) rec.opsBonus = opsBonus;
+            }
+            delete rec.months;
+            rec.perfAvg = null;
+            salaryChartSig = '';
+            saveSalaryRecs();
+            clearSalaryForm();
+            renderSalary();
+        }
+        function renderSalaryChart(rows) {
+            const canvas = document.getElementById('salary-chart');
+            const wrap = document.getElementById('salary-chart-wrap');
+            const empty = document.getElementById('sal-chart-empty');
+            if (!canvas || !wrap) return;
+            const light = document.documentElement.dataset.theme === 'light';
+            const tick = light ? '#5c6b86' : '#8ea0c4';
+            const grid = light ? 'rgba(28, 36, 51, 0.08)' : 'rgba(130, 164, 255, 0.1)';
+            const sig = JSON.stringify(rows.map(r => [r.year, r.base, r.yearBonus, r.opsBonus])) + '|' + (light ? 'l' : 'd') + '|' + (isPrivacyMode ? 'p' : 'o');
+            wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
+            if (!rows.length) {
+                if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
+                salaryChartSig = '';
+                wrap.classList.add('hidden');
+                if (empty) empty.classList.remove('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            if (empty) empty.classList.add('hidden');
+            if (sig === salaryChartSig && salaryChart) return;
+            salaryChartSig = sig;
+            if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
+            salaryChart = new Chart(canvas, {
+                data: {
+                    labels: rows.map(r => String(r.year)),
+                    datasets: [
+                        { type: 'bar', label: '年終獎金', data: rows.map(r => r.yearBonus || 0), backgroundColor: 'rgba(255, 176, 32, 0.78)', stack: 'bonus', yAxisID: 'y1', borderRadius: 4 },
+                        { type: 'bar', label: '營運獎金', data: rows.map(r => r.opsBonus || 0), backgroundColor: 'rgba(62, 224, 176, 0.72)', stack: 'bonus', yAxisID: 'y1', borderRadius: 4 },
+                        { type: 'line', label: '底薪', data: rows.map(r => r.base || 0), borderColor: '#7aa2ff', backgroundColor: 'rgba(122, 162, 255, 0.16)', tension: 0.28, yAxisID: 'y', pointRadius: 3, pointBackgroundColor: '#7aa2ff', borderWidth: 2 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: tick, boxWidth: 10, font: { size: 11 } } } },
+                    scales: {
+                        x: { ticks: { color: tick }, grid: { color: grid } },
+                        y: { position: 'left', ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: '底薪', color: tick, font: { size: 11 } } },
+                        y1: { position: 'right', ticks: { color: tick }, grid: { drawOnChartArea: false }, title: { display: true, text: '獎金', color: tick, font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+        const K_SALARY_INIT = 'WV20_SALARY_INIT';
+        function salarySeedRows() {
+            const base = { 111: 40200, 112: 42700, 113: 48700, 114: 51000, 115: 53500 };
+            return [111, 112, 113, 114, 115].map(year => ({
+                id: 'sal-seed-' + year,
+                year: year,
+                base: base[year],
+                yearBonus: null,
+                opsBonus: null
+            }));
+        }
+        function forgetSalaryMonths() {
+            let changed = false;
+            salaryRecs.forEach(r => {
+                if (!r || typeof r !== 'object') return;
+                if (r.months != null || r.perfAvg != null) {
+                    delete r.months;
+                    r.perfAvg = null;
+                    changed = true;
+                }
+            });
+            if (changed) saveSalaryRecs();
+        }
+        function ensureSalarySeed() {
+            let flag = '';
+            try { flag = localStorage.getItem(K_SALARY_INIT) || ''; } catch (e) {}
+            if (flag === '2') return;
+            if (flag === '1' && !salaryRecs.length) return;
+            const have = {};
+            salaryRecs.forEach(r => {
+                const year = parseInt(r && r.year, 10);
+                if (year) have[year] = true;
+            });
+            let added = false;
+            salarySeedRows().forEach(row => {
+                if (have[row.year]) return;
+                salaryRecs.push(row);
+                added = true;
+            });
+            if (added) saveSalaryRecs();
+            try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
+        }
+        function renderSalary() {
+            if (!salaryUnlocked) return;
+            ensureSalarySeed();
+            forgetSalaryMonths();
+            const yearEl = document.getElementById('sal-year');
+            if (yearEl && !yearEl.dataset.ready) {
+                yearEl.dataset.ready = '1';
+                if (yearEl.value === '' && !salaryEditId) yearEl.value = String(new Date().getFullYear() - 1911);
+            }
+            const rows = salaryList();
+            const latest = rows.length ? rows[rows.length - 1] : null;
+            const prev = rows.length > 1 ? rows[rows.length - 2] : null;
+            const raise = latest ? salaryRaiseOf(latest, prev) : null;
+            const pct = latest ? salaryRaisePct(raise, latest.base) : null;
+            const yearLabel = latest ? ('民國 ' + latest.year + ' 年') : '尚無年度';
+            setText('sal-kpi-base', latest && latest.base != null ? fNum(latest.base) : '--');
+            setText('sal-kpi-base-sub', yearLabel);
+            setText('sal-kpi-raise', pct == null ? '--' : fmtSalaryPct(pct));
+            setText('sal-kpi-raise-sub', raise == null ? '調薪金額 ÷ 當年底薪' : ('調薪 ' + (isPrivacyMode ? '****' : ((raise > 0 ? '+' : '') + Math.round(raise).toLocaleString('zh-TW')))));
+            setText('sal-kpi-perf', latest && latest.yearBonus != null ? fNum(latest.yearBonus) : '--');
+            setText('sal-kpi-perf-sub', yearLabel);
+            setText('sal-kpi-bonus', latest && latest.opsBonus != null ? fNum(latest.opsBonus) : '--');
+            setText('sal-kpi-bonus-sub', yearLabel);
+            const body = document.getElementById('sal-list');
+            if (body) {
+                let html = '';
+                let sumYear = 0, sumOps = 0, anyYear = false, anyOps = false;
+                rows.forEach((rec, i) => {
+                    const prevRec = i > 0 ? rows[i - 1] : null;
+                    const diff = salaryRaiseOf(rec, prevRec);
+                    const rate = salaryRaisePct(diff, rec.base);
+                    if (rec.yearBonus != null) { sumYear += rec.yearBonus; anyYear = true; }
+                    if (rec.opsBonus != null) { sumOps += rec.opsBonus; anyOps = true; }
+                    const diffCls = diff == null ? '' : (diff >= 0 ? 'c-gain' : 'c-drop');
+                    const rateCls = rate == null ? '' : (rate >= 0 ? 'c-gain' : 'c-drop');
+                    const idArg = String(rec.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    html += '<tr>'
+                        + '<td class="sal-year-cell"><b>' + rec.year + '</b><span class="sal-ce">' + (rec.year + 1911) + '</span></td>'
+                        + '<td>' + fmtSalaryMoney(rec.base) + '</td>'
+                        + '<td class="' + diffCls + '">' + (diff == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(diff)) + '</td>'
+                        + '<td class="' + rateCls + '">' + fmtSalaryPct(rate) + '</td>'
+                        + '<td>' + fmtSalaryMoney(rec.yearBonus) + '</td>'
+                        + '<td>' + fmtSalaryMoney(rec.opsBonus) + '</td>'
+                        + '<td><div class="sal-ops"><button type="button" onclick="editSalary(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalary(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
+                        + '</tr>';
+                });
+                if (!rows.length) {
+                    html = '<tr><td colspan="7" class="text-center text-faint" style="text-align:center">還沒有年度紀錄。上方填一年後按儲存。</td></tr>';
+                } else {
+                    html += '<tr class="is-total"><td>合計</td><td colspan="3"><span class="text-faint">—</span></td>'
+                        + '<td>' + (anyYear ? fmtSalaryMoney(sumYear) : '<span class="text-faint">—</span>') + '</td>'
+                        + '<td>' + (anyOps ? fmtSalaryMoney(sumOps) : '<span class="text-faint">—</span>') + '</td><td></td></tr>';
+                }
+                body.innerHTML = html;
+            }
+            renderSalaryChart(rows);
+        }
+        function blankSalarySurface() {
+            ['sal-kpi-base', 'sal-kpi-raise', 'sal-kpi-perf', 'sal-kpi-bonus'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '--';
+            });
+            ['sal-kpi-base-sub', 'sal-kpi-raise-sub', 'sal-kpi-perf-sub', 'sal-kpi-bonus-sub'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '';
+            });
+            const body = document.getElementById('sal-list');
+            if (body) body.innerHTML = '';
+            const preview = document.getElementById('sal-preview');
+            if (preview) preview.textContent = '填底薪後會顯示跟上一年的調薪。';
+            if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
+            salaryChartSig = '';
+            const wrap = document.getElementById('salary-chart-wrap');
+            const empty = document.getElementById('sal-chart-empty');
+            if (wrap) wrap.classList.add('hidden');
+            if (empty) empty.classList.remove('hidden');
+        }
+        function lockSalary() {
+            salaryUnlocked = false;
+            const view = document.getElementById('view-salary');
+            if (view) view.classList.add('is-locked');
+            const inp = document.getElementById('sal-lock-input');
+            if (inp) inp.value = '';
+            try { clearSalaryForm(); } catch (e) {}
+            blankSalarySurface();
+        }
+        function submitSalaryUnlock() {
+            const inp = document.getElementById('sal-lock-input');
+            const input = inp ? inp.value : '';
+            if (input !== userPassword) {
+                alert('密碼錯誤！');
+                if (inp) { inp.value = ''; inp.focus(); }
+                return;
+            }
+            salaryUnlocked = true;
+            const view = document.getElementById('view-salary');
+            if (view) view.classList.remove('is-locked');
+            if (inp) inp.value = '';
+            salaryChartSig = '';
+            renderSalary();
+        }
         function switchView(t) {
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
             if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
-            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings') t = 'overview';
+            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings' && t !== 'backtest' && t !== 'salary') t = 'overview';
             currentView = t;
             document.body.dataset.view = t;
             const ov = document.getElementById('view-overview');
             if (ov) ov.classList.toggle('hidden', t !== 'overview');
+            const backtest = document.getElementById('view-backtest');
+            if (backtest) backtest.classList.toggle('hidden', t !== 'backtest');
+            const salary = document.getElementById('view-salary');
+            if (salary) salary.classList.toggle('hidden', t !== 'salary');
             const settings = document.getElementById('view-settings');
             if (settings) settings.classList.toggle('hidden', t !== 'settings');
             const stock = document.getElementById('section-stock');
@@ -7542,6 +9771,8 @@
             });
             const titles = {
                 overview: ['總覽', '圖表與持倉摘要'],
+                backtest: ['回測', '歷史最高獲利與當日相比'],
+                salary: ['薪資', '底薪、調薪與獎金'],
                 stock: ['股票', '持倉、賣出、彙總與股利'],
                 gold: ['黃金', '持倉與已實現損益'],
                 settings: ['設定', '系統與資料設定']
@@ -7554,7 +9785,22 @@
             if (t === 'settings') openSettingsModal();
             else closeSettingsModal();
             closeSidebar();
+            if (t === 'salary') {
+                if (!salaryUnlocked) {
+                    lockSalary();
+                    setTimeout(() => {
+                        const inp = document.getElementById('sal-lock-input');
+                        if (inp) inp.focus();
+                    }, 40);
+                } else {
+                    salaryChartSig = '';
+                    renderSalary();
+                }
+            } else if (salaryUnlocked) {
+                lockSalary();
+            }
             if (t === 'overview') setTimeout(resizeOverviewCharts, 40);
+            if (t === 'backtest') runBacktest(false);
         }
         function switchTab(t) { switchView(t); }
         function switchStockSub(mode) {
@@ -7627,8 +9873,8 @@
             if (lastDivCode) localStorage.setItem(K_DIV_LAST, lastDivCode);
             try { localStorage.setItem(K_DIV_CACHE, JSON.stringify(divHistoryCache)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_DIV_META, JSON.stringify(divFetchAt)); } catch (e) { /* quota */ }
+            try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) { /* quota */ }
         }
-
         async function fetchViaProxy(url) {
             const proxies = [
                 async (u) => {
@@ -8155,29 +10401,6 @@
             if (!(n > 0)) return '--';
             return Number(n).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
         }
-        function loadDivAlertState() {
-            const empty = { exDismissed: {}, paySeen: {}, payNotified: {} };
-            try {
-                const o = JSON.parse(localStorage.getItem(K_DIV_ALERT) || '{}');
-                if (!o || typeof o !== 'object' || Array.isArray(o)) return empty;
-                return {
-                    exDismissed: o.exDismissed && typeof o.exDismissed === 'object' ? o.exDismissed : {},
-                    paySeen: o.paySeen && typeof o.paySeen === 'object' ? o.paySeen : {},
-                    payNotified: o.payNotified && typeof o.payNotified === 'object' ? o.payNotified : {}
-                };
-            } catch (e) { return empty; }
-        }
-        function saveDivAlertState(state) {
-            const today = localTodayISO();
-            const cut = isoShift(today, -400);
-            ['exDismissed', 'paySeen', 'payNotified'].forEach(bucket => {
-                Object.keys(state[bucket] || {}).forEach(k => {
-                    const date = String(k).split('|')[1] || '';
-                    if (date && date < cut) delete state[bucket][k];
-                });
-            });
-            try { localStorage.setItem(K_DIV_ALERT, JSON.stringify(state)); } catch (e) {}
-        }
         function holdingTwShares() {
             const map = {};
             getHoldingSharesByCode().forEach(h => {
@@ -8190,22 +10413,80 @@
                 .sort((a, b) => a.localeCompare(b, 'zh-TW'))
                 .map(code => ({ code, shares: map[code] }));
         }
-        function sharesHeldBefore(code, isoDate) {
+        function cleanShares(n) {
+            const v = Math.round(Number(n || 0) * 10000) / 10000;
+            return Math.abs(v) < 1e-6 ? 0 : v;
+        }
+        function normDay(v) {
+            const m = String(v == null ? '' : v).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            if (!m) return '';
+            return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+        }
+        // 除息當天或之後的賣出，庫存已被先進先出扣掉，但那些股在除息前還在。只把從除息前批次扣走的部分加回。
+        function preExSoldBack(sell, cutoff) {
+            const qty = stockQtyToShares(sell.qty, sell.qtyUnit || 'share');
+            if (!(qty > 0)) return 0;
+            const snap = Array.isArray(sell.deductSnap) ? sell.deductSnap.slice() : null;
+            if (!snap) return qty;
+            snap.sort((a, b) => {
+                const da = normDay(a.date);
+                const db = normDay(b.date);
+                if (da === db) return 0;
+                return da < db ? -1 : 1;
+            });
+            let need = qty;
+            let fromPre = 0;
+            snap.forEach(lot => {
+                if (need <= 1e-9) return;
+                const sh = num(lot.shares);
+                if (!(sh > 0)) return;
+                const take = Math.min(sh, need);
+                const d = normDay(lot.date);
+                if (d && d < cutoff) fromPre += take;
+                need -= take;
+            });
+            return cleanShares(fromPre);
+        }
+        function sharePositionBefore(code, isoDate) {
             const c = stripTwStockCode(code);
-            let sh = 0;
+            const cutoff = normDay(isoDate);
+            let held = 0;
+            let latest = '';
             stockRecs.forEach(r => {
                 if (stripTwStockCode(r.code) !== c) return;
-                if (!r.date || String(r.date) >= isoDate) return;
-                sh += num(r.shares);
+                const d = normDay(r.date);
+                const sh = num(r.shares);
+                if (!(sh > 1e-9) || !d || !cutoff || d >= cutoff) return;
+                held += sh;
+                if (d > latest) latest = d;
             });
-            stockSells.forEach(r => {
-                if (stripTwStockCode(r.code) !== c) return;
-                if (!r.date || String(r.date) >= isoDate) return;
-                sh -= stockQtyToShares(r.qty, r.qtyUnit || 'share');
+            stockSells.forEach(s => {
+                if (stripTwStockCode(s.code) !== c) return;
+                const d = normDay(s.date);
+                if (!d || !cutoff || d < cutoff) return;
+                held += preExSoldBack(s, cutoff);
             });
-            return Math.max(0, sh);
+            held = cleanShares(held);
+            return { bought: held, sold: 0, entitled: held, latest };
         }
-        function divAlertKey(item) { return item.code + '|' + item.cashEx; }
+        function cachedStockPrice(code) {
+            const want = stripTwStockCode(code);
+            if (!want) return 0;
+            const keys = Object.keys(marketPrices || {});
+            for (let i = 0; i < keys.length; i++) {
+                if (stripTwStockCode(keys[i]) !== want) continue;
+                const p = num(marketPrices[keys[i]]);
+                if (p > 0) return p;
+            }
+            return 0;
+        }
+        function reinvestEstimate(amount, price) {
+            if (!(amount > 0) || !(price > 0)) return null;
+            const cash = Math.round(amount);
+            const shares = Math.floor((cash + 1e-6) / price);
+            const left = cleanShares(cash - shares * price);
+            return { cash, price, shares, left };
+        }
         function buildDivAlertsFromCache() {
             const today = localTodayISO();
             const month = today.slice(0, 7);
@@ -8218,8 +10499,14 @@
                     if (seen[key]) return;
                     seen[key] = true;
                     const exPassed = String(e.cashEx) <= today;
-                    const entitled = exPassed ? sharesHeldBefore(h.code, e.cashEx) : h.shares;
-                    const amount = entitled * num(e.cash);
+                    const pos = exPassed
+                        ? sharePositionBefore(h.code, e.cashEx)
+                        : { bought: h.shares, sold: 0, entitled: h.shares, latest: '' };
+                    const entitled = pos.entitled;
+                    const amountRaw = entitled * num(e.cash);
+                    const amount = Math.round(amountRaw);
+                    const reinvestPrice = cachedStockPrice(h.code);
+                    const reinvest = reinvestEstimate(amount, reinvestPrice);
                     const daysToPay = e.cashPay ? daysBetween(today, e.cashPay) : null;
                     const inMonth = String(e.cashEx).slice(0, 7) === month;
                     const paySoon = shouldRemindReinvest(e.cashPay, amount, today);
@@ -8234,8 +10521,15 @@
                         stock: num(e.stock),
                         stockEx: e.stockEx || '',
                         sharesNow: h.shares,
+                        sharesBought: pos.bought,
+                        sharesSold: pos.sold,
                         sharesEntitled: entitled,
+                        latestTrade: pos.latest || '',
+                        amountRaw,
                         amount,
+                        reinvestPrice,
+                        reinvestShares: reinvest ? reinvest.shares : null,
+                        reinvestLeft: reinvest ? reinvest.left : null,
                         inMonth,
                         paySoon,
                         daysToPay,
@@ -8269,7 +10563,51 @@
         }
         function shareCountText(n) {
             if (isPrivacyMode) return '****';
-            return Number(n || 0).toLocaleString('zh-TW');
+            const v = Number(n || 0);
+            const shown = Math.abs(v - Math.round(v)) < 1e-6 ? Math.round(v) : v;
+            return shown.toLocaleString('zh-TW', { maximumFractionDigits: 4 });
+        }
+        function fmtPx(n) {
+            if (isPrivacyMode) return '****';
+            return Number(n).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        }
+        function reinvestShareText(shares) {
+            if (isPrivacyMode) return '****';
+            const n = Math.max(0, Math.floor(Number(shares) || 0));
+            const lots = (n / 1000).toLocaleString('zh-TW', { maximumFractionDigits: 3 });
+            return shareCountText(n) + ' 股（' + lots + ' 張）';
+        }
+        function divAlertNote(item) {
+            const bits = [];
+            if (!item.exPassed) {
+                bits.push('除息日還沒到，先用目前持股估算。成交日早於除息日的都算，不是只算除息前一天。');
+            } else if (!(item.sharesEntitled > 0)) {
+                bits.push('除息日之前沒有持股，這一期可能領不到。');
+            } else {
+                const last = item.latestTrade ? fmtDivDate(item.latestTrade) : '';
+                let line = '可領股數是除息日 ' + fmtDivDate(item.cashEx) + ' 之前就持有的股數';
+                if (last) line += '，最近一筆算進去的成交是 ' + last;
+                line += '。早於除息日的買進都算，不是只算除息前一天。除息當天買進不算，當天賣出仍可領。';
+                bits.push(line);
+                if (Math.abs(num(item.sharesNow) - num(item.sharesEntitled)) > 1e-4) {
+                    bits.push('目前持股和可領股數不同，是因為除息日當天或之後還有買賣。');
+                }
+            }
+            const extra = [];
+            if (!isPrivacyMode && item.cash > 0 && item.sharesEntitled > 0 && Math.abs(num(item.amountRaw) - num(item.amount)) > 0.001) {
+                extra.push('金額四捨五入到元');
+            }
+            if (item.reinvestPrice > 0 && item.amount > 0) {
+                let line = '再投入依目前股價無條件捨去到整股，未扣手續費';
+                if (!isPrivacyMode && item.reinvestLeft >= 0.01) {
+                    line += '，剩下 NT$' + Number(item.reinvestLeft).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+                }
+                extra.push(line);
+            } else if (!(item.reinvestPrice > 0)) {
+                extra.push('還沒有目前股價，還不能算可買幾股');
+            }
+            if (extra.length) bits.push(extra.join('。') + '。');
+            return bits.join('');
         }
         function renderDivAlertChrome() {
             const btn = document.getElementById('div-alert-open');
@@ -8292,7 +10630,6 @@
             const title = document.getElementById('div-alert-title');
             const lead = document.getElementById('div-alert-lead');
             const list = document.getElementById('div-alert-list');
-            const notifyBtn = document.getElementById('div-alert-notify');
             if (!list) return;
             const payN = divAlertItems.filter(i => i.paySoon).length;
             if (title) title.textContent = payN ? '股利發放提醒' : '本月除息明細';
@@ -8306,16 +10643,17 @@
                 rows.push(['每股現金', fmtCashPerShare(item.cash) + (isPrivacyMode ? '' : ' 元')]);
                 if (item.stock > 0) rows.push(['股票股利', (isPrivacyMode ? '****' : item.stock.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')) + (isPrivacyMode ? '' : ' 股')]);
                 if (item.stockEx) rows.push(['除權日', fmtDivDateLong(item.stockEx)]);
-                rows.push(['估算股數', shareCountText(item.sharesEntitled) + (isPrivacyMode ? '' : ' 股')]);
+                rows.push(['可領股數', shareCountText(item.sharesEntitled) + (isPrivacyMode ? '' : ' 股')]);
+                if (item.exPassed && Math.abs(num(item.sharesNow) - num(item.sharesEntitled)) > 1e-4) {
+                    rows.push(['目前持股', shareCountText(item.sharesNow) + (isPrivacyMode ? '' : ' 股')]);
+                }
                 rows.push(['預估可領', item.amount > 0 ? fNum(item.amount) : (isPrivacyMode ? '****' : 'NT$0')]);
+                rows.push(['目前股價', item.reinvestPrice > 0 ? fmtPx(item.reinvestPrice) : '尚未更新']);
+                rows.push(['再投入可買', item.reinvestShares != null ? reinvestShareText(item.reinvestShares) : '有股價後才能算', true]);
                 rows.push(['發放日', item.cashPay ? (fmtDivDate(item.cashPay) + ' ' + weekdayZh(item.cashPay) + ' · ' + relDayLabel(item.cashPay)) : '尚未公告']);
                 if (!isPrivacyMode && item.beforeCash != null) rows.push(['除息前股價', Number(item.beforeCash).toFixed(2)]);
                 if (item.fillCash != null) rows.push(['填息天數', String(item.fillCash) + ' 天']);
-                const note = !item.exPassed
-                    ? '除息日還沒到，先用目前持股估算。'
-                    : (item.sharesEntitled > 0
-                        ? '股數是除息日前一日收盤時還留著的持股。當天買進不算，當天賣出仍可領。'
-                        : '除息日前沒有持股，這一期可能領不到。');
+                const note = divAlertNote(item);
                 const callout = item.paySoon
                     ? `<p class="div-alert-callout">${escHtml(payCalloutText(item))}</p>`
                     : '';
@@ -8325,16 +10663,12 @@
                         <span class="div-alert-tag">${item.paySoon ? '請再投入' : '本月除息'}</span>
                     </div>
                     ${callout}
-                    <dl class="div-alert-grid">${rows.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>
+                    <dl class="div-alert-grid">${rows.map(([k, v, emph]) => `<dt>${escHtml(k)}</dt><dd${emph ? ' class="is-emph"' : ''}>${escHtml(v)}</dd>`).join('')}</dl>
                     <p class="div-alert-note">${escHtml(note)}</p>
                 </article>`;
             }).join('');
-            if (notifyBtn) {
-                const canAsk = payN > 0 && typeof Notification !== 'undefined' && Notification.permission === 'default';
-                notifyBtn.classList.toggle('hidden', !canAsk);
-            }
         }
-        function openDivAlertModal(fromAuto) {
+        function openDivAlertModal() {
             if (!divAlertItems.length) return;
             renderDivAlertBody();
             const el = document.getElementById('div-alert-modal');
@@ -8342,7 +10676,6 @@
             el.classList.remove('hidden');
             el.classList.add('flex');
             divAlertModalOpen = true;
-            if (fromAuto) pushDivPayNotifications(divAlertItems, false);
         }
         function closeDivAlertModal() {
             const el = document.getElementById('div-alert-modal');
@@ -8351,37 +10684,6 @@
                 el.classList.remove('flex');
             }
             divAlertModalOpen = false;
-        }
-        function pushDivPayNotifications(items, force) {
-            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-            const state = loadDivAlertState();
-            const today = localTodayISO();
-            let changed = false;
-            (items || []).filter(i => i.paySoon).forEach(item => {
-                const k = divAlertKey(item);
-                if (!force && state.payNotified[k] === today) return;
-                const when = fmtDivDateLong(item.cashPay) + '（' + relDayLabel(item.cashPay) + '）';
-                const body = isPrivacyMode
-                    ? (item.code + ' 將於 ' + when + ' 發放股利，入帳後記得再投入。')
-                    : (item.code + ' 預計 ' + when + ' 發放 ' + fNum(item.amount) + '，入帳後記得再投入。');
-                try {
-                    const n = new Notification('股利發放提醒', { body, tag: 'div-pay-' + k });
-                    n.onclick = () => { window.focus(); openDivAlertModal(false); };
-                } catch (e) { console.warn(e); }
-                state.payNotified[k] = today;
-                changed = true;
-            });
-            if (changed) saveDivAlertState(state);
-        }
-        function enableDivPayNotify() {
-            if (typeof Notification === 'undefined') {
-                alert('這個瀏覽器不支援桌面通知，仍會在頁面裡提醒。');
-                return;
-            }
-            Notification.requestPermission().then(perm => {
-                if (perm === 'granted') pushDivPayNotifications(divAlertItems, true);
-                renderDivAlertBody();
-            }).catch(() => {});
         }
         function paintDivAlerts() {
             divAlertItems = buildDivAlertsFromCache();
@@ -8399,7 +10701,7 @@
             }
             if (gen !== divAlertScanGen) return;
             paintDivAlerts();
-            if (autoOpen && !divAlertModalOpen && divAlertItems.length) openDivAlertModal(true);
+            if (autoOpen && !divAlertModalOpen && divAlertItems.length) openDivAlertModal();
         }
         function syncDivAlerts() {
             paintDivAlerts();
@@ -8564,9 +10866,11 @@
         const FORMULA_BULB_SVG = '';
         let formulaAnchor = null;
         function chartInk() {
+            if (document.documentElement.classList.contains('mac-shell')) return '#8e8e93';
             return document.documentElement.dataset.theme === 'light' ? '#3d4d68' : '#d7e3fb';
         }
         function chartGap() {
+            if (document.documentElement.classList.contains('mac-shell')) return '#2c2c2e';
             return document.documentElement.dataset.theme === 'light' ? '#ffffff' : 'rgba(8, 14, 32, 0.95)';
         }
         function closeFormula() {
