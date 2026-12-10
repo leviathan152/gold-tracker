@@ -20,23 +20,14 @@ function loadIcon(name) {
 }
 
 function iconFor(item) {
-    if (item.mark === 'alert') return loadIcon(blinkOn ? 'trayAlert' : 'trayAlertDim');
+    if (item.mark === 'alert') return loadIcon(blinkOn ? 'trayDot' : 'trayDotDim');
     if (item.mark === 'gold') return loadIcon('trayGold');
-    if (item.mark === 'up') return loadIcon('trayUp');
-    if (item.mark === 'down') return loadIcon('trayDown');
+    if (item.mark === 'stock') return loadIcon('trayStock');
     return loadIcon('trayFlat');
 }
 
 function shownTitle(item) {
-    if (item.mark !== 'alert') return item.title;
-    return (blinkOn ? '● ' : '○ ') + item.title;
-}
-
-function markForPct(pct, privacy) {
-    if (privacy) return 'flat';
-    const n = Number(pct);
-    if (!Number.isFinite(n) || Math.abs(n) < 0.05) return 'flat';
-    return n > 0 ? 'up' : 'down';
+    return item.title;
 }
 
 function pctText(pct, privacy) {
@@ -172,7 +163,7 @@ function itemsFromStatus(status) {
         if (!code) return;
         items.push({
             id: 'stock:' + code,
-            mark: markForPct(row.pct, privacy),
+            mark: 'stock',
             title: code + ' ' + pctText(row.pct, privacy),
             tip: code + ' 獲利 ' + pctText(row.pct, privacy)
         });

@@ -81,25 +81,10 @@ def fill_tri(buf, w, h, pts, rgba):
             if (e0 >= 0 and e1 >= 0 and e2 >= 0) or (e0 <= 0 and e1 <= 0 and e2 <= 0):
                 put(buf, w, h, x, y, rgba)
 
-def arrow_icon(size, disc, up):
+def dot_icon(size, rgba, radius=4.6):
     buf = blank(size, size)
     s = size / 22
-    fill_circle(buf, size, size, size / 2, size / 2, 9.2 * s, disc)
-    white = (255, 255, 255, 255)
-    cx = size / 2
-    if up:
-        fill_tri(buf, size, size, [(cx, 4.2 * s), (cx - 5.2 * s, 12.2 * s), (cx + 5.2 * s, 12.2 * s)], white)
-        fill_round_rect(buf, size, size, int(cx - 1.7 * s), int(10.6 * s), int(cx + 1.7 * s), int(17.4 * s), max(1, int(s)), white)
-    else:
-        fill_tri(buf, size, size, [(cx, 17.6 * s), (cx - 5.2 * s, 9.6 * s), (cx + 5.2 * s, 9.6 * s)], white)
-        fill_round_rect(buf, size, size, int(cx - 1.7 * s), int(4.6 * s), int(cx + 1.7 * s), int(11.2 * s), max(1, int(s)), white)
-    return buf
-
-def flat_icon(size):
-    buf = blank(size, size)
-    s = size / 22
-    fill_circle(buf, size, size, size / 2, size / 2, 9.2 * s, (142, 142, 147, 255))
-    fill_round_rect(buf, size, size, int(5.2 * s), int(9.6 * s), int(16.8 * s), int(12.4 * s), max(1, int(1.2 * s)), (255, 255, 255, 255))
+    fill_circle(buf, size, size, size / 2, size / 2, radius * s, rgba)
     return buf
 
 def gold_icon(size):
@@ -107,14 +92,15 @@ def gold_icon(size):
     ingot(buf, size, size, (255, 196, 40, 255), size / 22)
     return buf
 
-def alert_icon(size, alpha):
+def stock_icon(size):
     buf = blank(size, size)
     s = size / 22
-    fill_circle(buf, size, size, size / 2, size / 2, 9.2 * s, (255, 149, 0, alpha))
-    white = (255, 255, 255, alpha)
-    cx = size / 2
-    fill_round_rect(buf, size, size, int(cx - 1.5 * s), int(4.4 * s), int(cx + 1.5 * s), int(13.2 * s), max(1, int(s)), white)
-    fill_circle(buf, size, size, cx, 16.4 * s, 1.55 * s, white)
+    color = (0, 122, 255, 255)
+    bottom = 15.6 * s
+    bars = [(4.6, 7.2), (9.2, 10.4), (13.8, 6.2)]
+    for x, height in bars:
+        top = bottom - height * s
+        fill_round_rect(buf, size, size, int(x * s), int(top), int((x + 3.2) * s), int(bottom), max(1, int(0.8 * s)), color)
     return buf
 
 def dock():
@@ -151,12 +137,11 @@ write_png(os.path.join(ROOT, 'trayTemplate.png'), 22, 22, tray(22))
 write_png(os.path.join(ROOT, 'trayTemplate@2x.png'), 44, 44, tray(44))
 write_png(os.path.join(ROOT, 'icon.png'), 512, 512, dock())
 pairs = {
-    'trayUp': lambda n: arrow_icon(n, (255, 59, 48, 255), True),
-    'trayDown': lambda n: arrow_icon(n, (48, 209, 88, 255), False),
-    'trayFlat': flat_icon,
+    'trayStock': stock_icon,
+    'trayFlat': lambda n: dot_icon(n, (142, 142, 147, 255), 4.2),
     'trayGold': gold_icon,
-    'trayAlert': lambda n: alert_icon(n, 255),
-    'trayAlertDim': lambda n: alert_icon(n, 90),
+    'trayDot': lambda n: dot_icon(n, (52, 199, 89, 255), 4.6),
+    'trayDotDim': lambda n: dot_icon(n, (52, 199, 89, 28), 4.6),
 }
 for name, draw in pairs.items():
     write_png(os.path.join(ROOT, name + '.png'), 22, 22, draw(22))
