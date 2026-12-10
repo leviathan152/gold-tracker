@@ -4614,36 +4614,6 @@
                             <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
                             <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
                         </div>
-                        <div class="mt-4 pt-4" style="border-top: 1px solid var(--line)">
-                            <p class="text-xs font-bold mb-1">Google 雲端硬碟</p>
-                            <p class="text-xs text-muted mb-3">持股、黃金、賣出、股價、設定與薪資存成你雲端硬碟裡的 gold-tracker.json。其他裝置貼上同一組用戶端 ID，用同一個 Google 帳號連接，就會載入這份檔。管理密碼不會上傳。股利年表由各裝置自己重抓。建立專案只是向 Google 登記這個網頁，免費，不用綁信用卡。</p>
-                            <details class="settings-fold mb-3">
-                                <summary>
-                                    <div class="settings-fold-title">
-                                        <span class="t">怎麼取得用戶端 ID</span>
-                                        <span class="d">每台裝置貼同一組</span>
-                                    </div>
-                                    <span class="settings-fold-chevron" aria-hidden="true"></span>
-                                </summary>
-                                <div class="settings-fold-body">
-                                    <ol class="text-xs text-muted" style="margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:0.35rem">
-                                        <li>到 Google Cloud 建立專案，並啟用 Google Drive API。這一步免費，不用綁信用卡；畫面若問要不要啟用結帳，可以跳過。</li>
-                                        <li>設定 OAuth 同意畫面。還在測試時，把你的 Gmail 加進測試使用者。</li>
-                                        <li>建立 OAuth 用戶端 ID，應用程式類型選「網頁應用程式」。</li>
-                                        <li>已授權的 JavaScript 來源填這個頁面的網址（含 https）。直接打開檔案無法登入。</li>
-                                        <li>把用戶端 ID 貼到下面。</li>
-                                    </ol>
-                                </div>
-                            </details>
-                            <label class="stat-label text-[10px]" for="gdrive-client-id">OAuth 用戶端 ID</label>
-                            <input type="text" id="gdrive-client-id" class="w-full mb-3" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false" onchange="rememberGdriveClientId()">
-                            <div class="flex flex-col sm:flex-row gap-3">
-                                <button type="button" id="gdrive-connect" onclick="connectGoogleDrive()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">連接並同步</button>
-                                <button type="button" id="gdrive-push" onclick="pushGoogleDrive(false)" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">上傳到雲端</button>
-                                <button type="button" id="gdrive-pull" onclick="pullGoogleDrive()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">從雲端載入</button>
-                            </div>
-                            <p id="gdrive-status" class="text-[11px] text-muted mt-3"></p>
-                        </div>
                         <details class="settings-fold mt-3" style="background: rgba(44,38,30),0.02)">
                             <summary>
                                 <div class="settings-fold-title">
@@ -4886,20 +4856,6 @@
         const DIV_STALE_MS = 12 * 60 * 60 * 1000;
         const K_WORTH_SNAP = 'WV20_WORTH_SNAP';
         const K_GREET_PX = 'WV20_GREET_PX';
-        const K_GDRIVE_ID = 'WV20_GDRIVE_CLIENT';
-        const K_GDRIVE_FILE = 'WV20_GDRIVE_FILE';
-        const K_DATA_REV = 'WV20_DATA_REV';
-        const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-        let gdriveToken = '';
-        let gdriveTokenClient = null;
-        let gdriveFileId = '';
-        let gdriveApplying = false;
-        let gdriveReady = false;
-        let gdriveBusy = false;
-        let gdrivePushing = false;
-        let gdrivePushQueued = false;
-        let gdriveSyncTimer = 0;
-        let gdriveScriptPromise = null;
         const I18N = {
                 'app.title': '資產管理',
                 'header.kicker': 'Portfolio',
@@ -5694,7 +5650,7 @@
                 } else fail++;
                 if (i < codes.length - 1) await new Promise(r => setTimeout(r, 250));
             }
-            saveAll({ sync: false });
+            saveAll();
             updateUI();
             if (selected) {
                 refreshCodeSelects({ market: selected });
@@ -8958,7 +8914,6 @@
         }
         function saveSalaryRecs() {
             try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) {}
-            noteLocalDataChange();
         }
         function ensureSalaryMonths() {
             if (salaryMonthEditorReady) return;
@@ -9672,7 +9627,7 @@
             document.getElementById('stock-cost-wrap').classList.toggle('hidden', isCash);
         }
 
-        function saveAll(opts) {
+        function saveAll() {
             localStorage.setItem(K_STK, JSON.stringify(stockRecs));
             localStorage.setItem(K_GLD, JSON.stringify(goldRecs));
             localStorage.setItem(K_COLL, JSON.stringify(collRecs));
@@ -9689,404 +9644,7 @@
             try { localStorage.setItem(K_DIV_CACHE, JSON.stringify(divHistoryCache)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_DIV_META, JSON.stringify(divFetchAt)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_SALARY, JSON.stringify(salaryRecs)); } catch (e) { /* quota */ }
-            if (!(opts && opts.sync === false)) noteLocalDataChange();
         }
-        function localDataRevision() {
-            try { return localStorage.getItem(K_DATA_REV) || ''; } catch (e) { return ''; }
-        }
-        function hasLocalUserData() {
-            return (stockRecs && stockRecs.length) || (goldRecs && goldRecs.length) || (collRecs && collRecs.length)
-                || (stockSells && stockSells.length) || (goldSells && goldSells.length) || (collSells && collSells.length)
-                || (salaryRecs && salaryRecs.length);
-        }
-        function noteLocalDataChange() {
-            if (gdriveApplying) return;
-            const rev = new Date().toISOString();
-            try { localStorage.setItem(K_DATA_REV, rev); } catch (e) {}
-            scheduleGdrivePush();
-        }
-        function gdriveSyncPlan(localRev, hasLocal, cloud) {
-            if (!cloud) return (hasLocal || localRev) ? 'upload' : 'empty';
-            const cloudRev = String(cloud.updatedAt || '');
-            if (!localRev && hasLocal) return 'ask';
-            if (!localRev || (cloudRev && cloudRev > localRev)) return 'download';
-            if (!cloudRev || localRev > cloudRev) return 'upload';
-            return 'same';
-        }
-        function fmtSyncTime(iso) {
-            if (!iso) return '';
-            const d = new Date(iso);
-            if (isNaN(d.getTime())) return '';
-            return '更新時間 ' + d.toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-        }
-        function setGdriveStatus(msg) {
-            const el = document.getElementById('gdrive-status');
-            if (el) el.textContent = msg || '';
-        }
-        function setGdriveBusy(on) {
-            gdriveBusy = on;
-            ['gdrive-connect', 'gdrive-push', 'gdrive-pull'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.disabled = on;
-                el.style.opacity = on ? '0.55' : '';
-            });
-        }
-        function gdriveFriendlyError(e) {
-            const raw = e && e.message ? e.message : String(e || '');
-            if (/origin|idpiframe|redirect_uri|not allowed/i.test(raw)) {
-                return '這個網址還沒加到 Google 用戶端的「已授權的 JavaScript 來源」。目前網址是 ' + location.origin + '。';
-            }
-            if (/popup_closed|access_denied/i.test(raw)) return '已取消 Google 登入。';
-            if (/popup_failed/i.test(raw)) return '瀏覽器擋住了登入視窗。請允許這個網站的彈出視窗後再試。';
-            if (/accessNotConfigured|has not been used|API has not been enabled|disabled/i.test(raw)) return '請到 Google Cloud 啟用 Google Drive API。';
-            return raw || 'Google 雲端硬碟連線失敗。';
-        }
-        function rememberGdriveClientId() {
-            const el = document.getElementById('gdrive-client-id');
-            const id = el ? el.value.trim() : '';
-            const prev = localStorage.getItem(K_GDRIVE_ID) || '';
-            if (id === prev) return;
-            if (id) localStorage.setItem(K_GDRIVE_ID, id);
-            else localStorage.removeItem(K_GDRIVE_ID);
-            gdriveToken = '';
-            gdriveTokenClient = null;
-            gdriveReady = false;
-            gdriveFileId = '';
-            try { localStorage.removeItem(K_GDRIVE_FILE); } catch (e) {}
-        }
-        function currentGdriveClientId() {
-            const el = document.getElementById('gdrive-client-id');
-            return (el && el.value ? el.value : (localStorage.getItem(K_GDRIVE_ID) || '')).trim();
-        }
-        function gdriveClientIdOk(id) {
-            return /^[0-9A-Za-z._-]+\.apps\.googleusercontent\.com$/.test(id || '');
-        }
-        function readGdriveClientId() {
-            const id = currentGdriveClientId();
-            if (!id) {
-                alert('請先貼上 OAuth 用戶端 ID。');
-                return '';
-            }
-            if (!gdriveClientIdOk(id)) {
-                alert('用戶端 ID 應以 .apps.googleusercontent.com 結尾。');
-                return '';
-            }
-            localStorage.setItem(K_GDRIVE_ID, id);
-            const el = document.getElementById('gdrive-client-id');
-            if (el) el.value = id;
-            return id;
-        }
-        function loadGsi() {
-            if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
-            if (gdriveScriptPromise) return gdriveScriptPromise;
-            gdriveScriptPromise = new Promise((resolve, reject) => {
-                const s = document.createElement('script');
-                s.src = 'https://accounts.google.com/gsi/client';
-                s.async = true;
-                s.onload = () => resolve();
-                s.onerror = () => {
-                    gdriveScriptPromise = null;
-                    reject(new Error('無法載入 Google 登入。'));
-                };
-                document.head.appendChild(s);
-            });
-            return gdriveScriptPromise;
-        }
-        let gdriveTokenOk = null;
-        let gdriveTokenFail = null;
-        function requestGdriveToken(silent) {
-            const id = silent ? currentGdriveClientId() : readGdriveClientId();
-            if (!gdriveClientIdOk(id)) {
-                return Promise.reject(new Error(silent ? '用戶端 ID 尚未設定。' : '請先貼上 OAuth 用戶端 ID。'));
-            }
-            if (!gdriveTokenClient || gdriveTokenClient._id !== id) {
-                gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-                    client_id: id,
-                    scope: GDRIVE_SCOPE,
-                    callback: (resp) => {
-                        if (resp && resp.access_token) {
-                            gdriveToken = resp.access_token;
-                            if (gdriveTokenOk) gdriveTokenOk(gdriveToken);
-                            return;
-                        }
-                        if (gdriveTokenFail) gdriveTokenFail(new Error((resp && resp.error) || '沒有取得 Google 授權。'));
-                    },
-                    error_callback: (err) => {
-                        if (gdriveTokenFail) gdriveTokenFail(new Error((err && (err.type || err.message)) || 'Google 授權失敗。'));
-                    }
-                });
-                gdriveTokenClient._id = id;
-            }
-            return new Promise((resolve, reject) => {
-                let settled = false;
-                gdriveTokenOk = (token) => {
-                    if (settled) return;
-                    settled = true;
-                    resolve(token);
-                };
-                gdriveTokenFail = (err) => {
-                    if (settled) return;
-                    settled = true;
-                    reject(err instanceof Error ? err : new Error(String(err)));
-                };
-                try {
-                    gdriveTokenClient.requestAccessToken(silent ? { prompt: '' } : {});
-                } catch (e) {
-                    gdriveTokenFail(e instanceof Error ? e : new Error(String(e)));
-                }
-            });
-        }
-        async function gdriveErrorText(res) {
-            try {
-                const data = await res.json();
-                const msg = data && data.error && (data.error.message || data.error.status);
-                if (msg) return String(msg);
-            } catch (e) {}
-            return 'Google 雲端硬碟回應 ' + res.status;
-        }
-        async function gdriveFetch(url, options) {
-            const headers = Object.assign({ Authorization: 'Bearer ' + gdriveToken }, (options && options.headers) || {});
-            const res = await fetch(url, Object.assign({}, options || {}, { headers }));
-            if (res.status === 401) {
-                gdriveToken = '';
-                throw new Error('授權過期，請再按一次「連接並同步」。');
-            }
-            return res;
-        }
-        async function gdriveFind(query) {
-            const url = 'https://www.googleapis.com/drive/v3/files?spaces=drive&pageSize=10&fields=files(id,name,modifiedTime,trashed)&q=' + encodeURIComponent(query);
-            const res = await gdriveFetch(url);
-            if (!res.ok) throw new Error(await gdriveErrorText(res));
-            const data = await res.json();
-            const files = ((data && data.files) || []).filter(f => f && f.id && !f.trashed);
-            files.sort((a, b) => String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || '')));
-            return files[0] ? files[0].id : '';
-        }
-        async function findGdriveFile() {
-            if (gdriveFileId) {
-                const res = await gdriveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(gdriveFileId) + '?fields=id,trashed');
-                if (res.ok) {
-                    const meta = await res.json();
-                    if (meta && meta.id && !meta.trashed) return meta.id;
-                }
-                gdriveFileId = '';
-                try { localStorage.removeItem(K_GDRIVE_FILE); } catch (e) {}
-            }
-            const id = await gdriveFind("appProperties has { key='app' and value='gold-tracker' } and trashed = false");
-            if (!id) return '';
-            gdriveFileId = id;
-            try { localStorage.setItem(K_GDRIVE_FILE, id); } catch (e) {}
-            return id;
-        }
-        function buildSyncPayload() {
-            const payload = buildExportPayload();
-            payload.updatedAt = localDataRevision() || new Date().toISOString();
-            payload.app = 'gold-tracker';
-            return payload;
-        }
-        async function uploadGdrivePayload(payload) {
-            const body = JSON.stringify(payload);
-            const id = await findGdriveFile();
-            if (!id) {
-                const meta = { name: 'gold-tracker.json', mimeType: 'application/json', appProperties: { app: 'gold-tracker' } };
-                const boundary = 'goldtracker' + Date.now();
-                const multipart = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
-                    + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n'
-                    + body + '\r\n--' + boundary + '--';
-                const res = await gdriveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'multipart/related; boundary=' + boundary },
-                    body: multipart
-                });
-                if (!res.ok) throw new Error(await gdriveErrorText(res));
-                const created = await res.json();
-                gdriveFileId = created.id || '';
-                if (gdriveFileId) {
-                    try { localStorage.setItem(K_GDRIVE_FILE, gdriveFileId); } catch (e) {}
-                }
-                return;
-            }
-            const res = await gdriveFetch('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(id) + '?uploadType=media', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body
-            });
-            if (!res.ok) throw new Error(await gdriveErrorText(res));
-        }
-        async function downloadGdrivePayload() {
-            const id = await findGdriveFile();
-            if (!id) return null;
-            const res = await gdriveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media');
-            if (!res.ok) throw new Error(await gdriveErrorText(res));
-            return await res.json();
-        }
-        async function applyCloudData(cloud) {
-            gdriveApplying = true;
-            let ok = false;
-            try {
-                ok = applyImportedData(cloud, true);
-            } finally {
-                gdriveApplying = false;
-            }
-            const rev = cloud && cloud.updatedAt ? String(cloud.updatedAt) : new Date().toISOString();
-            try { localStorage.setItem(K_DATA_REV, rev); } catch (e) {}
-            gdriveReady = true;
-            setGdriveStatus(ok ? ('已從雲端載入。' + fmtSyncTime(rev)) : '雲端檔案無法還原。');
-            return ok;
-        }
-        async function uploadLocalData() {
-            if (!localDataRevision()) {
-                try { localStorage.setItem(K_DATA_REV, new Date().toISOString()); } catch (e) {}
-            }
-            const payload = buildSyncPayload();
-            await uploadGdrivePayload(payload);
-            gdriveReady = true;
-            setGdriveStatus('已上傳到雲端硬碟。' + fmtSyncTime(payload.updatedAt));
-        }
-        async function reconcileGdrive() {
-            const cloud = await downloadGdrivePayload();
-            const plan = gdriveSyncPlan(localDataRevision(), hasLocalUserData(), cloud);
-            if (plan === 'empty') {
-                gdriveReady = true;
-                setGdriveStatus('雲端還沒有檔案。這台有資料後會自動上傳。');
-                return;
-            }
-            if (plan === 'ask') {
-                const useCloud = confirm('這台已有資料，雲端也有一份。按「確定」改用雲端資料，按「取消」改把這台上傳覆蓋雲端。');
-                if (useCloud) await applyCloudData(cloud);
-                else await uploadLocalData();
-                return;
-            }
-            if (plan === 'download') {
-                await applyCloudData(cloud);
-                return;
-            }
-            if (plan === 'upload') {
-                await uploadLocalData();
-                return;
-            }
-            gdriveReady = true;
-            setGdriveStatus('已與雲端一致。' + fmtSyncTime(localDataRevision()));
-        }
-        function scheduleGdrivePush() {
-            if (!gdriveReady || !gdriveToken || gdriveApplying) return;
-            clearTimeout(gdriveSyncTimer);
-            gdriveSyncTimer = setTimeout(() => { pushGoogleDrive(true); }, 2000);
-        }
-        async function pushGoogleDrive(silent) {
-            if (gdrivePushing) {
-                if (silent) gdrivePushQueued = true;
-                return;
-            }
-            if (location.protocol === 'file:') {
-                const msg = '直接開啟檔案時無法登入 Google。請用已登記的 https 網址打開這個頁面。';
-                if (silent) setGdriveStatus(msg);
-                else alert(msg);
-                return;
-            }
-            if (!silent && !gdriveClientIdOk(currentGdriveClientId())) {
-                readGdriveClientId();
-                return;
-            }
-            if (!silent && !confirm('用這台目前的資料覆蓋雲端硬碟上的檔案？')) return;
-            gdrivePushing = true;
-            if (!silent) setGdriveBusy(true);
-            try {
-                if (!gdriveToken) {
-                    await loadGsi();
-                    await requestGdriveToken(!!silent);
-                }
-                if (!silent) {
-                    try { localStorage.setItem(K_DATA_REV, new Date().toISOString()); } catch (e) {}
-                }
-                await uploadLocalData();
-            } catch (e) {
-                const msg = gdriveFriendlyError(e);
-                setGdriveStatus(msg);
-                if (!silent && msg !== '請先貼上 OAuth 用戶端 ID。') alert(msg);
-            } finally {
-                gdrivePushing = false;
-                if (!silent) setGdriveBusy(false);
-                if (gdrivePushQueued) {
-                    gdrivePushQueued = false;
-                    scheduleGdrivePush();
-                }
-            }
-        }
-        async function pullGoogleDrive() {
-            if (location.protocol === 'file:') {
-                alert('直接開啟檔案時無法登入 Google。請用已登記的 https 網址打開這個頁面。');
-                return;
-            }
-            if (!gdriveClientIdOk(currentGdriveClientId())) {
-                readGdriveClientId();
-                return;
-            }
-            if (!confirm('改用雲端硬碟上的資料？這台目前的持股、黃金、薪資與設定會被蓋過。')) return;
-            setGdriveBusy(true);
-            setGdriveStatus('正在從雲端載入…');
-            try {
-                if (!gdriveToken) {
-                    await loadGsi();
-                    await requestGdriveToken(false);
-                }
-                const cloud = await downloadGdrivePayload();
-                if (!cloud) {
-                    setGdriveStatus('雲端還沒有資料。');
-                    alert('雲端還沒有資料。');
-                    return;
-                }
-                await applyCloudData(cloud);
-            } catch (e) {
-                const msg = gdriveFriendlyError(e);
-                setGdriveStatus(msg);
-                if (msg !== '請先貼上 OAuth 用戶端 ID。') alert(msg);
-            } finally {
-                setGdriveBusy(false);
-            }
-        }
-        async function connectGoogleDrive() {
-            if (gdriveBusy) return;
-            if (location.protocol === 'file:') {
-                alert('直接開啟檔案時無法登入 Google。請用已登記的 https 網址打開這個頁面。');
-                return;
-            }
-            if (!readGdriveClientId()) return;
-            setGdriveBusy(true);
-            setGdriveStatus('正在連接 Google…');
-            try {
-                await loadGsi();
-                await requestGdriveToken(false);
-                await reconcileGdrive();
-            } catch (e) {
-                const msg = gdriveFriendlyError(e);
-                setGdriveStatus(msg);
-                if (msg !== '請先貼上 OAuth 用戶端 ID。') alert(msg);
-            } finally {
-                setGdriveBusy(false);
-            }
-        }
-        function initGoogleDrive() {
-            try { gdriveFileId = localStorage.getItem(K_GDRIVE_FILE) || ''; } catch (e) { gdriveFileId = ''; }
-            const el = document.getElementById('gdrive-client-id');
-            const saved = localStorage.getItem(K_GDRIVE_ID) || '';
-            if (el && saved) el.value = saved;
-            if (location.protocol === 'file:') {
-                setGdriveStatus('直接開啟檔案時無法登入 Google。請用已登記的 https 網址打開。');
-                return;
-            }
-            if (!saved) {
-                setGdriveStatus('貼上 OAuth 用戶端 ID 後按「連接並同步」。');
-                return;
-            }
-            setGdriveStatus('正在與雲端硬碟對齊…');
-            loadGsi()
-                .then(() => requestGdriveToken(true))
-                .then(() => reconcileGdrive())
-                .catch(() => setGdriveStatus('按「連接並同步」登入 Google。之後這台會自動對齊。'));
-        }
-
         async function fetchViaProxy(url) {
             const proxies = [
                 async (u) => {
@@ -11172,7 +10730,6 @@
             if (typeof fitAllocCenterText === 'function') fitAllocCenterText();
             if (currentView === 'overview') resizeOverviewCharts();
         });
-        initGoogleDrive();
     </script>
     <script src="./app-extras.js"></script>
     <script>
