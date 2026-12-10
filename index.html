@@ -3611,7 +3611,11 @@
         html[data-theme="light"] select,
         html[data-theme="light"] textarea,
         html[data-theme="light"] .code-pick-btn,
-        html[data-theme="light"] .date-pick-btn {
+        html[data-theme="light"] .date-pick-btn,
+        html[data-theme="light"] .code-pick-btn:hover,
+        html[data-theme="light"] .code-pick.is-open .code-pick-btn,
+        html[data-theme="light"] .date-pick-btn:hover,
+        html[data-theme="light"] .date-pick.is-open .date-pick-btn {
             background: #ffffff !important;
             border-color: rgba(28, 36, 51, 0.14) !important;
             color: #1c2433 !important;
@@ -4368,7 +4372,11 @@
         html.mac-shell[data-theme="light"] textarea,
         html.mac-shell[data-theme="light"] #view-salary select,
         html.mac-shell[data-theme="light"] .code-pick-btn,
-        html.mac-shell[data-theme="light"] .date-pick-btn {
+        html.mac-shell[data-theme="light"] .date-pick-btn,
+        html.mac-shell[data-theme="light"] .code-pick-btn:hover,
+        html.mac-shell[data-theme="light"] .code-pick.is-open .code-pick-btn,
+        html.mac-shell[data-theme="light"] .date-pick-btn:hover,
+        html.mac-shell[data-theme="light"] .date-pick.is-open .date-pick-btn {
             background: #ffffff !important;
             background-color: #ffffff !important;
             border-color: rgba(0, 0, 0, 0.12) !important;
@@ -4953,6 +4961,20 @@
                         <div class="kpi-s" id="sal-kpi-raise-sub">調薪金額 ÷ 當年底薪</div>
                     </div>
                 </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="最新一年的年終，對上更早年度的最高年終">年終獎金</div>
+                        <div id="sal-kpi-perf" class="kpi-v">--</div>
+                        <div class="kpi-s" id="sal-kpi-perf-sub">較歷年最高</div>
+                    </div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-copy">
+                        <div class="kpi-k" title="最新一年的營運獎金，對上更早年度的最高營運獎金">營運獎金</div>
+                        <div id="sal-kpi-bonus" class="kpi-v">--</div>
+                        <div class="kpi-s" id="sal-kpi-bonus-sub">較歷年最高</div>
+                    </div>
+                </article>
             </section>
             <section class="card" id="sal-form-card">
                 <div class="sal-head sal-head-row">
@@ -4994,7 +5016,7 @@
             <section class="card">
                 <div class="sal-head">
                     <h3 class="stat-label mb-0">年度紀錄</h3>
-                    <p class="panel-sub">由舊到新。調薪＝今年底薪 − 上一年底薪，加薪幅度＝調薪 ÷ 當年底薪。</p>
+                    <p class="panel-sub">由新到舊。調薪＝今年底薪 − 上一年底薪，加薪幅度＝調薪 ÷ 當年底薪。</p>
                 </div>
                 <div class="sal-table-wrap" id="sal-table-wrap">
                     <table class="sal-table">
@@ -9629,15 +9651,12 @@
             el.value = (key === 'yearBonus' || key === 'opsBonus') ? key : 'base';
             if (typeof syncCodePicker === 'function') syncCodePicker(el);
         }
-        function fillSalaryAmountFromRecord() {
+        function clearSalaryAmount() {
             const input = document.getElementById('sal-amount');
-            if (!input) return;
-            const rec = salaryList().find(r => r.year === salaryFormYear());
-            const v = rec ? rec[salaryItemKey()] : null;
-            input.value = (v == null || v === '') ? '' : String(v);
+            if (input) input.value = '';
         }
         function onSalaryItemPick() {
-            fillSalaryAmountFromRecord();
+            clearSalaryAmount();
             refreshSalaryPreview();
         }
         function onSalaryYearPick() {
@@ -9651,7 +9670,7 @@
                 salaryEditId = '';
                 if (title) title.textContent = '新增年度';
             }
-            fillSalaryAmountFromRecord();
+            clearSalaryAmount();
             refreshSalaryPreview();
         }
         function salaryFormYear() {
@@ -9957,13 +9976,12 @@
                 el.textContent = '這筆' + label + '尚無更早年度可比較。';
                 return;
             }
-            const money = Math.round(delta.peak).toLocaleString('zh-TW');
             if (Math.abs(delta.pct) < 0.05) {
-                el.textContent = '與歷年最高持平（' + delta.year + ' 年 ' + money + '）。';
+                el.textContent = '與歷年最高持平。';
                 return;
             }
             const dir = delta.pct > 0 ? '增加' : '減少';
-            el.textContent = '較歷年最高' + dir + ' ' + fmtSalaryPct(Math.abs(delta.pct)) + '（' + delta.year + ' 年 ' + money + '）。';
+            el.textContent = '較歷年最高' + dir + ' ' + fmtSalaryPct(Math.abs(delta.pct)) + '。';
         }
         function clearSalaryForm() {
             salaryEditId = '';
@@ -9983,7 +10001,7 @@
             if (title) title.textContent = '編輯 ' + rec.year + ' 年';
             fillSalaryYearSelect(rec.year);
             setSalaryItem('base');
-            fillSalaryAmountFromRecord();
+            clearSalaryAmount();
             refreshSalaryPreview();
             const card = document.getElementById('sal-form-card');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -10044,6 +10062,7 @@
             }
             salaryChartSig = '';
             saveSalaryRecs();
+            clearSalaryAmount();
             renderSalary();
             refreshSalaryPreview();
         }
@@ -10132,6 +10151,36 @@
             if (added) saveSalaryRecs();
             try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
         }
+        function paintSalaryPeakPct(valueId, subId, latest, rows, key) {
+            const valueEl = document.getElementById(valueId);
+            const sub = document.getElementById(subId);
+            if (valueEl) valueEl.classList.remove('c-gain', 'c-drop');
+            if (sub) sub.classList.remove('c-gain', 'c-drop');
+            const now = latest ? latest[key] : null;
+            if (!latest || now == null) {
+                setText(valueId, '--');
+                if (sub) sub.textContent = '尚無資料';
+                return;
+            }
+            const delta = salaryPeakDelta(latest.year, key, now);
+            if (!delta) {
+                setText(valueId, '--');
+                if (sub) sub.textContent = '尚無更早年度可比較';
+                return;
+            }
+            if (Math.abs(delta.pct) < 0.05) {
+                setText(valueId, isPrivacyMode ? '****' : '0.0%');
+                if (sub) sub.textContent = '與歷年最高持平';
+                return;
+            }
+            const shown = isPrivacyMode ? '****' : (delta.pct > 0 ? ('+' + fmtSalaryPct(delta.pct)) : fmtSalaryPct(delta.pct));
+            setText(valueId, shown);
+            if (valueEl) valueEl.classList.add(delta.pct > 0 ? 'c-gain' : 'c-drop');
+            if (sub) {
+                sub.textContent = delta.pct > 0 ? '較歷年最高增加' : '較歷年最高減少';
+                sub.classList.add(delta.pct > 0 ? 'c-gain' : 'c-drop');
+            }
+        }
         function renderSalary() {
             if (!salaryUnlocked) return;
             ensureSalarySeed();
@@ -10152,11 +10201,14 @@
             setText('sal-kpi-base-sub', yearLabel);
             setText('sal-kpi-raise', pct == null ? '--' : fmtSalaryPct(pct));
             setText('sal-kpi-raise-sub', raise == null ? '調薪金額 ÷ 當年底薪' : ('調薪 ' + (isPrivacyMode ? '****' : ((raise > 0 ? '+' : '') + Math.round(raise).toLocaleString('zh-TW')))));
+            paintSalaryPeakPct('sal-kpi-perf', 'sal-kpi-perf-sub', latest, rows, 'yearBonus');
+            paintSalaryPeakPct('sal-kpi-bonus', 'sal-kpi-bonus-sub', latest, rows, 'opsBonus');
             const body = document.getElementById('sal-list');
             if (body) {
                 let html = '';
                 let sumYear = 0, sumOps = 0, anyYear = false, anyOps = false;
-                rows.forEach((rec, i) => {
+                rows.slice().reverse().forEach((rec) => {
+                    const i = rows.indexOf(rec);
                     const prevRec = i > 0 ? rows[i - 1] : null;
                     const diff = salaryRaiseOf(rec, prevRec);
                     const rate = salaryRaisePct(diff, rec.base);
@@ -10187,13 +10239,13 @@
             renderSalaryChart(rows);
         }
         function blankSalarySurface() {
-            ['sal-kpi-base', 'sal-kpi-raise'].forEach((id) => {
+            ['sal-kpi-base', 'sal-kpi-raise', 'sal-kpi-perf', 'sal-kpi-bonus'].forEach((id) => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = '--';
+                if (el) { el.textContent = '--'; el.classList.remove('c-gain', 'c-drop'); }
             });
-            ['sal-kpi-base-sub', 'sal-kpi-raise-sub'].forEach((id) => {
+            ['sal-kpi-base-sub', 'sal-kpi-raise-sub', 'sal-kpi-perf-sub', 'sal-kpi-bonus-sub'].forEach((id) => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = '';
+                if (el) { el.textContent = ''; el.classList.remove('c-gain', 'c-drop'); }
             });
             const body = document.getElementById('sal-list');
             if (body) body.innerHTML = '';
