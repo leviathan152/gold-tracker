@@ -1,17 +1,23 @@
-const { app, BrowserWindow, Menu, Tray, nativeImage, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, Tray, nativeImage, ipcMain, Notification } = require('electron');
 const path = require('path');
 
 let win = null;
-let tray = null;
-let status = { worth: '', gold: '', perf: '' };
+const trayMap = new Map();
+let trayOrder = [];
+let alertSig = '';
 
-function trayTitle(goldText) {
-    const raw = String(goldText || '').split('/')[0].trim();
-    if (!raw || raw === '--' || raw.includes('*')) return '資產';
-    const digits = raw.replace(/[^\d.]/g, '');
-    const n = Number(digits);
-    if (!digits || !Number.isFinite(n) || n <= 0) return '資產';
-    return '金 ' + Math.round(n).toLocaleString('zh-TW');
+function trayIcon() {
+    const icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'trayTemplate.png'));
+    icon.setTemplateImage(true);
+    return icon.isEmpty() ? nativeImage.createEmpty() : icon;
+}
+
+function pctText(pct, privacy) {
+    if (privacy) return '****';
+    const n = Number(pct);
+    if (!Number.isFinite(n)) return '--';
+    const sign = n > 0 ? '+' : '';
+    return sign + n.toFixed(1) + '%';
 }
 
 function showWindow() {
@@ -24,30 +30,108 @@ function showWindow() {
     win.focus();
 }
 
-function refreshTray() {
-    if (!tray) return;
-    tray.setTitle(trayTitle(status.gold));
-    const worth = status.worth && status.worth !== '--' ? status.worth : '--';
-    const perf = status.perf && status.perf !== '--' ? status.perf : '--';
-    const gold = status.gold && status.gold !== '--' ? status.gold : '--';
-    tray.setToolTip('資產管理');
-    tray.setContextMenu(Menu.buildFromTemplate([
-        { label: '總資產  ' + worth, enabled: false },
-        { label: '報酬率  ' + perf, enabled: false },
-        { label: '金價／公克  ' + gold, enabled: false },
-        { type: 'separator' },
-        { label: '打開資產管理', click: () => showWindow() },
-        { type: 'separator' },
-        { label: '結束', click: () => { app.isQuitting = true; app.quit(); } }
-    ]));
+function openAlerts() {
+    showWindow();
+    if (win && win.webContents) win.webContents.send('open-alerts');
 }
 
-function createTray() {
-    const icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'trayTemplate.png'));
-    icon.setTemplateImage(true);
-    tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
-    tray.on('click', () => showWindow());
-    refreshTray();
+function applyTheme(theme) {
+    if (!win) return;
+    win.setBackgroundColor(theme === 'light' ? '#f5f5f7' : '#1c1c1e');
+}
+
+function destroyTrays() {
+    trayMap.forEach((tray) => tray.destroy());
+    trayMap.clear();
+    trayOrder = [];
+}
+
+function bindTray(tray, item) {
+    tray.setTitle(item.title);
+    tray.setToolTip(item.tip || item.title);
+    const menu = [{ label: item.tip || item.title, enabled: false }];
+    (item.lines || []).forEach((line) => menu.push({ label: line, enabled: false }));
+    menu.push({ type: 'separator' });
+    if (item.openAlerts) menu.push({ label: '查看再投入提醒', click: () => openAlerts() });
+    menu.push({ label: '打開資產管理', click: () => showWindow() });
+    menu.push({ type: 'separator' });
+    menu.push({ label: '結束', click: () => { app.isQuitting = true; app.quit(); } });
+    tray.setContextMenu(Menu.buildFromTemplate(menu));
+    tray.removeAllListeners('click');
+    tray.on('click', () => {
+        if (item.openAlerts) openAlerts();
+        else showWindow();
+    });
+}
+
+function syncTrays(items) {
+    const ids = items.map((item) => item.id);
+    const same = ids.length === trayOrder.length && ids.every((id, i) => id === trayOrder[i]);
+    if (!same) {
+        destroyTrays();
+        items.forEach((item) => {
+            const tray = new Tray(trayIcon());
+            trayMap.set(item.id, tray);
+            trayOrder.push(item.id);
+        });
+    }
+    items.forEach((item) => {
+        const tray = trayMap.get(item.id);
+        if (tray) bindTray(tray, item);
+    });
+}
+
+function notifyReinvest(alerts) {
+    const sig = alerts.map((item) => item.code).join(',');
+    if (!alerts.length) {
+        alertSig = '';
+        return;
+    }
+    if (sig === alertSig) return;
+    alertSig = sig;
+    if (!Notification.isSupported()) return;
+    const body = alerts.map((item) => item.code + '  ' + item.text).join('\n');
+    const note = new Notification({ title: '請再投入', body });
+    note.on('click', () => openAlerts());
+    note.show();
+}
+
+function itemsFromStatus(status) {
+    const privacy = !!(status && status.privacy);
+    const stocks = Array.isArray(status && status.stocks) ? status.stocks : [];
+    const alerts = Array.isArray(status && status.alerts) ? status.alerts : [];
+    const gold = status && status.gold;
+    const items = [];
+    if (gold) {
+        items.push({
+            id: 'gold',
+            title: '金 ' + pctText(gold.pct, privacy),
+            tip: '黃金獲利 ' + pctText(gold.pct, privacy)
+        });
+    }
+    stocks.slice().reverse().forEach((row) => {
+        const code = String(row.code || '').toUpperCase();
+        if (!code) return;
+        items.push({
+            id: 'stock:' + code,
+            title: code + ' ' + pctText(row.pct, privacy),
+            tip: code + ' 獲利 ' + pctText(row.pct, privacy)
+        });
+    });
+    if (alerts.length) {
+        const title = alerts.length === 1 ? ('再投入 ' + alerts[0].code) : ('再投入 ' + alerts.length);
+        items.push({
+            id: 'reinvest',
+            title,
+            tip: '股息請再投入',
+            openAlerts: true,
+            lines: alerts.map((item) => item.code + '  ' + String(item.text || '請再投入').slice(0, 48))
+        });
+    }
+    if (!items.length) {
+        items.push({ id: 'idle', title: '資產', tip: '資產管理' });
+    }
+    return items;
 }
 
 function createWindow() {
@@ -58,7 +142,7 @@ function createWindow() {
         minHeight: 680,
         show: false,
         title: '資產管理',
-        backgroundColor: '#1c1c1e',
+        backgroundColor: '#f5f5f7',
         titleBarStyle: 'hiddenInset',
         trafficLightPosition: { x: 16, y: 18 },
         webPreferences: {
@@ -69,6 +153,11 @@ function createWindow() {
         }
     });
     win.loadFile(path.join(__dirname, 'index.html'));
+    win.webContents.on('dom-ready', () => {
+        win.webContents.executeJavaScript('document.documentElement.dataset.theme')
+            .then((theme) => applyTheme(theme))
+            .catch(() => {});
+    });
     win.once('ready-to-show', () => win.show());
     win.on('close', (event) => {
         if (!app.isQuitting) {
@@ -127,17 +216,16 @@ if (!gotLock) {
     app.on('before-quit', () => { app.isQuitting = true; });
     app.whenReady().then(() => {
         installMenu();
-        createTray();
+        syncTrays(itemsFromStatus(null));
         createWindow();
         app.on('activate', () => showWindow());
     });
 }
 
 ipcMain.on('mac-status', (_event, next) => {
-    status = {
-        worth: next && next.worth ? String(next.worth) : '',
-        gold: next && next.gold ? String(next.gold) : '',
-        perf: next && next.perf ? String(next.perf) : ''
-    };
-    refreshTray();
+    const alerts = Array.isArray(next && next.alerts) ? next.alerts : [];
+    syncTrays(itemsFromStatus(next || {}));
+    notifyReinvest(alerts);
 });
+
+ipcMain.on('mac-theme', (_event, theme) => applyTheme(theme));
