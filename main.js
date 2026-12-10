@@ -6,10 +6,37 @@ const trayMap = new Map();
 let trayOrder = [];
 let alertSig = '';
 
-function trayIcon() {
-    const icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'trayTemplate.png'));
-    icon.setTemplateImage(true);
-    return icon.isEmpty() ? nativeImage.createEmpty() : icon;
+const iconCache = new Map();
+let blinkOn = true;
+let blinkTimer = null;
+const itemById = new Map();
+
+function loadIcon(name) {
+    if (iconCache.has(name)) return iconCache.get(name);
+    const image = nativeImage.createFromPath(path.join(__dirname, 'build', name + '.png'));
+    const icon = image.isEmpty() ? nativeImage.createEmpty() : image;
+    iconCache.set(name, icon);
+    return icon;
+}
+
+function iconFor(item) {
+    if (item.mark === 'alert') return loadIcon(blinkOn ? 'trayAlert' : 'trayAlertDim');
+    if (item.mark === 'gold') return loadIcon('trayGold');
+    if (item.mark === 'up') return loadIcon('trayUp');
+    if (item.mark === 'down') return loadIcon('trayDown');
+    return loadIcon('trayFlat');
+}
+
+function shownTitle(item) {
+    if (item.mark !== 'alert') return item.title;
+    return (blinkOn ? '● ' : '○ ') + item.title;
+}
+
+function markForPct(pct, privacy) {
+    if (privacy) return 'flat';
+    const n = Number(pct);
+    if (!Number.isFinite(n) || Math.abs(n) < 0.05) return 'flat';
+    return n > 0 ? 'up' : 'down';
 }
 
 function pctText(pct, privacy) {
@@ -47,7 +74,8 @@ function destroyTrays() {
 }
 
 function bindTray(tray, item) {
-    tray.setTitle(item.title);
+    tray.setImage(iconFor(item));
+    tray.setTitle(shownTitle(item));
     tray.setToolTip(item.tip || item.title);
     const menu = [{ label: item.tip || item.title, enabled: false }];
     (item.lines || []).forEach((line) => menu.push({ label: line, enabled: false }));
@@ -64,13 +92,41 @@ function bindTray(tray, item) {
     });
 }
 
+function paintBlink() {
+    const tray = trayMap.get('reinvest');
+    const item = itemById.get('reinvest');
+    if (!tray || !item) return;
+    tray.setImage(iconFor(item));
+    tray.setTitle(shownTitle(item));
+}
+
+function ensureBlink() {
+    if (trayMap.has('reinvest')) {
+        if (!blinkTimer) {
+            blinkTimer = setInterval(() => {
+                blinkOn = !blinkOn;
+                paintBlink();
+            }, 520);
+        }
+        paintBlink();
+        return;
+    }
+    if (blinkTimer) {
+        clearInterval(blinkTimer);
+        blinkTimer = null;
+        blinkOn = true;
+    }
+}
+
 function syncTrays(items) {
+    itemById.clear();
+    items.forEach((item) => itemById.set(item.id, item));
     const ids = items.map((item) => item.id);
     const same = ids.length === trayOrder.length && ids.every((id, i) => id === trayOrder[i]);
     if (!same) {
         destroyTrays();
         items.forEach((item) => {
-            const tray = new Tray(trayIcon());
+            const tray = new Tray(iconFor(item));
             trayMap.set(item.id, tray);
             trayOrder.push(item.id);
         });
@@ -79,6 +135,7 @@ function syncTrays(items) {
         const tray = trayMap.get(item.id);
         if (tray) bindTray(tray, item);
     });
+    ensureBlink();
 }
 
 function notifyReinvest(alerts) {
@@ -105,6 +162,7 @@ function itemsFromStatus(status) {
     if (gold) {
         items.push({
             id: 'gold',
+            mark: 'gold',
             title: '金 ' + pctText(gold.pct, privacy),
             tip: '黃金獲利 ' + pctText(gold.pct, privacy)
         });
@@ -114,6 +172,7 @@ function itemsFromStatus(status) {
         if (!code) return;
         items.push({
             id: 'stock:' + code,
+            mark: markForPct(row.pct, privacy),
             title: code + ' ' + pctText(row.pct, privacy),
             tip: code + ' 獲利 ' + pctText(row.pct, privacy)
         });
@@ -122,6 +181,7 @@ function itemsFromStatus(status) {
         const title = alerts.length === 1 ? ('再投入 ' + alerts[0].code) : ('再投入 ' + alerts.length);
         items.push({
             id: 'reinvest',
+            mark: 'alert',
             title,
             tip: '股息請再投入',
             openAlerts: true,
@@ -129,7 +189,7 @@ function itemsFromStatus(status) {
         });
     }
     if (!items.length) {
-        items.push({ id: 'idle', title: '資產', tip: '資產管理' });
+        items.push({ id: 'idle', mark: 'flat', title: '資產', tip: '資產管理' });
     }
     return items;
 }

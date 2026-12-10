@@ -29,9 +29,7 @@
       "preload.js",
       "index.html",
       "package.json",
-      "build/trayTemplate.png",
-      "build/trayTemplate@2x.png",
-      "build/icon.png"
+      "build/*.png"
     ],
     "directories": {
       "output": "dist"
