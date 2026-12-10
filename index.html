@@ -5425,10 +5425,11 @@
         let salaryTouchedBonus = { year: false, ops: false };
         let stockRecs = JSON.parse(localStorage.getItem(K_STK)) || [];
         let goldRecs = JSON.parse(localStorage.getItem(K_GLD)) || [];
-        let collRecs = JSON.parse(localStorage.getItem(K_COLL)) || [];
+        let collRecs = [];
         let stockSells = JSON.parse(localStorage.getItem(K_STK_SELL)) || [];
         let goldSells = JSON.parse(localStorage.getItem(K_GLD_SELL)) || [];
-        let collSells = JSON.parse(localStorage.getItem(K_COLL_SELL)) || [];
+        let collSells = [];
+        try { localStorage.removeItem(K_COLL); localStorage.removeItem(K_COLL_SELL); } catch (e) {}
         let marketPrices = JSON.parse(localStorage.getItem(K_PRC)) || {};
         let priceMeta = JSON.parse(localStorage.getItem(K_PRC_META) || '{}') || {};
         let includeFlags = { ...defaultInc, ...JSON.parse(localStorage.getItem(K_INC) || '{}') };
@@ -8405,12 +8406,13 @@
                     }
                     return o;
                 }),
-                collects: collRecs,
-                stockSells, goldSells, collSells,
+                stockSells, goldSells,
                 prices: marketPrices, priceMeta, includeFlags, allocTargets, assetEnabled: { stock: assetEnabled('stock'), gold: assetEnabled('gold') },
                 stockCodes: collectStockCodes(),
                 goldBuyPricesByDate,
-                salary: salaryRecs
+                salary: salaryRecs,
+                backtestPrices: btPriceCache,
+                backtestMode: btChartMode
             };
         }
         function exportAllData() {
@@ -8431,10 +8433,10 @@
             let touched = false;
             if (data.stocks) { stockRecs = data.stocks; touched = true; }
             if (data.golds) { goldRecs = data.golds; touched = true; }
-            if ('collects' in data) { collRecs = data.collects || []; touched = true; }
+            collRecs = [];
+            collSells = [];
             if ('stockSells' in data) { stockSells = data.stockSells || []; touched = true; }
             if ('goldSells' in data) { goldSells = data.goldSells || []; touched = true; }
-            if ('collSells' in data) { collSells = data.collSells || []; touched = true; }
             if (data.prices) { marketPrices = data.prices; touched = true; }
             if (data.priceMeta && typeof data.priceMeta === 'object') { priceMeta = data.priceMeta; touched = true; }
             if (data.includeFlags && typeof data.includeFlags === 'object') {
@@ -8477,6 +8479,22 @@
                 salaryRecs = data.salary;
                 salaryEditId = '';
                 salaryChartSig = '';
+                touched = true;
+            }
+            if (data.backtestPrices && typeof data.backtestPrices === 'object' && !Array.isArray(data.backtestPrices)) {
+                Object.keys(btPriceCache).forEach(k => delete btPriceCache[k]);
+                Object.assign(btPriceCache, data.backtestPrices);
+                btSavePxStore();
+                btPack = null;
+                touched = true;
+            }
+            if (data.backtestMode === 'gain' || data.backtestMode === 'worth') {
+                btChartMode = data.backtestMode;
+                try { localStorage.setItem('WV20_BT_MODE', btChartMode); } catch (e) {}
+                const gainBtn = document.getElementById('bt-mode-gain');
+                const worthBtn = document.getElementById('bt-mode-worth');
+                if (gainBtn) gainBtn.classList.toggle('is-on', btChartMode !== 'worth');
+                if (worthBtn) worthBtn.classList.toggle('is-on', btChartMode === 'worth');
                 touched = true;
             }
             if (!touched) {
@@ -10260,10 +10278,10 @@
         function saveAll() {
             localStorage.setItem(K_STK, JSON.stringify(stockRecs));
             localStorage.setItem(K_GLD, JSON.stringify(goldRecs));
-            localStorage.setItem(K_COLL, JSON.stringify(collRecs));
+            localStorage.removeItem(K_COLL);
             localStorage.setItem(K_STK_SELL, JSON.stringify(stockSells));
             localStorage.setItem(K_GLD_SELL, JSON.stringify(goldSells));
-            localStorage.setItem(K_COLL_SELL, JSON.stringify(collSells));
+            localStorage.removeItem(K_COLL_SELL);
             localStorage.setItem(K_PRC, JSON.stringify(marketPrices));
             localStorage.setItem(K_PRC_META, JSON.stringify(priceMeta));
             localStorage.setItem(K_INC, JSON.stringify(includeFlags));
