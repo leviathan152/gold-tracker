@@ -2416,6 +2416,8 @@
                 height: auto;
                 max-height: none;
                 min-height: 0;
+                min-width: 0;
+                max-width: 100%;
                 overflow: visible;
                 flex: none;
             }
@@ -2447,16 +2449,135 @@
             }
             body[data-view="stock"] .record-table .table-scroll,
             body[data-view="gold"] .record-table .table-scroll,
-            body[data-view="stock"] #stock-panel-div .table-scroll {
+            body[data-view="stock"] #stock-panel-div .table-scroll,
+            .phone-cards {
                 display: block;
                 flex: none;
                 height: auto;
                 max-height: none;
                 min-height: 0;
-                overflow-x: auto;
-                overflow-y: visible;
+                overflow: visible;
                 overscroll-behavior: auto;
             }
+            .asset-subnav {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.4rem;
+            }
+            .asset-subnav button {
+                width: 100%;
+                min-width: 0;
+                margin: 0;
+                padding: 0.62rem 0.4rem;
+                border-radius: 12px;
+                font-size: 0.78rem;
+                line-height: 1.25;
+                white-space: normal;
+            }
+            body[data-view="stock"] .entry-row,
+            body[data-view="gold"] .entry-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            body[data-view="stock"] .entry-grid,
+            body[data-view="gold"] .entry-grid {
+                grid-template-columns: 1fr;
+            }
+            body[data-view="stock"] .entry-actions,
+            body[data-view="gold"] .entry-actions { width: 100%; }
+            body[data-view="stock"] .entry-actions button,
+            body[data-view="gold"] .entry-actions button {
+                flex: 1;
+                width: 100%;
+                min-width: 0;
+                height: 2.75rem;
+            }
+            body[data-view="stock"] .record-table,
+            body[data-view="gold"] .record-table {
+                background: transparent !important;
+                border: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            body[data-view="stock"] .record-table table,
+            body[data-view="gold"] .record-table table,
+            .phone-cards table {
+                display: block;
+                min-width: 0 !important;
+                width: 100%;
+                max-width: 100%;
+            }
+            body[data-view="stock"] .record-table thead,
+            body[data-view="gold"] .record-table thead,
+            .phone-cards thead { display: none !important; }
+            body[data-view="stock"] .record-table tbody,
+            body[data-view="gold"] .record-table tbody,
+            .phone-cards tbody { display: block; }
+            body[data-view="stock"] .record-table tr,
+            body[data-view="gold"] .record-table tr,
+            .phone-cards tr {
+                display: block;
+                margin: 0 0 0.65rem;
+                padding: 0.75rem 0.9rem 0.55rem;
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                background: var(--paper);
+                box-shadow: var(--shadow);
+            }
+            body[data-view="stock"] .record-table td,
+            body[data-view="gold"] .record-table td,
+            .phone-cards td {
+                display: block;
+                overflow: hidden;
+                padding: 0.28rem 0 !important;
+                border: 0 !important;
+                text-align: right !important;
+                font-size: 0.82rem;
+            }
+            body[data-view="stock"] .record-table td::before,
+            body[data-view="gold"] .record-table td::before,
+            .phone-cards td::before {
+                content: attr(data-label);
+                float: left;
+                color: var(--muted);
+                font-size: 0.72rem;
+                font-weight: 650;
+                line-height: 1.45;
+                text-align: left;
+            }
+            body[data-view="stock"] .record-table td.td-title,
+            body[data-view="gold"] .record-table td.td-title,
+            .phone-cards td.td-title {
+                font-size: 1.05rem;
+                font-weight: 800;
+                text-align: left !important;
+                padding-bottom: 0.2rem !important;
+            }
+            body[data-view="stock"] .record-table td.td-title::before,
+            body[data-view="gold"] .record-table td.td-title::before,
+            .phone-cards td.td-title::before,
+            body[data-view="stock"] .record-table td.td-ops::before,
+            body[data-view="gold"] .record-table td.td-ops::before { content: none; }
+            body[data-view="stock"] .record-table td.td-ops,
+            body[data-view="gold"] .record-table td.td-ops {
+                padding-top: 0.45rem !important;
+            }
+            body[data-view="stock"] .record-table td.td-ops button,
+            body[data-view="gold"] .record-table td.td-ops button {
+                min-width: 2.5rem;
+                min-height: 2.25rem;
+                font-size: 1rem;
+            }
+            body[data-view="stock"] .record-table td[colspan],
+            body[data-view="gold"] .record-table td[colspan],
+            .phone-cards td[colspan] {
+                text-align: center !important;
+                color: var(--faint);
+            }
+            body[data-view="stock"] .record-table td[colspan]::before,
+            body[data-view="gold"] .record-table td[colspan]::before,
+            .phone-cards td[colspan]::before { content: none; }
         }
 
         .tabs-row {
@@ -4637,7 +4758,7 @@
         </div>
 
         <div id="section-stock" class="hidden">
-            <div class="flex gap-2 mb-4 flex-wrap">
+            <div class="asset-subnav flex gap-2 mb-4 flex-wrap">
                 <button type="button" id="sub-stock-hold" onclick="switchStockSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-stock">持倉登錄</button>
                 <button type="button" id="sub-stock-sell" onclick="switchStockSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
                 <button type="button" id="sub-stock-sum" onclick="switchStockSub('sum')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">標的彙總</button>
@@ -4770,7 +4891,7 @@
                         <div><span class="text-xs text-muted mr-2">預估合計</span><span id="div-expect-total" class="font-bold c-sage text-lg">--</span></div>
                         <div><span class="text-xs text-muted mr-2">標的數</span><span id="div-expect-count" class="font-bold">--</span></div>
                     </div>
-                    <div class="table-scroll">
+                    <div class="table-scroll phone-cards">
                         <table class="w-full text-xs text-left min-w-[720px]">
                             <thead class="thead-bar font-bold">
                                 <tr>
@@ -4789,7 +4910,7 @@
                     <p id="div-expect-empty" class="pt-3 text-[11px] text-faint">按「計算當期股息」後，會依持倉自動估算各標的可領金額。</p>
                 </div>
                 <div class="card overflow-hidden p-0 mb-8">
-                    <div class="table-scroll table-scroll-tall">
+                    <div class="table-scroll table-scroll-tall phone-cards">
                     <table class="div-table w-full text-[11px] text-left min-w-[980px]">
                         <thead>
                             <tr>
@@ -4820,7 +4941,7 @@
         </div>
 
         <div id="section-gold" class="hidden">
-            <div class="flex gap-2 mb-4">
+            <div class="asset-subnav flex gap-2 mb-4">
                 <button type="button" id="sub-gold-hold" onclick="switchGoldSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-gold">持倉登錄</button>
                 <button type="button" id="sub-gold-sell" onclick="switchGoldSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
             </div>
@@ -6872,15 +6993,15 @@
                     costCell = `<div class="lot-head">${fNum(num(r.cost))}</div>` + lots.map(l => `<div class="lot-line">${fNum(num(l.cost))}</div>`).join('') + pocketLine;
                 }
                 sH += `<tr class="row-hover${multi ? ' has-lots' : ''}">
-                    <td class="p-5 text-muted">${r.date}</td>
-                    <td class="p-5 font-bold c-stock">${r.code}</td>
-                    <td class="p-5 text-muted">${stockTypeLabel(r.type)}</td>
-                    <td class="p-5 text-right">${shareCell}</td>
-                    <td class="p-5 text-right">${unitCell}</td>
-                    <td class="p-5 text-right">${costCell}</td>
-                    <td class="p-5 text-right">${isPrivacyMode && divAmt > 0 ? '****' : divCell}</td>
-                    <td class="p-5 text-right"><div class="font-bold">${fNum(val)}</div><div class="${pnlCls(profit)} text-[10px] font-bold">${isPrivacyMode ? '***' : (profit>=0?'+':'')+Math.round(profit).toLocaleString()}</div></td>
-                    <td class="p-5 text-center"><button onclick="editStock(${r.ori})" class="c-stock mr-4 hover:scale-125 transition">✎</button><button onclick="del('stk',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
+                    <td class="p-5 font-bold c-stock td-title" data-label="標的">${r.code}</td>
+                    <td class="p-5 text-muted" data-label="日期">${r.date}</td>
+                    <td class="p-5 text-muted" data-label="類型">${stockTypeLabel(r.type)}</td>
+                    <td class="p-5 text-right" data-label="股數">${shareCell}</td>
+                    <td class="p-5 text-right" data-label="成交單價">${unitCell}</td>
+                    <td class="p-5 text-right" data-label="投入成本">${costCell}</td>
+                    <td class="p-5 text-right" data-label="股利">${isPrivacyMode && divAmt > 0 ? '****' : divCell}</td>
+                    <td class="p-5 text-right" data-label="市場現值"><div class="font-bold">${fNum(val)}</div><div class="${pnlCls(profit)} text-[10px] font-bold">${isPrivacyMode ? '***' : (profit>=0?'+':'')+Math.round(profit).toLocaleString()}</div></td>
+                    <td class="p-5 text-center td-ops" data-label=""><button onclick="editStock(${r.ori})" class="c-stock mr-4 hover:scale-125 transition">✎</button><button onclick="del('stk',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
             const stockListEl = document.getElementById('stock-list');
@@ -6894,14 +7015,14 @@
                 const sh = stockQtyToShares(r.qty, r.qtyUnit || 'share');
                 const uLab = r.qtyUnit === 'lot' ? ' 張' : ' 股';
                 ssH += `<tr class="row-hover">
-                    <td class="p-4 text-muted">${r.date}</td>
-                    <td class="p-4 font-bold c-stock">${r.code}</td>
-                    <td class="p-4 text-right">${isPrivacyMode ? '***' : sh.toLocaleString() + uLab}</td>
-                    <td class="p-4 text-right">${fNum(netSellProceeds(r))}</td>
-                    <td class="p-4 text-right">${fNum(num(r.buyCost))}</td>
-                    <td class="p-4 text-right c-sell font-bold">${isPrivacyMode ? '***' : fNum(prof)}</td>
-                    <td class="p-4 text-right c-sell">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
-                    <td class="p-4 text-center"><button onclick="editStockSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('ss',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
+                    <td class="p-4 font-bold c-stock td-title" data-label="標的">${r.code}</td>
+                    <td class="p-4 text-muted" data-label="賣出日">${r.date}</td>
+                    <td class="p-4 text-right" data-label="數量">${isPrivacyMode ? '***' : sh.toLocaleString() + uLab}</td>
+                    <td class="p-4 text-right" data-label="賣出金額">${fNum(netSellProceeds(r))}</td>
+                    <td class="p-4 text-right" data-label="買入成本">${fNum(num(r.buyCost))}</td>
+                    <td class="p-4 text-right c-sell font-bold" data-label="獲利">${isPrivacyMode ? '***' : fNum(prof)}</td>
+                    <td class="p-4 text-right c-sell" data-label="報酬率">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
+                    <td class="p-4 text-center td-ops" data-label=""><button onclick="editStockSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('ss',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
             document.getElementById('stock-sell-list').innerHTML = ssH || '<tr><td colspan="8" class="p-8 text-center text-faint">' + t('empty.sell') + '</td></tr>';
@@ -6911,18 +7032,19 @@
                 const nowP = marketPrices[row.code] || 0;
                 const worth = nowP * row.shares;
                 const perf = totalPerfPct(worth, row.netCost, row.realized, row.soldCost);
-                const sparkCell = (typeof buildStockSumSparkCell === 'function')
+                let sparkCell = (typeof buildStockSumSparkCell === 'function')
                     ? buildStockSumSparkCell(row.code)
-                    : '<td class="p-4 text-center text-faint">—</td>';
+                    : '<td class="p-4 text-center text-faint" data-label="近況">—</td>';
+                if (sparkCell && sparkCell.indexOf('data-label') < 0) sparkCell = sparkCell.replace('<td', '<td data-label="近況"');
                 sumH += `<tr class="row-hover">
-                    <td class="p-4 font-bold c-stock">${row.code}</td>
+                    <td class="p-4 font-bold c-stock td-title" data-label="標的">${row.code}</td>
                     ${sparkCell}
-                    <td class="p-4 text-right">${isPrivacyMode ? '***' : row.shares.toLocaleString()}</td>
-                    <td class="p-4 text-right">${fNum(row.netCost)}</td>
-                    <td class="p-4 text-right">${fNum(row.dividend)}</td>
-                    <td class="p-4 text-right">${fNum(worth)}</td>
-                    <td class="p-4 text-right c-sell">${fNum(row.realized)}</td>
-                    <td class="p-4 text-right">${fNum(perf, false)}</td>
+                    <td class="p-4 text-right" data-label="股數">${isPrivacyMode ? '***' : row.shares.toLocaleString()}</td>
+                    <td class="p-4 text-right" data-label="淨成本">${fNum(row.netCost)}</td>
+                    <td class="p-4 text-right" data-label="累計股利">${fNum(row.dividend)}</td>
+                    <td class="p-4 text-right" data-label="現值">${fNum(worth)}</td>
+                    <td class="p-4 text-right c-sell" data-label="已實現">${fNum(row.realized)}</td>
+                    <td class="p-4 text-right" data-label="報酬率">${fNum(perf, false)}</td>
                 </tr>`;
             });
             const sumEl = document.getElementById('stock-sum-list');
@@ -6943,14 +7065,14 @@
                     ? '<span class="text-faint">—</span>'
                     : (isPrivacyMode ? '****' : fNum(labor));
                 gH += `<tr class="row-hover">
-                    <td class="p-5 text-muted">${r.date || '---'}</td>
-                    <td class="p-5 font-bold c-gold">${r.name}</td>
-                    <td class="p-5 text-right">${isPrivacyMode ? '***' : r.weight + (r.unit === 'g' ? ' ' + t('unit.g') : ' ' + t('unit.ts'))}</td>
-                    <td class="p-5 text-right">${fNum(num(r.cost))}</td>
-                    <td class="p-5 text-right">${buyCell}</td>
-                    <td class="p-5 text-right">${laborCell}</td>
-                    <td class="p-5 text-right"><div class="font-bold">${fNum(val)}</div><div class="${pnlCls(profit)} text-[10px] font-bold">${isPrivacyMode ? '***' : (profit>=0?'+':'')+Math.round(profit).toLocaleString()}</div></td>
-                    <td class="p-5 text-center"><button onclick="editGold(${r.ori})" class="c-gold mr-4 hover:scale-125 transition">✎</button><button onclick="del('gold',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
+                    <td class="p-5 font-bold c-gold td-title" data-label="名稱">${r.name}</td>
+                    <td class="p-5 text-muted" data-label="購買日期">${r.date || '---'}</td>
+                    <td class="p-5 text-right" data-label="重量">${isPrivacyMode ? '***' : r.weight + (r.unit === 'g' ? ' ' + t('unit.g') : ' ' + t('unit.ts'))}</td>
+                    <td class="p-5 text-right" data-label="購入成本">${fNum(num(r.cost))}</td>
+                    <td class="p-5 text-right" data-label="購入金價">${buyCell}</td>
+                    <td class="p-5 text-right" data-label="工費">${laborCell}</td>
+                    <td class="p-5 text-right" data-label="預估現值"><div class="font-bold">${fNum(val)}</div><div class="${pnlCls(profit)} text-[10px] font-bold">${isPrivacyMode ? '***' : (profit>=0?'+':'')+Math.round(profit).toLocaleString()}</div></td>
+                    <td class="p-5 text-center td-ops" data-label=""><button onclick="editGold(${r.ori})" class="c-gold mr-4 hover:scale-125 transition">✎</button><button onclick="del('gold',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
             document.getElementById('gold-list').innerHTML = gH || '<tr><td colspan="8" class="p-10 text-center text-faint">' + t('empty.data') + '</td></tr>';
@@ -6962,14 +7084,14 @@
                 const rate = goldSellRatePct(r);
                 const wlab = r.weight + (r.unit === 'g' ? ' ' + t('unit.g') : ' ' + t('unit.ts'));
                 gsH += `<tr class="row-hover">
-                    <td class="p-4 text-muted">${r.date}</td>
-                    <td class="p-4 c-gold">${r.name || '—'}</td>
-                    <td class="p-4 text-right">${isPrivacyMode ? '***' : wlab}</td>
-                    <td class="p-4 text-right">${fNum(goldSellProceeds(r))}</td>
-                    <td class="p-4 text-right">${fNum(num(r.buyCost))}</td>
-                    <td class="p-4 text-right c-sell font-bold">${isPrivacyMode ? '***' : fNum(prof)}</td>
-                    <td class="p-4 text-right c-sell">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
-                    <td class="p-4 text-center"><button onclick="editGoldSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('gs',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
+                    <td class="p-4 c-gold td-title" data-label="備註">${r.name || '—'}</td>
+                    <td class="p-4 text-muted" data-label="賣出日">${r.date}</td>
+                    <td class="p-4 text-right" data-label="重量">${isPrivacyMode ? '***' : wlab}</td>
+                    <td class="p-4 text-right" data-label="賣出金額">${fNum(goldSellProceeds(r))}</td>
+                    <td class="p-4 text-right" data-label="買入成本">${fNum(num(r.buyCost))}</td>
+                    <td class="p-4 text-right c-sell font-bold" data-label="獲利">${isPrivacyMode ? '***' : fNum(prof)}</td>
+                    <td class="p-4 text-right c-sell" data-label="報酬率">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
+                    <td class="p-4 text-center td-ops" data-label=""><button onclick="editGoldSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('gs',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
             document.getElementById('gold-sell-list').innerHTML = gsH || '<tr><td colspan="8" class="p-8 text-center text-faint">' + t('empty.sell') + '</td></tr>';
@@ -10957,21 +11079,21 @@
                 g.rows.forEach((r, i) => {
                     html += '<tr>';
                     if (i === 0) {
-                        html += '<td class="div-year" rowspan="' + n + '">' + g.year + '</td>';
+                        html += '<td class="div-year td-title" data-label="年度" rowspan="' + n + '">' + g.year + '</td>';
                     }
-                    html += '<td class="text-right">' + (r.cash > 0 ? r.cash.toFixed(2) : dashCell('--')) + '</td>';
-                    html += '<td>' + dashCell(fmtDivDate(r.cashEx) || '--') + '</td>';
-                    html += '<td>' + dashCell(fmtDivDate(r.cashPay) || '--') + '</td>';
-                    html += '<td class="text-right">' + (r.beforeCash != null ? r.beforeCash.toFixed(2) : dashCell('--')) + '</td>';
-                    html += '<td class="text-right">' + (r.fillCash != null ? r.fillCash : dashCell('--')) + '</td>';
+                    html += '<td class="text-right" data-label="現金股利">' + (r.cash > 0 ? r.cash.toFixed(2) : dashCell('--')) + '</td>';
+                    html += '<td data-label="除息日">' + dashCell(fmtDivDate(r.cashEx) || '--') + '</td>';
+                    html += '<td data-label="發放日">' + dashCell(fmtDivDate(r.cashPay) || '--') + '</td>';
+                    html += '<td class="text-right" data-label="除息前股價">' + (r.beforeCash != null ? r.beforeCash.toFixed(2) : dashCell('--')) + '</td>';
+                    html += '<td class="text-right" data-label="填息天數">' + (r.fillCash != null ? r.fillCash : dashCell('--')) + '</td>';
                     if (i === 0) {
-                        html += '<td class="text-right div-sum" rowspan="' + n + '">' + (g.annualCash > 0 ? g.annualCash.toFixed(2) : dashCell('--')) + '</td>';
-                        html += '<td class="text-right div-sum" rowspan="' + n + '">' + (g.yieldPct != null ? g.yieldPct.toFixed(2) : dashCell('--')) + '</td>';
+                        html += '<td class="text-right div-sum" data-label="年股利" rowspan="' + n + '">' + (g.annualCash > 0 ? g.annualCash.toFixed(2) : dashCell('--')) + '</td>';
+                        html += '<td class="text-right div-sum" data-label="年殖利率" rowspan="' + n + '">' + (g.yieldPct != null ? g.yieldPct.toFixed(2) : dashCell('--')) + '</td>';
                     }
-                    html += '<td class="text-right">' + (r.stock > 0 ? r.stock.toFixed(4) : dashCell('--')) + '</td>';
-                    html += '<td>' + dashCell(fmtDivDate(r.stockEx) || '--') + '</td>';
-                    html += '<td class="text-right">' + (r.beforeStock != null ? r.beforeStock.toFixed(2) : dashCell('--')) + '</td>';
-                    html += '<td class="text-right">' + (r.fillStock != null ? r.fillStock : dashCell('--')) + '</td>';
+                    html += '<td class="text-right" data-label="股票股利">' + (r.stock > 0 ? r.stock.toFixed(4) : dashCell('--')) + '</td>';
+                    html += '<td data-label="除權日">' + dashCell(fmtDivDate(r.stockEx) || '--') + '</td>';
+                    html += '<td class="text-right" data-label="除權前股價">' + (r.beforeStock != null ? r.beforeStock.toFixed(2) : dashCell('--')) + '</td>';
+                    html += '<td class="text-right" data-label="填權天數">' + (r.fillStock != null ? r.fillStock : dashCell('--')) + '</td>';
                     html += '</tr>';
                 });
             });
@@ -11119,13 +11241,13 @@
                 const cashTxt = r.cashPerShare != null ? Number(r.cashPerShare).toFixed(4) : '--';
                 const amtTxt = r.amount != null ? fNum(r.amount) : '--';
                 html += `<tr class="row-hover">
-                    <td class="p-3 font-bold c-stock">${r.code}</td>
-                    <td class="p-3 text-right">${isPrivacyMode ? '***' : Number(r.shares).toLocaleString('zh-TW')}</td>
-                    <td class="p-3 text-right">${isPrivacyMode ? '***' : cashTxt}</td>
-                    <td class="p-3">${dashCell(fmtDivDate(r.cashEx) || '--')}</td>
-                    <td class="p-3">${dashCell(fmtDivDate(r.cashPay) || '--')}</td>
-                    <td class="p-3 text-muted">${r.reason || '--'}</td>
-                    <td class="p-3 text-right font-bold c-sage">${amtTxt}</td>
+                    <td class="p-3 font-bold c-stock td-title" data-label="代號">${r.code}</td>
+                    <td class="p-3 text-right" data-label="持有股數">${isPrivacyMode ? '***' : Number(r.shares).toLocaleString('zh-TW')}</td>
+                    <td class="p-3 text-right" data-label="每股現金股利">${isPrivacyMode ? '***' : cashTxt}</td>
+                    <td class="p-3" data-label="除息日">${dashCell(fmtDivDate(r.cashEx) || '--')}</td>
+                    <td class="p-3" data-label="發放日">${dashCell(fmtDivDate(r.cashPay) || '--')}</td>
+                    <td class="p-3 text-muted" data-label="狀態">${r.reason || '--'}</td>
+                    <td class="p-3 text-right font-bold c-sage" data-label="預估可領">${amtTxt}</td>
                 </tr>`;
             });
             tbody.innerHTML = html;
