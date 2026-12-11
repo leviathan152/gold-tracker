@@ -11,5 +11,8 @@ contextBridge.exposeInMainWorld('macShell', {
         ipcRenderer.on('open-alerts', () => {
             if (typeof callback === 'function') callback();
         });
+    },
+    quote(code) {
+        return ipcRenderer.invoke('quote', code);
     }
 });

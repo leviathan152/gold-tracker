@@ -6127,7 +6127,8 @@
                         priceMeta[code] = {
                             updatedAt: new Date().toISOString(),
                             source: quote.source || 'auto',
-                            asOf: quote.asOf || ''
+                            asOf: quote.asOf || '',
+                            tradeTime: quote.tradeTime || ''
                         };
                         rememberStockCode(code);
                         updated.push(code + ' NT$' + Number(quote.price).toLocaleString('zh-TW', { maximumFractionDigits: 4 }));
@@ -10753,8 +10754,14 @@
             return null;
         }
 
-        /** 台股每日收盤常比當日成交價晚到；有較新的報價就用較新的。 */
+        /** 開盤中用交易所最後一筆成交；收盤後那一筆就是收盤價。每日收盤檔較晚才補上。 */
         async function fetchStockQuote(code) {
+            if (looksLikeTwStock(code) && window.macShell && typeof window.macShell.quote === 'function') {
+                try {
+                    const live = await window.macShell.quote(code);
+                    if (live && Number(live.price) > 0) return live;
+                } catch (e) { console.warn('即時報價失敗', code, e); }
+            }
             let fin = null;
             if (looksLikeTwStock(code)) {
                 try { fin = await fetchFinMindTwPrice(code); }

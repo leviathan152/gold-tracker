@@ -280,3 +280,35 @@ ipcMain.on('mac-status', (_event, next) => {
 });
 
 ipcMain.on('mac-theme', (_event, theme) => applyTheme(theme));
+
+function liveQuoteCode(code) {
+    return String(code || '').toUpperCase().replace(/\.TW$|\.TWO$/i, '').trim();
+}
+
+async function fetchTwLiveQuote(code) {
+    const c = liveQuoteCode(code);
+    if (!/^[0-9]{4,6}[A-Z0-9]?$/.test(c)) return null;
+    for (const ex of ['tse', 'otc']) {
+        const url = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=' + ex + '_' + c + '.tw&json=1&delay=0';
+        try {
+            const res = await fetch(url, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0',
+                    Referer: 'https://mis.twse.com.tw/stock/index.jsp'
+                }
+            });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const row = data && Array.isArray(data.msgArray) ? data.msgArray[0] : null;
+            if (!row || String(row.c || '').toUpperCase() !== c) continue;
+            const price = Number(row.z);
+            if (!(price > 0)) continue;
+            const d = String(row.d || '');
+            const asOf = d.length === 8 ? (d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8)) : '';
+            return { price, asOf, tradeTime: String(row.t || ''), source: 'twse' };
+        } catch (e) { /* 下一個市場 */ }
+    }
+    return null;
+}
+
+ipcMain.handle('quote', (_event, code) => fetchTwLiveQuote(code));
