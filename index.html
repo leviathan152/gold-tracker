@@ -7598,6 +7598,17 @@
             const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
             return sign + 'NT$' + Math.abs(v).toLocaleString('zh-TW');
         }
+        function trendUnitText(item) {
+            if (isPrivacyMode) return '****';
+            const n = Number(item && item.unit) || 0;
+            if (!(n > 0)) return '—';
+            if (item.unitKind === 'gold') {
+                const g = Math.round(n).toLocaleString('zh-TW');
+                const q = Math.round(n * 3.75).toLocaleString('zh-TW');
+                return 'NT$' + g + '／克 · ' + q + '／錢';
+            }
+            return 'NT$' + Number(n).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        }
         function renderTrendMinis(labels, items, fmtTickDate, chartMotion) {
             const macLook = document.documentElement.classList.contains('mac-shell');
             destroyTrendMinis();
@@ -7639,6 +7650,7 @@
                     '<div class="trend-mini-head"><span class="trend-mini-name" style="color:' + item.color + '">' + escapeHtml(item.name) + '</span>' +
                     '<span class="trend-mini-pnl ' + tone + '">' + escapeHtml(pctTxt) + '</span></div>' +
                     '<ul class="trend-mini-meta">' +
+                    '<li><span class="k">單價</span><span class="v">' + escapeHtml(trendUnitText(item)) + '</span></li>' +
                     '<li><span class="k">現值</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(worth).toLocaleString('zh-TW'))) + '</span></li>' +
                     '<li><span class="k">本金</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) + '</span></li>' +
                     '<li><span class="k">收益</span><span class="v ' + tone + '">' + escapeHtml(trendMoneyText(gain)) + '</span></li>' +
@@ -8082,13 +8094,32 @@
                 });
             });
 
+            const pxByCode = {};
+            stockHoldingStats().forEach((x) => {
+                const quoted = num(marketPrices[x.code]);
+                pxByCode[x.code] = quoted > 0 ? quoted : (x.shares > 1e-9 ? x.worth / x.shares : 0);
+            });
             const miniItems = [];
             stockCodes.forEach((code, i) => {
                 const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
-                miniItems.push({ name: code, worth: codeWorthSeries[code], cost: codeCostSeries[code], color: pair[0] });
+                miniItems.push({
+                    name: code,
+                    worth: codeWorthSeries[code],
+                    cost: codeCostSeries[code],
+                    color: pair[0],
+                    unit: pxByCode[code] || 0,
+                    unitKind: 'stock'
+                });
             });
             if (incG && (gWorthData.some((v) => v > 0) || gData.some((v) => v > 0))) {
-                miniItems.push({ name: '黃金', worth: gWorthData, cost: gData, color: '#ffb020' });
+                miniItems.push({
+                    name: '黃金',
+                    worth: gWorthData,
+                    cost: gData,
+                    color: '#ffb020',
+                    unit: goldTWD_g,
+                    unitKind: 'gold'
+                });
             }
             const showEach = trendStockView === 'each' && miniItems.length > 1;
             trendEachLayout = showEach;
