@@ -4516,7 +4516,7 @@
             </article>
             <article class="kpi-card">
                 <div class="kpi-copy">
-                    <div class="kpi-k">總投入成本</div>
+                    <div class="kpi-k">持倉成本</div>
                     <div id="total-all-cost" class="kpi-v">--</div>
                     <div class="kpi-s">總報酬率 <span id="total-all-perf">--</span></div>
                 </div>
@@ -4616,7 +4616,7 @@
                 </div>
                 <div class="meter-list">
                     <div><span>資產現值</span><b id="gold-worth">--</b></div>
-                    <div><span>總投入成本</span><b id="gold-total-cost">--</b></div>
+                    <div><span title="還在手上的購入成本，含工費；不含已賣出">持倉成本</span><b id="gold-total-cost">--</b></div>
                     <div><span title="現值 − 目前持倉成本">未實現損益</span><b id="gold-unreal">--</b></div>
                     <div><span title="相對口袋淨投入的全程報酬（不含時間），含已實現">總報酬率</span><b id="gold-perf">--</b></div>
                     <div><span title="依國際金價與匯率換算；1 台錢＝3.75 公克">一公克／一台錢</span><b id="gold-price-unit" class="c-gold">--</b></div>
@@ -6982,7 +6982,7 @@
             document.getElementById('stock-total-shares').innerText = isPrivacyMode ? '****' : sShares.toLocaleString(loc()) + t('unit.share');
             document.getElementById('stock-realized').innerText = fNum(sSellSum);
 
-            document.getElementById('gold-total-cost').innerText = fNum(gC + gSoldCost);
+            document.getElementById('gold-total-cost').innerText = fNum(gC);
             setText('gold-worth', fNum(gV));
             const gPerf = totalPerfPct(gV, gC, gSellSum, gSoldCost);
             setUnrealText('gold-unreal', gV - gC);
@@ -7016,10 +7016,9 @@
                 tReal += cSellSum;
                 tSoldCost += cSoldCost;
             }
-            const tBasis = tHoldNet + tSoldCost;
             const tPerf = totalPerfPct(tV, tHoldNet, tReal, tSoldCost);
 
-            document.getElementById('total-all-cost').innerText = fNum(tBasis);
+            document.getElementById('total-all-cost').innerText = fNum(tHoldNet);
             document.getElementById('total-all-dividend').innerText = fNum(tDivAll);
             setText('total-all-worth', fNum(tV));
             let tUnreal = 0;
@@ -7361,7 +7360,7 @@
             const specs = label === t('label.stock')
                 ? [['持倉淨成本', 'stock-total-cost'], ['未實現損益', 'stock-unreal'], ['總報酬率', 'stock-perf'], ['年化報酬率', 'stock-xirr'], ['總股數', 'stock-total-shares'], ['已實現損益', 'stock-realized']]
                 : (label === t('label.gold')
-                    ? [['總投入成本', 'gold-total-cost'], ['未實現損益', 'gold-unreal'], ['總報酬率', 'gold-perf'], ['每公克／台錢', 'gold-price-unit'], ['總持倉重量', 'gold-total-weight'], ['已實現損益', 'gold-realized']]
+                    ? [['持倉成本', 'gold-total-cost'], ['未實現損益', 'gold-unreal'], ['總報酬率', 'gold-perf'], ['每公克／台錢', 'gold-price-unit'], ['總持倉重量', 'gold-total-weight'], ['已實現損益', 'gold-realized']]
                     : []);
             return specs.map(([name, id]) => {
                 const el = document.getElementById(id);
@@ -11517,9 +11516,9 @@
                 body: '<p>含現金股利，以及股利再投入時填的配發額。</p><p>這是領過的股利金額。總報酬率不會再把這筆加回分子。</p>'
             },
             'total-cost': {
-                title: '總投入成本',
-                eq: '還在手上的成本 ＋ 已賣出部位的買入成本',
-                body: '<p>股票買入用登錄成本。股利再投入只算「成本 − 配發股利」，少於 0 就當 0。現金股利成本是 0。</p><p>黃金用購入總額，工費算在裡面。</p>'
+                title: '持倉成本',
+                eq: '股票持倉淨成本 ＋ 黃金持倉成本（只算還在手上的）',
+                body: '<p>股票買入用登錄成本。股利再投入只算「成本 − 配發股利」，少於 0 就當 0。現金股利成本是 0。</p><p>黃金用購入總額，工費算在裡面。</p><p>已賣出的部位不算在這裡。現值 − 持倉成本 ＝ 未實現損益。總報酬率的分母另外加上已賣出的買入成本。</p>'
             },
             'total-perf': {
                 title: '總報酬率',
@@ -11607,9 +11606,9 @@
                 body: '<p>每公克＝美元金價 ÷ 31.1035 × 美元兌台幣。台錢先換成公克（× 3.75）再算。</p>'
             },
             'gold-cost': {
-                title: '黃金總投入成本',
-                eq: '還在手上的購入成本 ＋ 已賣出的買入成本',
-                body: '<p>含工費。未實現只減「還在手上」的成本，所以賣過之後，不能拿這個總投入直接減現值。</p>'
+                title: '黃金持倉成本',
+                eq: '還在手上的購入成本加總',
+                body: '<p>含工費。賣出時按公克比例扣掉，已賣出的成本不算在這裡。現值 − 持倉成本 ＝ 未實現損益。</p>'
             },
             'gold-unreal': {
                 title: '黃金未實現損益',
