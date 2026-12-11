@@ -6120,11 +6120,19 @@
                 const code = codes[i];
                 const quote = await fetchStockQuote(code);
                 if (quote && quote.price != null) {
-                    marketPrices[code] = quote.price;
-                    priceMeta[code] = { updatedAt: new Date().toISOString(), source: quote.source || 'auto' };
-                    rememberStockCode(code);
+                    const prevAsOf = priceMeta[code] && priceMeta[code].asOf;
+                    const older = prevAsOf && quote.asOf && String(prevAsOf) > String(quote.asOf);
+                    if (!older) {
+                        marketPrices[code] = quote.price;
+                        priceMeta[code] = {
+                            updatedAt: new Date().toISOString(),
+                            source: quote.source || 'auto',
+                            asOf: quote.asOf || ''
+                        };
+                        rememberStockCode(code);
+                        updated.push(code + ' NT$' + Number(quote.price).toLocaleString('zh-TW', { maximumFractionDigits: 4 }));
+                    }
                     ok++;
-                    updated.push(code + ' NT$' + Number(quote.price).toLocaleString('zh-TW', { maximumFractionDigits: 4 }));
                 } else fail++;
                 if (i < codes.length - 1) await new Promise(r => setTimeout(r, 250));
             }
@@ -10694,6 +10702,15 @@
             throw lastErr || new Error('proxy failed');
         }
 
+        function twDateISO(d) {
+            const t = d instanceof Date ? d : new Date();
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Taipei',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(t);
+        }
         function stripTwStockCode(code) {
             return String(code || '').toUpperCase().replace(/\.TW$|\.TWO$/i, '').trim();
         }
@@ -10703,18 +10720,19 @@
 
         async function fetchFinMindTwPrice(code) {
             const c = stripTwStockCode(code);
-            const end = new Date();
-            const start = new Date(end.getTime() - 21 * 864e5);
-            const fmt = (d) => d.toISOString().slice(0, 10);
+            const end = twDateISO(new Date());
+            const start = twDateISO(new Date(Date.now() - 21 * 864e5));
             const url = 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=' +
-                encodeURIComponent(c) + '&start_date=' + fmt(start) + '&end_date=' + fmt(end);
+                encodeURIComponent(c) + '&start_date=' + start + '&end_date=' + end;
             const res = await fetch(url);
             if (!res.ok) throw new Error('FinMind HTTP ' + res.status);
             const data = await res.json();
             if (!data || Number(data.status) !== 200 || !Array.isArray(data.data) || !data.data.length) return null;
             const last = data.data[data.data.length - 1];
             const p = Number(last && last.close);
-            return (isFinite(p) && p > 0) ? p : null;
+            const asOf = String(last && last.date || '').slice(0, 10);
+            if (!(isFinite(p) && p > 0)) return null;
+            return { price: p, asOf, source: 'finmind' };
         }
 
         async function fetchYahooViaProxy(code) {
@@ -10725,26 +10743,30 @@
                     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=5d';
                     const data = await fetchViaProxy(url);
                     const meta = data && data.chart && data.chart.result && data.chart.result[0] && data.chart.result[0].meta;
-                    const p = meta && (meta.regularMarketPrice || meta.previousClose);
-                    if (p != null && isFinite(p) && Number(p) > 0) return Number(p);
+                    const p = meta && meta.regularMarketPrice;
+                    if (p == null || !isFinite(Number(p)) || !(Number(p) > 0)) continue;
+                    const ts = Number(meta.regularMarketTime);
+                    const asOf = isFinite(ts) && ts > 0 ? twDateISO(new Date(ts * 1000)) : '';
+                    return { price: Number(p), asOf, source: 'yahoo' };
                 } catch (e) { /* try next */ }
             }
             return null;
         }
 
-        /** @returns {Promise<{price:number, source:string}|null>} */
+        /** 台股每日收盤常比當日成交價晚到；有較新的報價就用較新的。 */
         async function fetchStockQuote(code) {
+            let fin = null;
             if (looksLikeTwStock(code)) {
-                try {
-                    const p = await fetchFinMindTwPrice(code);
-                    if (p != null) return { price: p, source: 'finmind' };
-                } catch (e) { console.warn('FinMind 取價失敗', code, e); }
+                try { fin = await fetchFinMindTwPrice(code); }
+                catch (e) { console.warn('FinMind 取價失敗', code, e); }
             }
-            try {
-                const p = await fetchYahooViaProxy(code);
-                if (p != null) return { price: p, source: 'yahoo' };
-            } catch (e) { console.warn('Yahoo 取價失敗', code, e); }
-            return null;
+            const today = twDateISO(new Date());
+            if (fin && fin.asOf >= today) return fin;
+            let yahoo = null;
+            try { yahoo = await fetchYahooViaProxy(code); }
+            catch (e) { console.warn('Yahoo 取價失敗', code, e); }
+            if (yahoo && yahoo.price > 0 && (!fin || !yahoo.asOf || yahoo.asOf >= fin.asOf)) return yahoo;
+            return fin;
         }
 
         const divHistoryCache = (function() {
