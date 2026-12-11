@@ -2640,8 +2640,8 @@
             transition: background 0.2s, color 0.2s, transform 0.2s;
         }
         .app-nav-btn svg {
-            width: 1.05rem;
-            height: 1.05rem;
+            width: 1.15rem;
+            height: 1.15rem;
             flex-shrink: 0;
         }
         .app-nav-btn:hover { background: rgba(255, 255, 255, 0.55); color: var(--ink); }
@@ -4175,7 +4175,7 @@
             font-weight: 500;
             box-shadow: none !important;
         }
-        html.mac-shell .app-nav-btn svg { width: 15px; height: 15px; opacity: 0.92; }
+        html.mac-shell .app-nav-btn svg { width: 16px; height: 16px; opacity: 1; }
         html.mac-shell .app-nav-btn:hover { background: rgba(255, 255, 255, 0.06) !important; color: #fff !important; }
         html.mac-shell .app-nav-btn.is-on {
             background: #3a3a3c !important;
@@ -4464,29 +4464,29 @@
         <nav aria-label="主要功能">
             <p class="sidebar-kicker">主頁</p>
             <button type="button" class="app-nav-btn is-on" data-view="overview" onclick="switchView('overview')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.6"/><rect x="13.3" y="3.5" width="7.2" height="4.6" rx="1.4"/><rect x="13.3" y="10.6" width="7.2" height="9.9" rx="1.6"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
                 總覽
             </button>
             <button type="button" class="app-nav-btn" data-view="backtest" onclick="switchView('backtest')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5c2.2-4.2 4.2-1.2 6.2-4.6 1.6-2.7 2.8-1.4 4.2.2 1.2 1.4 2.2.6 3.4-1.6"/><path d="M4 19.2h16"/><circle cx="17.2" cy="8.2" r="1.3"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5h16"/><path d="M7 19.5V12.5"/><path d="M12 19.5V7.5"/><path d="M17 19.5v-6"/></svg>
                 回測
             </button>
             <button type="button" class="app-nav-btn" data-view="salary" onclick="switchView('salary')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="6.2" width="17.6" height="11.6" rx="2"/><path d="M3.2 10.2h17.6"/><path d="M7.2 14.4h3.2"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.2" width="18" height="11.6" rx="2"/><circle cx="12" cy="12" r="2.25"/></svg>
                 薪資
             </button>
             <p class="sidebar-kicker">資產</p>
             <button type="button" class="app-nav-btn" data-view="stock" onclick="switchView('stock')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5 9.2 11l3.3 3.2L20 6.5"/><path d="M14.5 6.5H20V12"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.8 9 11.6l3.2 3.1L20 6.6"/><path d="M14.2 6.6H20v5.8"/></svg>
                 股票
             </button>
             <button type="button" class="app-nav-btn" data-view="gold" onclick="switchView('gold')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.2 7.6 9.4h8.8L19 17.2H5z"/><path d="M7.8 12.6h8.4"/><path d="M6.6 15.2h10.8"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6 19.2 8.2 12 11.8 4.8 8.2Z"/><path d="M4.8 8.2v7.4L12 19.4l7.2-3.8V8.2"/><path d="M12 11.8v7.6"/></svg>
                 黃金
             </button>
             <p class="sidebar-kicker">工具</p>
             <button type="button" class="app-nav-btn" data-view="settings" onclick="switchView('settings')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.1" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.1" fill="currentColor" stroke="none"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.15" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.15" fill="currentColor" stroke="none"/></svg>
                 設定
             </button>
             <button type="button" id="div-alert-open" class="app-nav-btn is-alert hidden" onclick="openDivAlertModal()" aria-haspopup="dialog">
@@ -4494,7 +4494,7 @@
                 <span id="div-alert-open-label">本月除息</span>
             </button>
             <button type="button" id="formula-open" class="app-nav-btn" aria-label="說明" title="計算說明">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M8.2 14.2a6 6 0 1 1 7.6 0c-.5.5-.8 1.1-.8 1.8V17H9v-1c0-.7-.3-1.3-.8-1.8z"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.6 9.5a2.45 2.45 0 0 1 4.55 1.25c0 1.65-2.45 1.85-2.45 3.35"/><circle cx="12" cy="17.15" r="0.85" fill="currentColor" stroke="none"/></svg>
                 說明
             </button>
         </nav>
