@@ -2277,6 +2277,59 @@
             line-height: 1.35;
             color: var(--muted);
         }
+        .entry-stack { display: flex; flex-direction: column; gap: 0; }
+        .stock-lots {
+            margin-top: 0.45rem;
+            padding-top: 0.45rem;
+            border-top: 1px solid var(--line);
+        }
+        .stock-lots-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.35rem;
+        }
+        .lot-row {
+            display: grid;
+            grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.15fr) auto;
+            gap: 0.4rem 0.55rem;
+            align-items: end;
+            margin-bottom: 0.35rem;
+        }
+        .lot-remove {
+            height: 2.25rem;
+            width: 2.25rem;
+            border-radius: 10px;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid var(--line);
+        }
+        .lot-remove:hover { color: var(--loss); }
+        .stock-lots.is-single .lot-remove { visibility: hidden; }
+        .lot-sum {
+            margin: 0.1rem 0 0;
+            font-size: 11px;
+            line-height: 1.4;
+            font-weight: 650;
+            color: var(--ink);
+        }
+        tr.has-lots td { vertical-align: top; }
+        .lot-head { font-weight: 750; line-height: 1.35; }
+        .lot-line {
+            margin-top: 0.12rem;
+            font-size: 10px;
+            line-height: 1.35;
+            color: var(--muted);
+            font-weight: 650;
+        }
+        .lot-line.is-note { color: var(--sage-deep); }
+        @media (max-width: 720px) {
+            #stock-input-card .entry-row { display: contents; }
+            #stock-input-card .entry-grid { order: 1; }
+            #stock-input-card .stock-lots { order: 2; }
+            #stock-input-card .entry-actions { order: 3; }
+        }
         @media (max-width: 1100px) {
             .entry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
@@ -4583,6 +4636,7 @@
             </div>
             <div id="stock-panel-hold">
             <div id="stock-input-card" class="card entry-card">
+                <div class="entry-stack">
                 <div class="entry-row">
                     <div class="entry-grid">
                     <input type="hidden" id="stock-edit-idx" value="-1">
@@ -4600,13 +4654,22 @@
                     <div class="flex flex-col gap-1" id="stock-shares-wrap"><label class="stat-label text-[10px]">股數</label><input type="number" id="stock-shares"></div>
                     <div class="flex flex-col gap-1" id="stock-price-wrap"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" id="stock-buy-price"></div>
                     <div class="flex flex-col gap-1" id="stock-cost-wrap"><label class="stat-label text-[10px]">總投入成本</label><input type="number" id="stock-cost" placeholder="空白則單價×股數"></div>
-                    <div id="stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="stock-div-amount" title="再投入：填實際配發額；成本可另填券商扣款（多出的差額計入口袋本金）。現金股利僅填此欄"></div>
+                    <div id="stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="stock-div-amount" oninput="refreshLotSummary('stock')" title="再投入只填一次。整股、零股用＋分成多筆成交，成本會加總。"></div>
                     </div>
                     <div class="entry-actions">
                         <button id="stock-btn" onclick="saveStock()" class="btn-primary font-bold tracking-wide">確認登錄</button>
                     </div>
                 </div>
-                <p class="entry-hint">成本空白＝單價×股數。再投入：成本與股利可分開；多出的（成本−股利）計入口袋本金。現金股利：不增加股數與成本。</p>
+                <div id="stock-lots-panel" class="stock-lots hidden">
+                    <div class="stock-lots-head">
+                        <span class="stat-label text-[10px]">成交明細</span>
+                        <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('stock', null, true)" title="再加一筆成交">＋</button>
+                    </div>
+                    <div id="stock-lots-list"></div>
+                    <p id="stock-lots-sum" class="lot-sum"></p>
+                </div>
+                </div>
+                <p class="entry-hint">成本空白＝單價×股數。再投入的配發股利只填一次；整股和零股單價不同時，按＋再加一筆。多筆成本加總後，比股利多出的部分計入口袋本金。現金股利不增加股數與成本。</p>
             </div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
@@ -5197,9 +5260,17 @@
                 <div class="flex flex-col gap-1" id="es-stock-shares-wrap"><label class="stat-label text-[10px]">股數</label><input type="number" id="es-stock-shares"></div>
                 <div class="flex flex-col gap-1" id="es-stock-price-wrap"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" id="es-stock-buy-price"></div>
                 <div class="flex flex-col gap-1" id="es-stock-cost-wrap"><label class="stat-label text-[10px]">總投入成本</label><input type="number" id="es-stock-cost" placeholder="空白則單價×股數"></div>
-                <div id="es-stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="es-stock-div-amount"></div>
+                <div id="es-stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="es-stock-div-amount" oninput="refreshLotSummary('es')"></div>
             </div>
-            <p class="text-[10px] text-muted mt-3">再投入：成本與股利可分開；差額計入口袋本金。現金股利：不增加股數與成本。</p>
+            <div id="es-stock-lots-panel" class="stock-lots hidden">
+                <div class="stock-lots-head">
+                    <span class="stat-label text-[10px]">成交明細</span>
+                    <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('es', null, true)" title="再加一筆成交">＋</button>
+                </div>
+                <div id="es-stock-lots-list"></div>
+                <p id="es-stock-lots-sum" class="lot-sum"></p>
+            </div>
+            <p class="text-[10px] text-muted mt-3">再投入的配發股利只填一次。整股、零股按＋分開，成本加總後比股利多出的部分計入口袋本金。</p>
             <div class="flex gap-3 mt-5">
                 <button type="button" onclick="saveStockEditModal()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">儲存修改</button>
                 <button type="button" onclick="closeStockEditModal()" class="btn-surface px-8 rounded-xl font-bold">取消</button>
@@ -6250,6 +6321,7 @@
                 r.shares = sh - take;
                 r.cost = num(r.cost) * (1 - ratio);
                 r.dividend = num(r.dividend) * (1 - ratio);
+                scaleStockLots(r, 1 - ratio);
                 need -= take;
                 if (r.shares <= 1e-9) removeIdx.add(i);
             }
@@ -6760,17 +6832,34 @@
                 const divCell = divAmt > 0
                     ? `<span class="c-sage font-bold">${fNum(divAmt)}</span>`
                     : `<span class="text-faint">—</span>`;
+                const lots = Array.isArray(r.lots) ? r.lots.filter(l => num(l.shares) > 1e-9) : [];
+                const multi = lots.length > 1;
+                const pxText = (px) => {
+                    const n = num(px);
+                    if (!(n > 0)) return '<span class="text-faint">—</span>';
+                    if (isPrivacyMode) return '****';
+                    return 'NT$' + n.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                };
                 const unitPx = num(r.buyPrice) > 0 ? num(r.buyPrice) : (sh > 1e-9 ? num(r.cost) / sh : 0);
-                const unitCell = unitPx > 0
-                    ? (isPrivacyMode ? '****' : ('NT$' + unitPx.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 })))
-                    : '<span class="text-faint">—</span>';
-                sH += `<tr class="row-hover">
+                let shareCell = isPrivacyMode ? '***' : sh.toLocaleString();
+                let unitCell = pxText(unitPx);
+                let costCell = fNum(num(r.cost));
+                if (multi) {
+                    const pocket = Math.max(0, num(r.cost) - divAmt);
+                    const pocketLine = isPrivacyMode
+                        ? ''
+                        : `<div class="lot-line is-note">${pocket > 0.5 ? ('自己補 ' + Math.round(pocket).toLocaleString('zh-TW')) : '全數用股利'}</div>`;
+                    shareCell = `<div class="lot-head">${shareCell}</div>` + lots.map(l => `<div class="lot-line">${isPrivacyMode ? '***' : num(l.shares).toLocaleString()}</div>`).join('');
+                    unitCell = `<div class="lot-head">&nbsp;</div>` + lots.map(l => `<div class="lot-line">${pxText(l.buyPrice)}</div>`).join('');
+                    costCell = `<div class="lot-head">${fNum(num(r.cost))}</div>` + lots.map(l => `<div class="lot-line">${fNum(num(l.cost))}</div>`).join('') + pocketLine;
+                }
+                sH += `<tr class="row-hover${multi ? ' has-lots' : ''}">
                     <td class="p-5 text-muted">${r.date}</td>
                     <td class="p-5 font-bold c-stock">${r.code}</td>
                     <td class="p-5 text-muted">${stockTypeLabel(r.type)}</td>
-                    <td class="p-5 text-right">${isPrivacyMode ? '***' : sh.toLocaleString()}</td>
+                    <td class="p-5 text-right">${shareCell}</td>
                     <td class="p-5 text-right">${unitCell}</td>
-                    <td class="p-5 text-right">${fNum(num(r.cost))}</td>
+                    <td class="p-5 text-right">${costCell}</td>
                     <td class="p-5 text-right">${isPrivacyMode && divAmt > 0 ? '****' : divCell}</td>
                     <td class="p-5 text-right"><div class="font-bold">${fNum(val)}</div><div class="${pnlCls(profit)} text-[10px] font-bold">${isPrivacyMode ? '***' : (profit>=0?'+':'')+Math.round(profit).toLocaleString()}</div></td>
                     <td class="p-5 text-center"><button onclick="editStock(${r.ori})" class="c-stock mr-4 hover:scale-125 transition">✎</button><button onclick="del('stk',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
@@ -8128,6 +8217,175 @@
             trendPainted = true;
         }
 
+        function lotListEl(prefix) {
+            return document.getElementById(prefix === 'es' ? 'es-stock-lots-list' : 'stock-lots-list');
+        }
+        function lotPanelEl(prefix) {
+            return document.getElementById(prefix === 'es' ? 'es-stock-lots-panel' : 'stock-lots-panel');
+        }
+        function money2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+        function attrNum(v) {
+            if (v == null || v === '') return '';
+            const n = Number(v);
+            return isFinite(n) ? String(n) : '';
+        }
+        function attrPx(v) {
+            if (v == null || v === '') return '';
+            const n = Number(v);
+            if (!isFinite(n)) return '';
+            const trimmed = n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+            const frac = trimmed.split('.')[1] || '';
+            return frac.length >= 2 ? trimmed : n.toFixed(2);
+        }
+        function lotRowHtml(lot) {
+            const sh = attrNum(lot && lot.shares);
+            const px = attrPx(lot && (lot.buyPrice != null ? lot.buyPrice : lot.price));
+            const cost = attrNum(lot && lot.cost);
+            return `<div class="lot-row">
+                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">股數</label><input type="number" step="any" data-lot="shares" value="${sh}" oninput="refreshLotSummaryFromEl(this)"></div>
+                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" data-lot="price" value="${px}" oninput="refreshLotSummaryFromEl(this)"></div>
+                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">投入成本</label><input type="number" step="0.01" data-lot="cost" value="${cost}" placeholder="空白＝單價×股數" oninput="refreshLotSummaryFromEl(this)"></div>
+                <button type="button" class="lot-remove" onclick="removeStockLotRow(this)" aria-label="移除此筆" title="移除此筆">✕</button>
+            </div>`;
+        }
+        function syncLotRemoveButtons(prefix) {
+            const panel = lotPanelEl(prefix);
+            const list = lotListEl(prefix);
+            if (!panel || !list) return;
+            panel.classList.toggle('is-single', list.querySelectorAll('.lot-row').length < 2);
+        }
+        function setStockLotRows(prefix, lots) {
+            const list = lotListEl(prefix);
+            if (!list) return;
+            const rows = (lots && lots.length) ? lots : [{}];
+            list.innerHTML = rows.map(lotRowHtml).join('');
+            syncLotRemoveButtons(prefix);
+            refreshLotSummary(prefix);
+        }
+        function addStockLotRow(prefix, lot, focus) {
+            const list = lotListEl(prefix);
+            if (!list) return;
+            list.insertAdjacentHTML('beforeend', lotRowHtml(lot || {}));
+            syncLotRemoveButtons(prefix);
+            refreshLotSummary(prefix);
+            if (focus) {
+                const input = list.querySelector('.lot-row:last-child [data-lot="shares"]');
+                if (input) input.focus();
+            }
+        }
+        function removeStockLotRow(btn) {
+            const row = btn.closest('.lot-row');
+            const list = row && row.parentElement;
+            if (!row || !list) return;
+            if (list.querySelectorAll('.lot-row').length <= 1) return;
+            const prefix = list.id.indexOf('es-') === 0 ? 'es' : 'stock';
+            row.remove();
+            syncLotRemoveButtons(prefix);
+            refreshLotSummary(prefix);
+        }
+        function ensureStockLots(prefix) {
+            const list = lotListEl(prefix);
+            if (list && !list.querySelector('.lot-row')) addStockLotRow(prefix);
+        }
+        function readLotInputs(prefix) {
+            const list = lotListEl(prefix);
+            const out = [];
+            if (!list) return out;
+            list.querySelectorAll('.lot-row').forEach(row => {
+                const shares = row.querySelector('[data-lot="shares"]').value.trim();
+                const price = row.querySelector('[data-lot="price"]').value.trim();
+                const cost = row.querySelector('[data-lot="cost"]').value.trim();
+                if (!shares && !price && !cost) return;
+                out.push({ shares, buyPrice: price, cost });
+            });
+            return out;
+        }
+        function normalizeLot(raw) {
+            const shares = num(raw.shares);
+            let buyPrice = num(raw.buyPrice);
+            const costBlank = raw.cost === '' || raw.cost == null;
+            let cost = costBlank ? shares * buyPrice : num(raw.cost);
+            cost = money2(cost);
+            if (!(buyPrice > 0) && shares > 0 && cost > 0) buyPrice = cost / shares;
+            return { shares, buyPrice, cost };
+        }
+        function summarizeLots(lots) {
+            let shares = 0, cost = 0, weighted = 0;
+            lots.forEach(l => {
+                shares += num(l.shares);
+                cost += num(l.cost);
+                weighted += num(l.shares) * num(l.buyPrice);
+            });
+            return { shares, cost: money2(cost), buyPrice: shares > 1e-9 ? weighted / shares : 0 };
+        }
+        function refreshLotSummaryFromEl(el) {
+            const list = el && el.closest('[id$="-lots-list"]');
+            if (!list) return;
+            refreshLotSummary(list.id.indexOf('es-') === 0 ? 'es' : 'stock');
+        }
+        function refreshLotSummary(prefix) {
+            const sumEl = document.getElementById(prefix === 'es' ? 'es-stock-lots-sum' : 'stock-lots-sum');
+            const divEl = document.getElementById(prefix === 'es' ? 'es-stock-div-amount' : 'stock-div-amount');
+            if (!sumEl) return;
+            const lots = readLotInputs(prefix).map(normalizeLot).filter(l => l.shares > 0 || l.cost > 0);
+            if (!lots.length) {
+                sumEl.textContent = '配發股利只填一次。單價不同時按＋再加一筆，例如整股和零股。';
+                return;
+            }
+            const sum = summarizeLots(lots);
+            const div = num(divEl && divEl.value);
+            const pocket = Math.max(0, sum.cost - div);
+            const pocketText = pocket > 0.5
+                ? ('自己補 ' + Math.round(pocket).toLocaleString('zh-TW'))
+                : '全數用股利';
+            sumEl.textContent = Math.round(sum.shares).toLocaleString('zh-TW') + ' 股 · 成本 ' + Math.round(sum.cost).toLocaleString('zh-TW') + ' · 股利 ' + Math.round(div).toLocaleString('zh-TW') + ' · ' + pocketText;
+        }
+        function seedLotsFromSingle(prefix) {
+            const raw = readLotInputs(prefix);
+            if (raw.length) return;
+            const shares = document.getElementById(prefix === 'es' ? 'es-stock-shares' : 'stock-shares').value;
+            const buyPrice = document.getElementById(prefix === 'es' ? 'es-stock-buy-price' : 'stock-buy-price').value;
+            const cost = document.getElementById(prefix === 'es' ? 'es-stock-cost' : 'stock-cost').value;
+            if (String(shares).trim() || String(buyPrice).trim() || String(cost).trim()) {
+                setStockLotRows(prefix, [{ shares, buyPrice, cost }]);
+            } else {
+                ensureStockLots(prefix);
+            }
+        }
+        function buildDividendFromForm(prefix) {
+            const raw = readLotInputs(prefix);
+            if (!raw.length) { alert('請至少填一筆成交股數。'); return null; }
+            const lots = [];
+            for (let i = 0; i < raw.length; i++) {
+                const n = normalizeLot(raw[i]);
+                if (!(n.shares > 0)) { alert('每一筆成交都要填股數。'); return null; }
+                if (!(n.cost > 0)) { alert('每一筆請填成交單價或投入成本。'); return null; }
+                lots.push({ shares: n.shares, buyPrice: n.buyPrice, cost: n.cost });
+            }
+            const sum = summarizeLots(lots);
+            const divEl = document.getElementById(prefix === 'es' ? 'es-stock-div-amount' : 'stock-div-amount');
+            const built = { shares: sum.shares, cost: sum.cost, buyPrice: sum.buyPrice, dividend: num(divEl && divEl.value) };
+            if (lots.length > 1) built.lots = lots;
+            return built;
+        }
+        function scaleStockLots(r, keepRatio) {
+            if (!r || !Array.isArray(r.lots) || r.lots.length < 2) return;
+            const keep = [];
+            r.lots.forEach(lot => {
+                const shares = num(lot.shares) * keepRatio;
+                if (shares <= 1e-6) return;
+                keep.push({ shares, buyPrice: num(lot.buyPrice), cost: money2(num(lot.cost) * keepRatio) });
+            });
+            if (keep.length > 1) {
+                r.lots = keep;
+                const sum = summarizeLots(keep);
+                if (sum.buyPrice > 0) r.buyPrice = sum.buyPrice;
+            } else {
+                if (keep.length === 1 && num(keep[0].buyPrice) > 0) r.buyPrice = num(keep[0].buyPrice);
+                delete r.lots;
+            }
+        }
+
         function resolveStockCost(type, shares, buyPrice, costRaw, divRaw) {
             const divN = num(divRaw);
             if (type === 'cash_div') {
@@ -8150,23 +8408,31 @@
             // 上方表單僅用於新增
             document.getElementById('stock-edit-idx').value = '-1';
             const type = document.getElementById('stock-type').value;
-            const resolved = resolveStockCost(
-                type,
-                document.getElementById('stock-shares').value,
-                document.getElementById('stock-buy-price').value,
-                document.getElementById('stock-cost').value,
-                document.getElementById('stock-div-amount').value
-            );
-            const r = {
-                code: document.getElementById('stock-code').value.toUpperCase(),
-                date: document.getElementById('stock-date').value || new Date().toISOString().split('T')[0],
-                type,
-                shares: resolved.shares,
-                buyPrice: resolved.buyPrice,
-                cost: resolved.cost,
-                dividend: resolved.dividend
-            };
-            if (!r.code) { alert('請先選擇或新增標的代號。'); return; }
+            const code = document.getElementById('stock-code').value.toUpperCase();
+            const date = document.getElementById('stock-date').value || new Date().toISOString().split('T')[0];
+            if (!code) { alert('請先選擇或新增標的代號。'); return; }
+            let r;
+            if (type === 'dividend') {
+                const built = buildDividendFromForm('stock');
+                if (!built) return;
+                r = { code, date, type, shares: built.shares, buyPrice: built.buyPrice, cost: built.cost, dividend: built.dividend };
+                if (built.lots) r.lots = built.lots;
+            } else {
+                const resolved = resolveStockCost(
+                    type,
+                    document.getElementById('stock-shares').value,
+                    document.getElementById('stock-buy-price').value,
+                    document.getElementById('stock-cost').value,
+                    document.getElementById('stock-div-amount').value
+                );
+                r = {
+                    code, date, type,
+                    shares: resolved.shares,
+                    buyPrice: resolved.buyPrice,
+                    cost: resolved.cost,
+                    dividend: resolved.dividend
+                };
+            }
             rememberStockCode(r.code);
             stockRecs.push(r);
             saveAll(); clearStockForm(); updateUI();
@@ -8174,12 +8440,19 @@
 
         function toggleEditStockDiv() {
             const t = document.getElementById('es-stock-type').value;
-            const showDiv = t === 'dividend' || t === 'cash_div';
-            document.getElementById('es-stock-div-field').classList.toggle('hidden', !showDiv);
+            const isDiv = t === 'dividend';
             const isCash = t === 'cash_div';
-            document.getElementById('es-stock-shares-wrap').classList.toggle('hidden', isCash);
-            document.getElementById('es-stock-price-wrap').classList.toggle('hidden', isCash);
-            document.getElementById('es-stock-cost-wrap').classList.toggle('hidden', isCash);
+            document.getElementById('es-stock-div-field').classList.toggle('hidden', !(isDiv || isCash));
+            document.getElementById('es-stock-shares-wrap').classList.toggle('hidden', isDiv || isCash);
+            document.getElementById('es-stock-price-wrap').classList.toggle('hidden', isDiv || isCash);
+            document.getElementById('es-stock-cost-wrap').classList.toggle('hidden', isDiv || isCash);
+            const panel = document.getElementById('es-stock-lots-panel');
+            if (panel) panel.classList.toggle('hidden', !isDiv);
+            if (isDiv) {
+                ensureStockLots('es');
+                seedLotsFromSingle('es');
+                refreshLotSummary('es');
+            }
         }
         function openStockEditModal() {
             const el = document.getElementById('stock-edit-modal');
@@ -8196,23 +8469,31 @@
             const idx = parseInt(document.getElementById('es-stock-edit-idx').value);
             if (idx < 0 || !stockRecs[idx]) { alert('找不到要修改的紀錄。'); return; }
             const type = document.getElementById('es-stock-type').value;
-            const resolved = resolveStockCost(
-                type,
-                document.getElementById('es-stock-shares').value,
-                document.getElementById('es-stock-buy-price').value,
-                document.getElementById('es-stock-cost').value,
-                document.getElementById('es-stock-div-amount').value
-            );
-            const r = {
-                code: document.getElementById('es-stock-code').value.toUpperCase(),
-                date: document.getElementById('es-stock-date').value || new Date().toISOString().split('T')[0],
-                type,
-                shares: resolved.shares,
-                buyPrice: resolved.buyPrice,
-                cost: resolved.cost,
-                dividend: resolved.dividend
-            };
-            if (!r.code) { alert('請先選擇或新增標的代號。'); return; }
+            const code = document.getElementById('es-stock-code').value.toUpperCase();
+            const date = document.getElementById('es-stock-date').value || new Date().toISOString().split('T')[0];
+            if (!code) { alert('請先選擇或新增標的代號。'); return; }
+            let r;
+            if (type === 'dividend') {
+                const built = buildDividendFromForm('es');
+                if (!built) return;
+                r = { code, date, type, shares: built.shares, buyPrice: built.buyPrice, cost: built.cost, dividend: built.dividend };
+                if (built.lots) r.lots = built.lots;
+            } else {
+                const resolved = resolveStockCost(
+                    type,
+                    document.getElementById('es-stock-shares').value,
+                    document.getElementById('es-stock-buy-price').value,
+                    document.getElementById('es-stock-cost').value,
+                    document.getElementById('es-stock-div-amount').value
+                );
+                r = {
+                    code, date, type,
+                    shares: resolved.shares,
+                    buyPrice: resolved.buyPrice,
+                    cost: resolved.cost,
+                    dividend: resolved.dividend
+                };
+            }
             rememberStockCode(r.code);
             stockRecs[idx] = r;
             saveAll();
@@ -8535,6 +8816,10 @@
             document.getElementById('es-stock-buy-price').value = r.buyPrice || 0;
             document.getElementById('es-stock-cost').value = r.cost;
             document.getElementById('es-stock-div-amount').value = r.dividend || 0;
+            const kind = r.type || 'buy';
+            if (kind === 'dividend' && Array.isArray(r.lots) && r.lots.length > 1) setStockLotRows('es', r.lots);
+            else if (kind === 'dividend') setStockLotRows('es', [{ shares: r.shares, buyPrice: r.buyPrice, cost: r.cost }]);
+            else setStockLotRows('es', [{}]);
             toggleEditStockDiv();
             openStockEditModal();
         }
@@ -8630,6 +8915,7 @@
             document.getElementById('stock-type').value = 'buy';
             syncCodePicker(document.getElementById('stock-code'));
             syncCodePicker(document.getElementById('stock-type'));
+            setStockLotRows('stock', [{}]);
             toggleStockDiv();
         }
         function clearGoldForm() {
@@ -10347,12 +10633,19 @@
         }
         function toggleStockDiv() {
             const t = document.getElementById('stock-type').value;
-            const showDiv = t === 'dividend' || t === 'cash_div';
-            document.getElementById('stock-div-field').classList.toggle('hidden', !showDiv);
+            const isDiv = t === 'dividend';
             const isCash = t === 'cash_div';
-            document.getElementById('stock-shares-wrap').classList.toggle('hidden', isCash);
-            document.getElementById('stock-price-wrap').classList.toggle('hidden', isCash);
-            document.getElementById('stock-cost-wrap').classList.toggle('hidden', isCash);
+            document.getElementById('stock-div-field').classList.toggle('hidden', !(isDiv || isCash));
+            document.getElementById('stock-shares-wrap').classList.toggle('hidden', isDiv || isCash);
+            document.getElementById('stock-price-wrap').classList.toggle('hidden', isDiv || isCash);
+            document.getElementById('stock-cost-wrap').classList.toggle('hidden', isDiv || isCash);
+            const panel = document.getElementById('stock-lots-panel');
+            if (panel) panel.classList.toggle('hidden', !isDiv);
+            if (isDiv) {
+                ensureStockLots('stock');
+                seedLotsFromSingle('stock');
+                refreshLotSummary('stock');
+            }
         }
 
         function saveAll() {
@@ -11261,7 +11554,7 @@
             'stock-cost': {
                 title: '持倉淨成本',
                 eq: '還在手上的口袋成本加總',
-                body: '<p>不含已賣出。買入＝登錄成本。股利再投入＝成本 − 股利（少於 0 當 0）。現金股利＝0。</p><p>證券公司會把再投入整筆算進買進成本，所以兩邊的成本不會一樣。</p>'
+                body: '<p>不含已賣出。買入＝登錄成本。股利再投入＝成本 − 股利（少於 0 就當 0）。同一筆再投入若有整股和零股，成本先加總，配發股利只扣一次。現金股利＝0。</p><p>證券公司會把再投入整筆算進買進成本，所以兩邊的成本不會一樣。</p>'
             },
             'stock-unreal': {
                 title: '股票未實現損益',
