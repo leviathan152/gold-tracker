@@ -2408,18 +2408,31 @@
                 -webkit-overflow-scrolling: touch;
             }
             body[data-view="stock"] .app-frame,
-            body[data-view="gold"] .app-frame,
+            body[data-view="gold"] .app-frame {
+                width: 100%;
+            }
             body[data-view="stock"] .app-main,
             body[data-view="gold"] .app-main,
             body[data-view="stock"] .app-shell,
-            body[data-view="gold"] .app-shell {
+            body[data-view="gold"] .app-shell,
+            body[data-view="stock"] #section-stock,
+            body[data-view="gold"] #section-gold,
+            body[data-view="stock"] #stock-panel-hold,
+            body[data-view="stock"] #stock-panel-sell,
+            body[data-view="stock"] #stock-panel-sum,
+            body[data-view="stock"] #stock-panel-div,
+            body[data-view="gold"] #gold-panel-hold,
+            body[data-view="gold"] #gold-panel-sell {
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
                 height: auto;
                 max-height: none;
                 min-height: 0;
-                min-width: 0;
-                max-width: 100%;
                 overflow: visible;
-                flex: none;
+                flex: 1 1 auto;
+                align-self: stretch;
+                box-sizing: border-box;
             }
             body[data-view="stock"] #section-stock:not(.hidden),
             body[data-view="gold"] #section-gold:not(.hidden),
@@ -2459,10 +2472,12 @@
                 overflow: visible;
                 overscroll-behavior: auto;
             }
-            .asset-subnav {
+            #section-stock > .asset-subnav,
+            #section-gold > .asset-subnav {
                 display: grid !important;
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: 1fr 1fr !important;
                 gap: 0.4rem;
+                width: 100%;
             }
             .asset-subnav button {
                 width: 100%;
@@ -2513,11 +2528,30 @@
             .phone-cards thead { display: none !important; }
             body[data-view="stock"] .record-table tbody,
             body[data-view="gold"] .record-table tbody,
-            .phone-cards tbody { display: block; }
+            .phone-cards tbody { display: block; width: 100%; }
+            body[data-view="stock"] .record-table,
+            body[data-view="gold"] .record-table,
+            body[data-view="stock"] .record-table .table-scroll,
+            body[data-view="gold"] .record-table .table-scroll,
+            body[data-view="stock"] #stock-panel-div > .card,
+            body[data-view="gold"] #gold-panel-sell > .card,
+            .phone-cards {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+            #stock-panel-div .card .flex,
+            #stock-panel-div .min-w-\[8rem\] {
+                width: 100%;
+                max-width: none !important;
+                flex: 1 1 auto;
+            }
             body[data-view="stock"] .record-table tr,
             body[data-view="gold"] .record-table tr,
             .phone-cards tr {
                 display: block;
+                width: 100%;
+                box-sizing: border-box;
                 margin: 0 0 0.65rem;
                 padding: 0.75rem 0.9rem 0.55rem;
                 border: 1px solid var(--line);
@@ -2580,6 +2614,19 @@
             .phone-cards td[colspan]::before { content: none; }
         }
 
+        .asset-subnav {
+            display: grid !important;
+            width: 100%;
+            gap: 0.45rem;
+        }
+        #section-stock > .asset-subnav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #section-gold > .asset-subnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .asset-subnav button {
+            width: 100%;
+            min-width: 0;
+            margin: 0;
+            text-align: center;
+        }
         .tabs-row {
             border-bottom: 1px solid var(--line);
             gap: 0.25rem;
