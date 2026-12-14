@@ -55,7 +55,7 @@ function openAlerts() {
 
 function applyTheme(theme) {
     if (!win) return;
-    win.setBackgroundColor(theme === 'light' ? '#f5f5f7' : '#1c1c1e');
+    win.setBackgroundColor(theme === 'light' ? '#ffffff' : '#1c1c1e');
 }
 
 function destroyTrays() {
@@ -193,7 +193,7 @@ function createWindow() {
         minHeight: 680,
         show: false,
         title: '資產管理',
-        backgroundColor: '#f5f5f7',
+        backgroundColor: '#ffffff',
         titleBarStyle: 'hiddenInset',
         trafficLightPosition: { x: 16, y: 18 },
         webPreferences: {
