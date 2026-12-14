@@ -4745,6 +4745,258 @@
         .modal-overlay-safe:not(.hidden) > .card {
             animation: modal-panel 0.36s var(--ease-out) both;
         }
+
+        /* 深色青綠金融介面：Mac 淺色／深色與網頁深色都用同一套 */
+        html.mac-shell,
+        html.mac-shell[data-theme="light"],
+        html[data-theme="dark"] {
+            --ink: #e9f8f4;
+            --ink-soft: #c5e4dc;
+            --muted: #87a8a3;
+            --faint: #6d8b86;
+            --paper: #10211e;
+            --paper-strong: #14302b;
+            --line: rgba(90, 230, 200, 0.16);
+            --line-strong: rgba(90, 230, 200, 0.32);
+            --stock: #3ecbff;
+            --stock-deep: #7ee7ff;
+            --gold: #e6c56b;
+            --gold-deep: #ffe29a;
+            --sage: #2ee9c8;
+            --sage-deep: #7fffe8;
+            --gain: #ff5d73;
+            --drop: #2ee9c8;
+            color-scheme: dark;
+        }
+        html.mac-shell body,
+        html.mac-shell[data-theme="light"] body,
+        html[data-theme="dark"] body {
+            background:
+                radial-gradient(ellipse 16% 55% at -2% 42%, rgba(0, 230, 190, 0.34), transparent 68%),
+                radial-gradient(ellipse 28% 22% at 100% -4%, rgba(0, 140, 140, 0.2), transparent 60%),
+                #050a09 !important;
+            color: #e9f8f4 !important;
+        }
+        html.mac-shell body::after,
+        html[data-theme="dark"] body::after {
+            display: block !important;
+            left: -8%;
+            right: auto;
+            top: 18%;
+            width: 28vw;
+            height: 70vh;
+            max-width: 280px;
+            border-radius: 40%;
+            background: radial-gradient(circle, rgba(0, 255, 200, 0.2), transparent 68%);
+            filter: blur(8px);
+            animation: none;
+        }
+        html.mac-shell .app-frame,
+        html.mac-shell[data-theme="light"] .app-frame,
+        html[data-theme="dark"] .app-frame,
+        html.mac-shell .app-main,
+        html.mac-shell[data-theme="light"] .app-main,
+        html.mac-shell .app-shell,
+        html.mac-shell[data-theme="light"] .app-shell {
+            background: transparent !important;
+            color: #e9f8f4 !important;
+        }
+        html.mac-shell .app-frame,
+        html[data-theme="dark"] .app-frame {
+            box-sizing: border-box;
+            padding: 12px;
+            gap: 12px;
+        }
+        html.mac-shell .app-sidebar,
+        html.mac-shell[data-theme="light"] .app-sidebar,
+        html[data-theme="dark"] .app-sidebar {
+            height: auto;
+            align-self: stretch;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(16, 36, 34, 0.96), rgba(8, 18, 17, 0.96)) !important;
+            border: 1px solid rgba(90, 230, 200, 0.16) !important;
+            box-shadow: inset 0 1px 0 rgba(160, 255, 230, 0.06), 0 16px 40px rgba(0, 0, 0, 0.28) !important;
+        }
+        html.mac-shell .app-nav-btn,
+        html.mac-shell[data-theme="light"] .app-nav-btn,
+        html[data-theme="dark"] .app-nav-btn {
+            color: #d7efe9 !important;
+            border: 1px solid rgba(120, 220, 200, 0.1);
+            background: rgba(5, 14, 13, 0.35);
+            border-radius: 12px;
+        }
+        html.mac-shell .app-nav-btn:hover,
+        html.mac-shell[data-theme="light"] .app-nav-btn:hover,
+        html[data-theme="dark"] .app-nav-btn:hover {
+            background: rgba(46, 233, 200, 0.08) !important;
+            color: #f3fffc !important;
+        }
+        html.mac-shell .app-nav-btn.is-on,
+        html.mac-shell[data-theme="light"] .app-nav-btn.is-on,
+        html[data-theme="dark"] .app-nav-btn.is-on {
+            color: #f3fffc !important;
+        }
+        html.mac-shell .nav-glide,
+        html.mac-shell[data-theme="light"] .nav-glide,
+        html[data-theme="dark"] .nav-glide {
+            background: linear-gradient(90deg, rgba(18, 72, 64, 0.95), rgba(12, 40, 44, 0.9));
+            box-shadow: inset 0 0 0 1px rgba(80, 230, 200, 0.35), 0 0 18px rgba(40, 220, 180, 0.16);
+        }
+        html.mac-shell .sidebar-kicker,
+        html.mac-shell[data-theme="light"] .sidebar-kicker {
+            color: #6f908b !important;
+        }
+        html.mac-shell .kpi-card,
+        html.mac-shell[data-theme="light"] .kpi-card,
+        html.mac-shell .card,
+        html.mac-shell[data-theme="light"] .card,
+        html.mac-shell .trend-mini,
+        html.mac-shell[data-theme="light"] .trend-mini,
+        html.mac-shell .stat-card.stock,
+        html.mac-shell .stat-card.gold,
+        html.mac-shell[data-theme="light"] .stat-card.stock,
+        html.mac-shell[data-theme="light"] .stat-card.gold,
+        html[data-theme="dark"] .kpi-card,
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .trend-mini {
+            background: linear-gradient(180deg, rgba(14, 40, 38, 0.96), rgba(8, 22, 22, 0.98)) !important;
+            border: 1px solid rgba(90, 230, 200, 0.16) !important;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(160, 255, 230, 0.07) !important;
+            color: #e9f8f4 !important;
+        }
+        html.mac-shell .kpi-card:hover,
+        html.mac-shell[data-theme="light"] .kpi-card:hover,
+        html.mac-shell .trend-mini:hover,
+        html.mac-shell[data-theme="light"] .trend-mini:hover,
+        html.mac-shell .ov-charts > .card:hover,
+        html.mac-shell[data-theme="light"] .ov-charts > .card:hover {
+            border-color: rgba(120, 245, 214, 0.4) !important;
+            background: linear-gradient(180deg, rgba(16, 48, 44, 0.98), rgba(8, 24, 24, 0.98)) !important;
+        }
+        html.mac-shell .kpi-k,
+        html.mac-shell .kpi-s,
+        html.mac-shell .panel-sub,
+        html.mac-shell .stat-label,
+        html.mac-shell .trend-mini-meta,
+        html.mac-shell[data-theme="light"] .kpi-k,
+        html.mac-shell[data-theme="light"] .kpi-s,
+        html.mac-shell[data-theme="light"] .panel-sub,
+        html.mac-shell[data-theme="light"] .stat-label,
+        html.mac-shell[data-theme="light"] .trend-mini-meta {
+            color: #87a8a3 !important;
+        }
+        html.mac-shell .kpi-v,
+        html.mac-shell .trend-mini-name,
+        html.mac-shell .trend-mini-meta .v,
+        html.mac-shell[data-theme="light"] .kpi-v,
+        html.mac-shell[data-theme="light"] .trend-mini-name,
+        html.mac-shell[data-theme="light"] .trend-mini-meta .v,
+        html.mac-shell .meter-list b {
+            color: #f4fffc !important;
+        }
+        html.mac-shell .meter-list span { color: #87a8a3; }
+        html.mac-shell .meter-list > div { border-top-color: rgba(90, 230, 200, 0.1); }
+        html.mac-shell #view-overview .ov-charts > .card.is-minis,
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card.is-minis {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        html.mac-shell .btn-primary,
+        html.mac-shell .btn-gold,
+        html.mac-shell .btn-sell,
+        html.mac-shell[data-theme="light"] .btn-primary,
+        html.mac-shell[data-theme="light"] .trend-split button.is-on,
+        html.mac-shell .trend-split button.is-on,
+        html[data-theme="dark"] .trend-split button.is-on,
+        html[data-theme="dark"] .btn-primary {
+            background: #2ee9c8 !important;
+            color: #04221c !important;
+            box-shadow: 0 0 18px rgba(46, 233, 200, 0.28) !important;
+        }
+        html.mac-shell .trend-split,
+        html.mac-shell .sub-off,
+        html.mac-shell .btn-surface,
+        html.mac-shell .btn-ghost,
+        html.mac-shell[data-theme="light"] .trend-split,
+        html.mac-shell[data-theme="light"] .sub-off,
+        html.mac-shell[data-theme="light"] .btn-surface,
+        html[data-theme="dark"] .trend-split,
+        html[data-theme="dark"] .sub-off {
+            background: rgba(5, 16, 15, 0.72) !important;
+            border-color: rgba(90, 230, 200, 0.16) !important;
+            color: #d7efe9 !important;
+        }
+        html.mac-shell .sub-on-stock,
+        html.mac-shell .sub-on-gold,
+        html.mac-shell[data-theme="light"] .sub-on-stock,
+        html.mac-shell[data-theme="light"] .sub-on-gold {
+            background: rgba(46, 233, 200, 0.16) !important;
+            color: #7fffe8 !important;
+            border-color: rgba(46, 233, 200, 0.28) !important;
+        }
+        html.mac-shell input,
+        html.mac-shell select,
+        html.mac-shell textarea,
+        html.mac-shell[data-theme="light"] input,
+        html.mac-shell[data-theme="light"] select,
+        html.mac-shell[data-theme="light"] textarea,
+        html.mac-shell[data-theme="light"] .code-pick-btn,
+        html.mac-shell[data-theme="light"] .date-pick-btn,
+        html[data-theme="dark"] input,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea {
+            background: #071412 !important;
+            background-color: #071412 !important;
+            border-color: rgba(90, 230, 200, 0.18) !important;
+            color: #e9f8f4 !important;
+            color-scheme: dark;
+        }
+        html.mac-shell .thead-bar,
+        html.mac-shell .table-scroll thead.thead-bar th,
+        html.mac-shell .div-table thead th,
+        html.mac-shell[data-theme="light"] .thead-bar,
+        html.mac-shell[data-theme="light"] .table-scroll thead.thead-bar th,
+        html.mac-shell[data-theme="light"] .div-table thead th,
+        html.mac-shell[data-theme="light"] #view-salary .sal-table th,
+        html.mac-shell[data-theme="light"] #view-backtest .bt-table th {
+            background: #0c1c1a !important;
+            color: #87a8a3 !important;
+            box-shadow: inset 0 -1px 0 rgba(90, 230, 200, 0.14) !important;
+        }
+        html.mac-shell .settings-fold,
+        html.mac-shell[data-theme="light"] .settings-fold,
+        html[data-theme="dark"] .settings-fold,
+        html[data-theme="dark"] .settings-fold[open] {
+            background: #0e1c1a !important;
+            color: #e9f8f4 !important;
+            border-color: rgba(90, 230, 200, 0.14) !important;
+        }
+        html[data-theme="dark"] .settings-fold .text-muted,
+        html[data-theme="dark"] .settings-fold .stat-label,
+        html[data-theme="dark"] .settings-fold-title .d,
+        html[data-theme="dark"] .settings-fold-body,
+        html[data-theme="dark"] .setting-switch-label,
+        html[data-theme="dark"] .setting-switch-state,
+        html.mac-shell .settings-fold .text-muted,
+        html.mac-shell .settings-fold-body {
+            color: #c5e4dc !important;
+        }
+        html.mac-shell .status-meter,
+        html.mac-shell[data-theme="light"] .status-meter { color: #87a8a3 !important; }
+        html.mac-shell .status-meter b,
+        html.mac-shell[data-theme="light"] .status-meter b { background: rgba(255, 255, 255, 0.06) !important; }
+        html.mac-shell #side-bar-stock,
+        html.mac-shell[data-theme="light"] #side-bar-stock { background: #2ee9c8 !important; }
+        html.mac-shell #side-bar-gold,
+        html.mac-shell[data-theme="light"] #side-bar-gold { background: #e6c56b !important; }
+        @media (min-width: 861px) {
+            html.mac-shell .app-main,
+            html.mac-shell[data-theme="light"] .app-main,
+            html[data-theme="dark"] .app-main {
+                padding: 4px 8px 12px 0;
+            }
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -7788,14 +8040,14 @@
             if (el) el.classList.add('is-hidden');
         }
         const STOCK_CURVE_COLORS = [
-            ['#4c8dff', '#9dbbff'],
-            ['#ff4d8d', '#ffb3ce'],
-            ['#b06bff', '#ddc2ff'],
-            ['#2ad4c8', '#a8f3ec'],
-            ['#ff6a3d', '#ffc2b0'],
-            ['#f0d44a', '#fff0a8'],
+            ['#2ee9c8', '#8ff7e4'],
+            ['#3ecbff', '#b7ecff'],
             ['#7dffb2', '#d4ffe6'],
-            ['#f27ad4', '#ffc6ea']
+            ['#e6c56b', '#ffe9a8'],
+            ['#7aa2ff', '#c9d8ff'],
+            ['#5eead4', '#c8fff4'],
+            ['#f0d44a', '#fff0a8'],
+            ['#93c5fd', '#dbeafe']
         ];
         function stockHoldingStats() {
             const map = {};
@@ -7824,7 +8076,7 @@
             const detail = allocStockView === 'each' && stocks.length > 1;
             const slices = [];
             if (detail) {
-                const pastels = ['#F4B6AE', '#A8D8B9', '#A9C6F2', '#DCC8F5', '#F6C7D8', '#B7E0D8', '#F8CFA8', '#C9D6F5'];
+                const pastels = ['#2ee9c8', '#3ecbff', '#7dffb2', '#e6c56b', '#7aa2ff', '#f0d44a', '#5eead4', '#93c5fd'];
                 stocks.forEach((x, i) => {
                     const color = pastels[i % pastels.length];
                     slices.push({
@@ -7847,8 +8099,8 @@
                     name: t('label.stock'),
                     kind: 'stock',
                     worth: sV,
-                    colors: ['#A9C6F2', '#A9C6F2'],
-                    grad: '#A9C6F2',
+                    colors: ['#2ee9c8', '#2ee9c8'],
+                    grad: '#2ee9c8',
                     cls: 'c-stock'
                 });
             }
@@ -7858,8 +8110,8 @@
                     name: t('label.gold'),
                     kind: 'gold',
                     worth: gV,
-                    colors: ['#F6E3A1', '#F6E3A1'],
-                    grad: '#F6E3A1',
+                    colors: ['#e6c56b', '#e6c56b'],
+                    grad: '#e6c56b',
                     cls: 'c-gold'
                 });
             }
@@ -8040,7 +8292,7 @@
                     '<li><span class="k">本金</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) + '</span></li>' +
                     '<li><span class="k">收益</span><span class="v ' + tone + '">' + escapeHtml(trendMoneyText(gain)) + '</span></li>' +
                     '</ul>' +
-                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + (macLook ? '#ff9f0a' : item.color) + '"><i class="is-dash"></i>本金</span></div>' +
+                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + (macLook ? 'rgba(180,245,230,0.7)' : item.color) + '"><i class="is-dash"></i>本金</span></div>' +
                     '<div class="trend-mini-plot"><canvas id="trend-mini-' + i + '"></canvas></div>' +
                     '</article>';
             }).join('');
@@ -8068,8 +8320,8 @@
                             {
                                 label: TREND_COST,
                                 data: item.cost,
-                                borderColor: macLook ? 'rgba(255, 159, 10, 0.9)' : item.color,
-                                backgroundColor: macLook ? 'rgba(255, 159, 10, 0.9)' : item.color,
+                                borderColor: macLook ? 'rgba(180, 245, 230, 0.55)' : item.color,
+                                backgroundColor: macLook ? 'rgba(180, 245, 230, 0.55)' : item.color,
                                 borderWidth: 1.6,
                                 borderDash: [4, 3],
                                 pointRadius: 0,
@@ -8540,25 +8792,25 @@
                     ...lineBase,
                     label: TREND_WORTH,
                     data: worthData,
-                    borderColor: macLook ? '#30d158' : '#5ce1ff',
+                    borderColor: macLook ? '#2ee9c8' : '#5ce1ff',
                     borderWidth: macLook ? 2 : 3,
                     fill: true,
-                    pointHoverBackgroundColor: macLook ? '#30d158' : '#5ce1ff',
+                    pointHoverBackgroundColor: macLook ? '#2ee9c8' : '#5ce1ff',
                     backgroundColor: (c) => trendAreaGradient(
                         c.chart.ctx,
                         c.chart.chartArea,
-                        macLook ? 'rgba(48, 209, 88, 0.38)' : 'rgba(92, 225, 255, 0.22)',
-                        macLook ? 'rgba(48, 209, 88, 0)' : 'rgba(92, 225, 255, 0)'
+                        macLook ? 'rgba(46, 233, 200, 0.34)' : 'rgba(92, 225, 255, 0.22)',
+                        macLook ? 'rgba(46, 233, 200, 0)' : 'rgba(92, 225, 255, 0)'
                     )
                 },
                 {
                     ...lineBase,
                     label: TREND_COST,
                     data: tData,
-                    borderColor: macLook ? 'rgba(255, 159, 10, 0.9)' : '#3ddc84',
+                    borderColor: macLook ? 'rgba(230, 197, 107, 0.9)' : '#3ddc84',
                     borderWidth: macLook ? 1.6 : 2.4,
                     borderDash: macLook ? [5, 4] : undefined,
-                    pointHoverBackgroundColor: macLook ? '#ff9f0a' : '#3ddc84'
+                    pointHoverBackgroundColor: macLook ? '#e6c56b' : '#3ddc84'
                 }
             ];
             resetTrendReadout();
@@ -12223,20 +12475,19 @@
         function chartInk() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
-            if (mac) return light ? '#6e6e73' : '#8e8e93';
+            if (mac) return '#87a8a3';
             return light ? '#3d4d68' : '#d7e3fb';
         }
         function chartGap() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
-            if (mac) return light ? '#ffffff' : '#2c2c2e';
+            if (mac) return '#0c1c1a';
             return light ? '#ffffff' : 'rgba(8, 14, 32, 0.95)';
         }
         function chartGrid() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
-            if (mac && light) return 'rgba(0,0,0,0.08)';
-            if (mac) return 'rgba(255,255,255,0.06)';
+            if (mac) return 'rgba(90, 230, 200, 0.1)';
             return 'rgba(150, 180, 255, 0.12)';
         }
         function closeFormula() {
