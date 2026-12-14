@@ -4750,6 +4750,181 @@
         .modal-overlay-safe:not(.hidden) > .card {
             animation: modal-panel 0.36s var(--ease-out) both;
         }
+
+        /* 淺色：白卡片浮在淡鼠尾草綠上 */
+        html[data-theme="light"],
+        html.mac-shell[data-theme="light"] {
+            --ink: #1c2822;
+            --ink-soft: #3c4a42;
+            --muted: #7d8c84;
+            --faint: #9aaba2;
+            --paper: #ffffff;
+            --paper-strong: #ffffff;
+            --line: rgba(90, 120, 100, 0.12);
+            --line-strong: rgba(90, 120, 100, 0.2);
+            --stock: #3f7a58;
+            --stock-deep: #2f6246;
+            --gold: #b08948;
+            --gold-deep: #8c6a32;
+            --sage: #3f7a58;
+            --sage-deep: #2f6246;
+            --gain: #e11d48;
+            --drop: #3d8f6e;
+            --body-base: #f3f6f4;
+            --shadow: 0 14px 36px rgba(60, 90, 70, 0.06);
+        }
+        html[data-theme="light"] body,
+        html.mac-shell[data-theme="light"] body,
+        html[data-theme="light"] .app-frame,
+        html.mac-shell[data-theme="light"] .app-frame,
+        html[data-theme="light"] .app-main,
+        html.mac-shell[data-theme="light"] .app-main,
+        html[data-theme="light"] .app-shell,
+        html.mac-shell[data-theme="light"] .app-shell {
+            background: #f3f6f4 !important;
+            color: #1c2822 !important;
+        }
+        html[data-theme="light"] .app-sidebar,
+        html.mac-shell[data-theme="light"] .app-sidebar {
+            background: transparent !important;
+            border-right: 0 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] .sidebar-kicker,
+        html.mac-shell[data-theme="light"] .sidebar-kicker {
+            color: #8b9b92 !important;
+            font-weight: 650 !important;
+        }
+        html[data-theme="light"] .app-nav-btn,
+        html.mac-shell[data-theme="light"] .app-nav-btn {
+            color: #3c4a42 !important;
+            border-radius: 12px !important;
+            font-weight: 560;
+        }
+        html[data-theme="light"] .app-nav-btn:hover,
+        html.mac-shell[data-theme="light"] .app-nav-btn:hover {
+            background: rgba(63, 122, 88, 0.06) !important;
+            color: #1c2822 !important;
+        }
+        html[data-theme="light"] .app-nav-btn.is-on,
+        html.mac-shell[data-theme="light"] .app-nav-btn.is-on {
+            color: #2f6246 !important;
+        }
+        html[data-theme="light"] .nav-glide,
+        html.mac-shell[data-theme="light"] .nav-glide {
+            background: #e5f2ea !important;
+            box-shadow: none !important;
+            border-radius: 12px !important;
+        }
+        html[data-theme="light"] .card,
+        html.mac-shell[data-theme="light"] .card,
+        html[data-theme="light"] .kpi-card,
+        html.mac-shell[data-theme="light"] .kpi-card,
+        html[data-theme="light"] .trend-mini,
+        html.mac-shell[data-theme="light"] .trend-mini,
+        html[data-theme="light"] .stat-card.stock,
+        html[data-theme="light"] .stat-card.gold,
+        html.mac-shell[data-theme="light"] .stat-card.stock,
+        html.mac-shell[data-theme="light"] .stat-card.gold,
+        html[data-theme="light"] .panel-soft,
+        html.mac-shell[data-theme="light"] .panel-soft,
+        html[data-theme="light"] .card:hover,
+        html.mac-shell[data-theme="light"] .card:hover,
+        html[data-theme="light"] .kpi-card:hover,
+        html.mac-shell[data-theme="light"] .kpi-card:hover {
+            background: #ffffff !important;
+            border: 1px solid rgba(120, 150, 130, 0.1) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 36px rgba(60, 90, 70, 0.06) !important;
+            color: #1c2822 !important;
+        }
+        html[data-theme="light"] #view-overview .ov-charts > .card.is-minis,
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card.is-minis {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] .kpi-k,
+        html.mac-shell[data-theme="light"] .kpi-k,
+        html[data-theme="light"] .kpi-s,
+        html.mac-shell[data-theme="light"] .kpi-s,
+        html[data-theme="light"] .panel-sub,
+        html.mac-shell[data-theme="light"] .panel-sub,
+        html[data-theme="light"] .stat-label,
+        html.mac-shell[data-theme="light"] .stat-label,
+        html[data-theme="light"] .trend-mini-meta,
+        html.mac-shell[data-theme="light"] .trend-mini-meta {
+            color: #7d8c84 !important;
+        }
+        html[data-theme="light"] .kpi-v,
+        html.mac-shell[data-theme="light"] .kpi-v,
+        html[data-theme="light"] .trend-mini-name,
+        html.mac-shell[data-theme="light"] .trend-mini-name,
+        html[data-theme="light"] .trend-mini-meta .v,
+        html.mac-shell[data-theme="light"] .trend-mini-meta .v {
+            color: #1c2822 !important;
+            letter-spacing: -0.03em;
+        }
+        html[data-theme="light"] .btn-primary,
+        html.mac-shell[data-theme="light"] .btn-primary,
+        html[data-theme="light"] .trend-split button.is-on,
+        html.mac-shell[data-theme="light"] .trend-split button.is-on,
+        html[data-theme="light"] .sub-on-stock,
+        html.mac-shell[data-theme="light"] .sub-on-stock,
+        html[data-theme="light"] .sub-on-gold,
+        html.mac-shell[data-theme="light"] .sub-on-gold {
+            background: #e7f3eb !important;
+            color: #2f6246 !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] .btn-surface,
+        html.mac-shell[data-theme="light"] .btn-surface,
+        html[data-theme="light"] .btn-ghost,
+        html.mac-shell[data-theme="light"] .btn-ghost,
+        html[data-theme="light"] .trend-split,
+        html.mac-shell[data-theme="light"] .trend-split,
+        html[data-theme="light"] .sub-off,
+        html.mac-shell[data-theme="light"] .sub-off {
+            background: #ffffff !important;
+            border-color: rgba(120, 150, 130, 0.16) !important;
+            color: #3c4a42 !important;
+        }
+        html[data-theme="light"] input,
+        html.mac-shell[data-theme="light"] input,
+        html[data-theme="light"] select,
+        html.mac-shell[data-theme="light"] select,
+        html[data-theme="light"] textarea,
+        html.mac-shell[data-theme="light"] textarea,
+        html.mac-shell[data-theme="light"] .code-pick-btn,
+        html.mac-shell[data-theme="light"] .date-pick-btn {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-color: rgba(120, 150, 130, 0.18) !important;
+            color: #1c2822 !important;
+            border-radius: 12px;
+        }
+        html[data-theme="light"] .thead-bar,
+        html.mac-shell[data-theme="light"] .thead-bar,
+        html[data-theme="light"] .div-table thead th,
+        html.mac-shell[data-theme="light"] .div-table thead th,
+        html.mac-shell[data-theme="light"] .table-scroll thead.thead-bar th,
+        html.mac-shell[data-theme="light"] #view-salary .sal-table th,
+        html.mac-shell[data-theme="light"] #view-backtest .bt-table th {
+            background: #f4f8f5 !important;
+            color: #7d8c84 !important;
+        }
+        html[data-theme="light"] #side-bar-stock,
+        html.mac-shell[data-theme="light"] #side-bar-stock { background: #7eaa90 !important; }
+        html[data-theme="light"] #side-bar-gold,
+        html.mac-shell[data-theme="light"] #side-bar-gold { background: #e4d2a4 !important; }
+        html[data-theme="light"] .live-dot { background: #7eaa90 !important; }
+        @media (min-width: 861px) {
+            html[data-theme="light"] .app-main,
+            html.mac-shell[data-theme="light"] .app-main {
+                padding: 16px 18px 20px 6px !important;
+            }
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -7828,8 +8003,11 @@
             const stockTotal = stocks.reduce((sum, x) => sum + x.worth, 0);
             const detail = allocStockView === 'each' && stocks.length > 1;
             const slices = [];
+            const lightLook = document.documentElement.dataset.theme === 'light';
             if (detail) {
-                const pastels = ['#F4B6AE', '#A8D8B9', '#A9C6F2', '#DCC8F5', '#F6C7D8', '#B7E0D8', '#F8CFA8', '#C9D6F5'];
+                const pastels = lightLook
+                    ? ['#8fb59a', '#c5d5b8', '#6f9a7d', '#d7e3cf', '#5f8f86', '#b7cbb0', '#a8c4a4', '#e4efe4']
+                    : ['#F4B6AE', '#A8D8B9', '#A9C6F2', '#DCC8F5', '#F6C7D8', '#B7E0D8', '#F8CFA8', '#C9D6F5'];
                 stocks.forEach((x, i) => {
                     const color = pastels[i % pastels.length];
                     slices.push({
@@ -7852,8 +8030,8 @@
                     name: t('label.stock'),
                     kind: 'stock',
                     worth: sV,
-                    colors: ['#A9C6F2', '#A9C6F2'],
-                    grad: '#A9C6F2',
+                    colors: [lightLook ? '#8fb59a' : '#A9C6F2', lightLook ? '#8fb59a' : '#A9C6F2'],
+                    grad: lightLook ? '#8fb59a' : '#A9C6F2',
                     cls: 'c-stock'
                 });
             }
@@ -7863,8 +8041,8 @@
                     name: t('label.gold'),
                     kind: 'gold',
                     worth: gV,
-                    colors: ['#F6E3A1', '#F6E3A1'],
-                    grad: '#F6E3A1',
+                    colors: [lightLook ? '#e4d2a4' : '#F6E3A1', lightLook ? '#e4d2a4' : '#F6E3A1'],
+                    grad: lightLook ? '#e4d2a4' : '#F6E3A1',
                     cls: 'c-gold'
                 });
             }
@@ -8045,7 +8223,7 @@
                     '<li><span class="k">本金</span><span class="v">' + escapeHtml(isPrivacyMode ? '****' : ('NT$' + Math.round(cost).toLocaleString('zh-TW'))) + '</span></li>' +
                     '<li><span class="k">收益</span><span class="v ' + tone + '">' + escapeHtml(trendMoneyText(gain)) + '</span></li>' +
                     '</ul>' +
-                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + (macLook ? '#ff9f0a' : item.color) + '"><i class="is-dash"></i>本金</span></div>' +
+                    '<div class="trend-mini-key"><span style="color:' + item.color + '"><i></i>現值</span><span style="color:' + (document.documentElement.dataset.theme === 'light' ? '#c4b48a' : (macLook ? '#ff9f0a' : item.color)) + '"><i class="is-dash"></i>本金</span></div>' +
                     '<div class="trend-mini-plot"><canvas id="trend-mini-' + i + '"></canvas></div>' +
                     '</article>';
             }).join('');
@@ -8073,8 +8251,8 @@
                             {
                                 label: TREND_COST,
                                 data: item.cost,
-                                borderColor: macLook ? 'rgba(255, 159, 10, 0.9)' : item.color,
-                                backgroundColor: macLook ? 'rgba(255, 159, 10, 0.9)' : item.color,
+                                borderColor: document.documentElement.dataset.theme === 'light' ? 'rgba(196, 180, 138, 0.9)' : (macLook ? 'rgba(255, 159, 10, 0.9)' : item.color),
+                                backgroundColor: document.documentElement.dataset.theme === 'light' ? 'rgba(196, 180, 138, 0.9)' : (macLook ? 'rgba(255, 159, 10, 0.9)' : item.color),
                                 borderWidth: 1.6,
                                 borderDash: [4, 3],
                                 pointRadius: 0,
@@ -8493,13 +8671,15 @@
                 pxByCode[x.code] = quoted > 0 ? quoted : (x.shares > 1e-9 ? x.worth / x.shares : 0);
             });
             const miniItems = [];
+            const sageCurves = ['#6f9a7d', '#8fb59a', '#5f8f86', '#a3c4a0', '#4f7d68', '#b7c9a8', '#7aa88a', '#9bb89a'];
+            const lightCharts = document.documentElement.dataset.theme === 'light';
             stockCodes.forEach((code, i) => {
                 const pair = STOCK_CURVE_COLORS[i % STOCK_CURVE_COLORS.length];
                 miniItems.push({
                     name: code,
                     worth: codeWorthSeries[code],
                     cost: codeCostSeries[code],
-                    color: pair[0],
+                    color: lightCharts ? sageCurves[i % sageCurves.length] : pair[0],
                     unit: pxByCode[code] || 0,
                     unitKind: 'stock'
                 });
@@ -8509,7 +8689,7 @@
                     name: '黃金',
                     worth: gWorthData,
                     cost: gData,
-                    color: '#ffb020',
+                    color: lightCharts ? '#c4b48a' : '#ffb020',
                     unit: goldTWD_g,
                     unitKind: 'gold'
                 });
@@ -8540,30 +8720,32 @@
                 pointStyle: 'circle'
             };
             const macLook = document.documentElement.classList.contains('mac-shell');
+            const lightLook = document.documentElement.dataset.theme === 'light';
+            if (lightLook) lineBase.pointHoverBorderColor = '#ffffff';
             const trendDatasets = [
                 {
                     ...lineBase,
                     label: TREND_WORTH,
                     data: worthData,
-                    borderColor: macLook ? '#30d158' : '#5ce1ff',
-                    borderWidth: macLook ? 2 : 3,
+                    borderColor: lightLook ? '#7eaa90' : (macLook ? '#30d158' : '#5ce1ff'),
+                    borderWidth: lightLook || macLook ? 2 : 3,
                     fill: true,
-                    pointHoverBackgroundColor: macLook ? '#30d158' : '#5ce1ff',
+                    pointHoverBackgroundColor: lightLook ? '#7eaa90' : (macLook ? '#30d158' : '#5ce1ff'),
                     backgroundColor: (c) => trendAreaGradient(
                         c.chart.ctx,
                         c.chart.chartArea,
-                        macLook ? 'rgba(48, 209, 88, 0.38)' : 'rgba(92, 225, 255, 0.22)',
-                        macLook ? 'rgba(48, 209, 88, 0)' : 'rgba(92, 225, 255, 0)'
+                        lightLook ? 'rgba(126, 170, 144, 0.28)' : (macLook ? 'rgba(48, 209, 88, 0.38)' : 'rgba(92, 225, 255, 0.22)'),
+                        lightLook ? 'rgba(126, 170, 144, 0)' : (macLook ? 'rgba(48, 209, 88, 0)' : 'rgba(92, 225, 255, 0)')
                     )
                 },
                 {
                     ...lineBase,
                     label: TREND_COST,
                     data: tData,
-                    borderColor: macLook ? 'rgba(255, 159, 10, 0.9)' : '#3ddc84',
-                    borderWidth: macLook ? 1.6 : 2.4,
-                    borderDash: macLook ? [5, 4] : undefined,
-                    pointHoverBackgroundColor: macLook ? '#ff9f0a' : '#3ddc84'
+                    borderColor: lightLook ? 'rgba(196, 180, 138, 0.95)' : (macLook ? 'rgba(255, 159, 10, 0.9)' : '#3ddc84'),
+                    borderWidth: lightLook || macLook ? 1.6 : 2.4,
+                    borderDash: lightLook || macLook ? [5, 4] : undefined,
+                    pointHoverBackgroundColor: lightLook ? '#c4b48a' : (macLook ? '#ff9f0a' : '#3ddc84')
                 }
             ];
             resetTrendReadout();
@@ -12228,19 +12410,21 @@
         function chartInk() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
-            if (mac) return light ? '#6e6e73' : '#8e8e93';
-            return light ? '#3d4d68' : '#d7e3fb';
+            if (light) return '#8a968e';
+            if (mac) return '#8e8e93';
+            return '#d7e3fb';
         }
         function chartGap() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
-            if (mac) return light ? '#ffffff' : '#2c2c2e';
-            return light ? '#ffffff' : 'rgba(8, 14, 32, 0.95)';
+            if (light) return '#ffffff';
+            if (mac) return '#2c2c2e';
+            return 'rgba(8, 14, 32, 0.95)';
         }
         function chartGrid() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
-            if (mac && light) return 'rgba(0,0,0,0.08)';
+            if (light) return 'rgba(110, 140, 120, 0.12)';
             if (mac) return 'rgba(255,255,255,0.06)';
             return 'rgba(150, 180, 255, 0.12)';
         }
