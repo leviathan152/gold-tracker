@@ -1706,6 +1706,99 @@
         .sal-lock-btn:hover { color: var(--ink); }
         #view-salary .sal-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         #view-salary .sal-head { margin-bottom: 0.85rem; }
+        #view-salary .sal-chart-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.8rem 1.2rem;
+            flex-wrap: wrap;
+        }
+        #view-salary .sal-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            list-style: none;
+            margin: 0.2rem 0 0;
+            padding: 0;
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        #view-salary .sal-legend li {
+            display: flex;
+            align-items: center;
+            gap: 0.38rem;
+        }
+        #view-salary .sal-legend i {
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 99px;
+        }
+        #view-salary .sal-legend i.is-base {
+            width: 14px;
+            height: 2.5px;
+            background: #3d6b52;
+        }
+        #view-salary .sal-legend i.is-year { background: #e4d3a8; }
+        #view-salary .sal-legend i.is-ops { background: #9fbfa8; }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-base { background: #8fd0a8; }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-year { background: #c9a66b; }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-ops { background: #6f9a7d; }
+        #view-salary .sal-tip {
+            position: absolute;
+            z-index: 6;
+            pointer-events: none;
+            min-width: 11.4rem;
+            padding: 0.72rem 0.88rem 0.58rem;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #1c2822;
+            border: 1px solid rgba(120, 150, 130, 0.14);
+            box-shadow: 0 18px 40px rgba(60, 90, 70, 0.12);
+        }
+        #view-salary .sal-tip.is-hidden { display: none; }
+        #view-salary .sal-tip-year {
+            font-size: 0.8rem;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.32rem;
+        }
+        #view-salary .sal-tip-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.1rem;
+            padding: 0.16rem 0;
+            color: #6d7c74;
+            font-size: 0.72rem;
+            font-weight: 650;
+        }
+        #view-salary .sal-tip-row span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        #view-salary .sal-tip-row i {
+            width: 7px;
+            height: 7px;
+            border-radius: 99px;
+            display: block;
+        }
+        #view-salary .sal-tip-row b {
+            color: #1c2822;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+        html[data-theme="dark"] #view-salary .sal-tip {
+            background: #2c2c2e;
+            color: #f5f5f7;
+            border-color: #3a3a3c;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+        }
+        html[data-theme="dark"] #view-salary .sal-tip-row { color: #aeaeb2; }
+        html[data-theme="dark"] #view-salary .sal-tip-row b { color: #f5f5f7; }
         #view-salary .sal-form-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1862,7 +1955,7 @@
         #view-salary .sal-save:hover { filter: brightness(1.08); }
         #view-salary .sal-chart {
             position: relative;
-            height: 260px;
+            height: 280px;
         }
         #view-salary .sal-chart-empty {
             margin: 0.2rem 0 0;
@@ -5515,9 +5608,16 @@
                 </div>
             </section>
             <section class="card">
-                <div class="sal-head">
-                    <h3 class="stat-label mb-0">底薪與獎金</h3>
-                    <p class="panel-sub">折線是年度底薪，長條是年終與營運獎金。</p>
+                <div class="sal-head sal-chart-head">
+                    <div>
+                        <h3 class="stat-label mb-0">底薪與獎金</h3>
+                        <p class="panel-sub">底薪走左側刻度，獎金疊在右側刻度。</p>
+                    </div>
+                    <ul class="sal-legend" aria-hidden="true">
+                        <li><i class="is-base"></i>底薪</li>
+                        <li><i class="is-year"></i>年終</li>
+                        <li><i class="is-ops"></i>營運</li>
+                    </ul>
                 </div>
                 <p class="sal-chart-empty" id="sal-chart-empty">存下第一筆年度後，這裡會畫出底薪與獎金。</p>
                 <div class="sal-chart hidden" id="salary-chart-wrap"><canvas id="salary-chart"></canvas></div>
@@ -10939,15 +11039,78 @@
             renderSalary();
             refreshSalaryPreview();
         }
+        function salaryBarRadius(rows, which) {
+            return (ctx) => {
+                const row = rows[ctx.dataIndex] || {};
+                const year = Number(row.yearBonus) || 0;
+                const ops = Number(row.opsBonus) || 0;
+                const top = which === 'ops' ? ops > 0 : (year > 0 && ops <= 0);
+                const bottom = which === 'year' ? year > 0 : (ops > 0 && year <= 0);
+                const radius = 12;
+                return {
+                    topLeft: top ? radius : 0,
+                    topRight: top ? radius : 0,
+                    bottomLeft: bottom ? radius : 0,
+                    bottomRight: bottom ? radius : 0
+                };
+            };
+        }
+        function salaryAxisTick(value) {
+            const n = Number(value);
+            if (!isFinite(n)) return value;
+            const abs = Math.abs(n);
+            if (abs >= 10000) {
+                const wan = n / 10000;
+                const text = Math.abs(wan - Math.round(wan)) < 0.05 ? String(Math.round(wan)) : wan.toFixed(1);
+                return text + '萬';
+            }
+            return Math.round(n).toLocaleString('zh-TW');
+        }
+        function renderSalaryTip(context) {
+            const { chart, tooltip } = context;
+            const wrap = chart.canvas && chart.canvas.parentElement;
+            if (!wrap) return;
+            let el = wrap.querySelector('.sal-tip');
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'sal-tip is-hidden';
+                wrap.appendChild(el);
+            }
+            const points = tooltip && tooltip.dataPoints;
+            if (!tooltip || tooltip.opacity === 0 || !points || !points.length) {
+                el.classList.add('is-hidden');
+                return;
+            }
+            const order = ['年終獎金', '營運獎金', '底薪'];
+            const rows = points.slice().sort((a, b) => order.indexOf(a.dataset.label) - order.indexOf(b.dataset.label));
+            const body = rows.map((dp) => {
+                const color = dp.dataset.yAxisID === 'y' ? dp.dataset.borderColor : dp.dataset.backgroundColor;
+                const n = dp.parsed && dp.parsed.y;
+                const text = isPrivacyMode ? '****' : (n ? Math.round(n).toLocaleString('zh-TW') : '—');
+                return '<div class="sal-tip-row"><span><i style="background:' + color + '"></i>' + escapeHtml(dp.dataset.label) + '</span><b>' + text + '</b></div>';
+            }).join('');
+            el.innerHTML = '<div class="sal-tip-year">民國 ' + escapeHtml(points[0].label) + ' 年</div>' + body;
+            el.classList.remove('is-hidden');
+            const w = el.offsetWidth || 180;
+            const h = el.offsetHeight || 96;
+            const area = chart.chartArea || { left: 8, right: wrap.clientWidth - 8, top: 8 };
+            let x = tooltip.caretX - w / 2;
+            let y = tooltip.caretY - h - 14;
+            x = Math.max(area.left, Math.min(area.right - w, x));
+            if (y < area.top) y = tooltip.caretY + 16;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+        }
         function renderSalaryChart(rows) {
             const canvas = document.getElementById('salary-chart');
             const wrap = document.getElementById('salary-chart-wrap');
             const empty = document.getElementById('sal-chart-empty');
             if (!canvas || !wrap) return;
             const light = document.documentElement.dataset.theme === 'light';
-            const tick = light ? '#5c6b86' : '#8ea0c4';
-            const grid = light ? 'rgba(28, 36, 51, 0.08)' : 'rgba(130, 164, 255, 0.1)';
-            const sig = JSON.stringify(rows.map(r => [r.year, r.base, r.yearBonus, r.opsBonus])) + '|' + (light ? 'l' : 'd') + '|' + (isPrivacyMode ? 'p' : 'o');
+            const ink = light
+                ? { year: '#e4d3a8', ops: '#9fbfa8', line: '#3d6b52', point: '#ffffff', grid: 'rgba(110, 140, 120, 0.14)', tick: '#8a968e', bonusTick: '#8a7040' }
+                : { year: '#c9a66b', ops: '#6f9a7d', line: '#8fd0a8', point: '#2c2c2e', grid: 'rgba(255, 255, 255, 0.06)', tick: '#8e8e93', bonusTick: '#c9a66b' };
+            const sig = JSON.stringify(rows.map(r => [r.year, r.base, r.yearBonus, r.opsBonus])) + '|' + (light ? 'l2' : 'd2') + '|' + (isPrivacyMode ? 'p' : 'o');
             wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
             if (!rows.length) {
                 if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
@@ -10961,24 +11124,88 @@
             if (sig === salaryChartSig && salaryChart) return;
             salaryChartSig = sig;
             if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
+            const tickFont = { size: 11, weight: '600' };
             salaryChart = new Chart(canvas, {
                 data: {
                     labels: rows.map(r => String(r.year)),
                     datasets: [
-                        { type: 'bar', label: '年終獎金', data: rows.map(r => r.yearBonus || 0), backgroundColor: 'rgba(255, 176, 32, 0.78)', stack: 'bonus', yAxisID: 'y1', borderRadius: 4 },
-                        { type: 'bar', label: '營運獎金', data: rows.map(r => r.opsBonus || 0), backgroundColor: 'rgba(62, 224, 176, 0.72)', stack: 'bonus', yAxisID: 'y1', borderRadius: 4 },
-                        { type: 'line', label: '底薪', data: rows.map(r => r.base || 0), borderColor: '#7aa2ff', backgroundColor: 'rgba(122, 162, 255, 0.16)', tension: 0.28, yAxisID: 'y', pointRadius: 3, pointBackgroundColor: '#7aa2ff', borderWidth: 2 }
+                        {
+                            type: 'bar',
+                            label: '年終獎金',
+                            data: rows.map(r => r.yearBonus || 0),
+                            backgroundColor: ink.year,
+                            hoverBackgroundColor: ink.year,
+                            stack: 'bonus',
+                            yAxisID: 'y1',
+                            borderRadius: salaryBarRadius(rows, 'year'),
+                            borderSkipped: false,
+                            maxBarThickness: 42,
+                            categoryPercentage: 0.62,
+                            barPercentage: 0.86
+                        },
+                        {
+                            type: 'bar',
+                            label: '營運獎金',
+                            data: rows.map(r => r.opsBonus || 0),
+                            backgroundColor: ink.ops,
+                            hoverBackgroundColor: ink.ops,
+                            stack: 'bonus',
+                            yAxisID: 'y1',
+                            borderRadius: salaryBarRadius(rows, 'ops'),
+                            borderSkipped: false,
+                            maxBarThickness: 42,
+                            categoryPercentage: 0.62,
+                            barPercentage: 0.86
+                        },
+                        {
+                            type: 'line',
+                            label: '底薪',
+                            data: rows.map(r => r.base || 0),
+                            borderColor: ink.line,
+                            backgroundColor: ink.line,
+                            tension: 0.38,
+                            yAxisID: 'y',
+                            borderWidth: 2.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: ink.point,
+                            pointBorderColor: ink.line,
+                            pointBorderWidth: 2,
+                            pointHoverBackgroundColor: ink.point,
+                            pointHoverBorderColor: ink.line
+                        }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
                     ...lineMotionOptions(720),
-                    plugins: { legend: { labels: { color: tick, boxWidth: 10, font: { size: 11 } } } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false, external: renderSalaryTip }
+                    },
                     scales: {
-                        x: { ticks: { color: tick }, grid: { color: grid } },
-                        y: { position: 'left', ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: '底薪', color: tick, font: { size: 11 } } },
-                        y1: { position: 'right', ticks: { color: tick }, grid: { drawOnChartArea: false }, title: { display: true, text: '獎金', color: tick, font: { size: 11 } } }
+                        x: {
+                            ticks: { color: ink.tick, font: { size: 12, weight: '600' }, padding: 6 },
+                            grid: { display: false },
+                            border: { display: false }
+                        },
+                        y: {
+                            position: 'left',
+                            grace: '18%',
+                            border: { display: false },
+                            grid: { display: false },
+                            ticks: { color: ink.line, font: tickFont, padding: 8, callback: salaryAxisTick }
+                        },
+                        y1: {
+                            position: 'right',
+                            beginAtZero: true,
+                            grace: '6%',
+                            border: { display: false },
+                            grid: { color: ink.grid, drawTicks: false },
+                            ticks: { color: ink.bonusTick, font: tickFont, padding: 8, callback: salaryAxisTick }
+                        }
                     }
                 }
             });
