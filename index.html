@@ -4614,6 +4614,131 @@
             border-color: rgba(0, 0, 0, 0.06);
             color: #3a3a3c;
         }
+
+        @keyframes view-enter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes stagger-up {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes modal-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modal-panel {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes orb-drift {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(-6%, 8%, 0) scale(1.08); }
+        }
+        body::after { animation: orb-drift 22s ease-in-out infinite; }
+
+        .app-sidebar nav { position: relative; }
+        .nav-glide {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-radius: 12px;
+            background: linear-gradient(90deg, rgba(80, 120, 255, 0.32), rgba(160, 90, 255, 0.18));
+            box-shadow: inset 0 0 0 1px rgba(170, 196, 255, 0.2);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: transform 0.42s var(--ease-out), width 0.42s var(--ease-out), height 0.42s var(--ease-out), opacity 0.2s;
+        }
+        .app-nav-btn { z-index: 1; }
+        .app-nav-btn.is-on,
+        .app-nav-btn.is-on:hover,
+        html[data-theme="light"] .app-nav-btn.is-on,
+        html[data-theme="light"] .app-nav-btn.is-on:hover,
+        html.mac-shell .app-nav-btn.is-on,
+        html.mac-shell .app-nav-btn.is-on:hover,
+        html.mac-shell[data-theme="light"] .app-nav-btn.is-on,
+        html.mac-shell[data-theme="light"] .app-nav-btn.is-on:hover {
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        .app-nav-btn.is-on::before { display: none !important; }
+        .app-nav-btn:focus-visible {
+            outline: 2px solid rgba(122, 162, 255, 0.75);
+            outline-offset: 2px;
+        }
+        html[data-theme="light"] .nav-glide {
+            background: rgba(29, 78, 216, 0.12);
+            box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.08);
+        }
+        html.mac-shell .nav-glide {
+            border-radius: 8px;
+            background: #3a3a3c;
+            box-shadow: none;
+        }
+        html.mac-shell[data-theme="light"] .nav-glide {
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
+        }
+
+        .kpi-card { position: relative; }
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            left: 12%;
+            right: 12%;
+            top: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            pointer-events: none;
+        }
+        html.mac-shell .kpi-card::after { display: none; }
+        html:not(.mac-shell) .kpi-card,
+        html:not(.mac-shell) .ov-charts > .card,
+        html:not(.mac-shell) .ov-stats > .card,
+        html:not(.mac-shell) .trend-mini {
+            transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.28s;
+        }
+        html:not(.mac-shell) .kpi-card:hover,
+        html:not(.mac-shell) .ov-charts > .card:hover,
+        html:not(.mac-shell) .trend-mini:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 40px rgba(2, 6, 20, 0.38);
+        }
+        html:not(.mac-shell) .kpi-badge { transition: transform 0.35s var(--ease-out); }
+        html:not(.mac-shell) .kpi-card:hover .kpi-badge { transform: scale(1.06) rotate(-6deg); }
+        html.mac-shell .kpi-card,
+        html.mac-shell .card,
+        html.mac-shell .trend-mini {
+            transition: border-color 0.28s var(--ease-out), background-color 0.28s;
+        }
+        html.mac-shell .kpi-card:hover,
+        html.mac-shell .trend-mini:hover,
+        html.mac-shell .ov-charts > .card:hover {
+            border-color: rgba(255, 255, 255, 0.16) !important;
+        }
+        html.mac-shell[data-theme="light"] .kpi-card:hover,
+        html.mac-shell[data-theme="light"] .trend-mini:hover,
+        html.mac-shell[data-theme="light"] .ov-charts > .card:hover {
+            border-color: rgba(0, 0, 0, 0.12) !important;
+        }
+
+        .trend-split button,
+        .asset-subnav button {
+            transition: background 0.22s var(--ease-out), color 0.22s, transform 0.16s var(--ease-out), box-shadow 0.22s;
+        }
+        .trend-split button:active,
+        .asset-subnav button:active { transform: scale(0.97); }
+        .meter-list b,
+        .kpi-v,
+        .alloc-center-value { transition: color 0.25s; }
+
+        .modal-overlay-safe:not(.hidden) { animation: modal-in 0.22s ease both; }
+        .modal-overlay-safe:not(.hidden) > .card {
+            animation: modal-panel 0.36s var(--ease-out) both;
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -4630,6 +4755,7 @@
             </div>
         </div>
         <nav aria-label="主要功能">
+            <span class="nav-glide" id="nav-glide" aria-hidden="true"></span>
             <p class="sidebar-kicker">主頁</p>
             <button type="button" class="app-nav-btn is-on" data-view="overview" onclick="switchView('overview')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>
@@ -6676,6 +6802,7 @@
             }
             if (!goldOn && currentView === 'gold') switchView('overview');
             else if (!stockOn && (currentView === 'stock' || currentView === 'peer')) switchView('overview');
+            placeNavGlide();
         }
         function syncIncludeToUI() {
             document.getElementById('inc-stock-worth').checked = !!includeFlags.stockWorth;
@@ -6910,13 +7037,96 @@
             void el.offsetWidth;
             el.classList.add('num-pop');
         }
+        function motionOff() {
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+        function chartDrawMs(ms) {
+            return motionOff() ? 0 : ms;
+        }
+        function lineMotionOptions(ms) {
+            const duration = chartDrawMs(ms);
+            const opt = { animation: { duration: duration, easing: 'easeOutCubic' } };
+            if (!duration) return opt;
+            opt.animations = {
+                y: {
+                    type: 'number',
+                    easing: 'easeOutCubic',
+                    duration: duration,
+                    from: function (ctx) {
+                        if (!ctx || ctx.type !== 'data') return undefined;
+                        const area = ctx.chart && ctx.chart.chartArea;
+                        return area ? area.bottom : undefined;
+                    }
+                }
+            };
+            return opt;
+        }
+        function motionShape(text) {
+            const s = String(text).replace(/\s/g, '');
+            if (/^[+]?NT\$-?[\d,]+(?:\.\d+)?$/.test(s)) return 'money';
+            if (/^[+\-]?[\d,]+(?:\.\d+)?%$/.test(s)) return 'pct';
+            if (/^[+\-]?[\d,]+$/.test(s)) return 'int';
+            return '';
+        }
+        function parseMotionNumber(text) {
+            const s = String(text).replace(/,/g, '').replace(/\s/g, '');
+            const m = s.match(/-?\d+(?:\.\d+)?/);
+            return m ? Number(m[0]) : null;
+        }
+        function paintMotion(template, value) {
+            const shape = motionShape(template);
+            if (shape === 'pct') {
+                const dec = ((String(template).match(/\.(\d+)/) || [])[1] || '').length || 2;
+                const sign = value > 0 && String(template).trim().charAt(0) === '+' ? '+' : '';
+                return sign + value.toFixed(dec) + '%';
+            }
+            if (shape === 'money') {
+                const rounded = Math.round(value);
+                const body = Math.abs(rounded).toLocaleString();
+                const plus = rounded > 0 && String(template).trim().charAt(0) === '+';
+                return (plus ? '+' : '') + 'NT$' + (rounded < 0 ? '-' : '') + body;
+            }
+            const rounded = Math.round(value);
+            const plus = rounded > 0 && String(template).trim().charAt(0) === '+';
+            return (plus ? '+' : '') + rounded.toLocaleString();
+        }
+        let motionWriteSeq = 0;
+        function writeMotionText(el, next) {
+            const token = ++motionWriteSeq;
+            el._motionToken = token;
+            const commit = (value) => {
+                if (el._motionToken !== token) return;
+                el.textContent = value;
+            };
+            const fromShape = motionShape(el.textContent);
+            const toShape = motionShape(next);
+            const from = parseMotionNumber(el.textContent);
+            const to = parseMotionNumber(next);
+            if (motionOff() || !fromShape || fromShape !== toShape || from == null || to == null || from === to) {
+                commit(next);
+                popEl(el);
+                return;
+            }
+            const start = performance.now();
+            const dur = 560;
+            const tick = (now) => {
+                if (el._motionToken !== token) return;
+                const t = Math.min(1, (now - start) / dur);
+                const eased = 1 - Math.pow(1 - t, 3);
+                if (t >= 1) commit(next);
+                else {
+                    commit(paintMotion(next, from + (to - from) * eased));
+                    requestAnimationFrame(tick);
+                }
+            };
+            requestAnimationFrame(tick);
+        }
         function setText(id, text) {
             const el = document.getElementById(id);
             if (!el) return;
             const next = String(text);
             if (el.textContent === next) return;
-            el.textContent = next;
-            popEl(el);
+            writeMotionText(el, next);
         }
 
         function daysBetweenKeys(a, b) {
@@ -6934,8 +7144,7 @@
                 ? '****'
                 : ((Math.round(Number(val) || 0) > 0 ? '+' : '') + 'NT$' + Math.round(Number(val) || 0).toLocaleString());
             if (el.textContent === next) return;
-            el.textContent = next;
-            popEl(el);
+            writeMotionText(el, next);
         }
 
         function renderAllocTargets(sV, gV, cV, inc) {
@@ -7277,6 +7486,7 @@
         }
 
         let trendChartObj, allocChartObj;
+        let overviewChartBorn = 0;
         let trendMiniCharts = [];
         let trendPainted = false;
         let trendEachLayout = false;
@@ -7928,7 +8138,7 @@
                                 border: { display: false }
                             }
                         },
-                        animation: { duration: chartMotion, easing: 'easeOutQuart' }
+                        ...lineMotionOptions(chartMotion)
                     }
                 });
                 trendMiniCharts.push(chart);
@@ -8049,7 +8259,9 @@
             hideSolidChartTip();
             lastChartArgs = { gV, sV, cV, inc };
             lastChartSig = sig;
-            const chartMotion = (allocChartObj && (trendChartObj || trendMiniCharts.length)) ? 0 : 280;
+            const chartsLive = !!(allocChartObj && (trendChartObj || trendMiniCharts.length));
+            if (!chartsLive) overviewChartBorn = Date.now();
+            const chartMotion = (chartsLive && Date.now() - overviewChartBorn > 1100) ? 0 : chartDrawMs(880);
             Chart.defaults.color = chartInk();
             Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
             const chartTooltipTheme = {
@@ -8114,7 +8326,7 @@
                         hoverBorderWidth: 0,
                         borderRadius: ad.length > 1 ? 16 : 0,
                         borderAlign: 'center',
-                        hoverOffset: 6,
+                        hoverOffset: 14,
                         spacing: ad.length > 1 ? 5 : 0
                     }]
                 },
@@ -8180,7 +8392,8 @@
                     },
                     animation: {
                         animateRotate: chartMotion > 0,
-                        duration: chartMotion > 0 ? 700 : 0,
+                        animateScale: chartMotion > 0,
+                        duration: chartMotion > 0 ? 920 : 0,
                         easing: 'easeOutCubic'
                     }
                 }
@@ -8420,7 +8633,7 @@
                             afterFit: (scale) => { scale.width = Math.max(scale.width, 88); }
                         }
                     },
-                    animation: { duration: chartMotion, easing: 'easeOutQuart' }
+                    ...lineMotionOptions(chartMotion)
                 }
             });
 
@@ -9881,6 +10094,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    ...lineMotionOptions(720),
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: { labels: { color: ink, boxWidth: 12, font: { size: 11 } } },
@@ -10566,6 +10780,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    ...lineMotionOptions(720),
                     plugins: { legend: { labels: { color: tick, boxWidth: 10, font: { size: 11 } } } },
                     scales: {
                         x: { ticks: { color: tick }, grid: { color: grid } },
@@ -10748,7 +10963,91 @@
             salaryChartSig = '';
             renderSalary();
         }
+        const surfaceTimers = new WeakMap();
+        function motionTargets(root) {
+            const sel = '.kpi-card, .ov-charts > .card, .ov-stats > .card, .asset-subnav, .entry-card, .record-table, .bt-board, .settings-fold';
+            const seen = new Set();
+            const out = [];
+            root.querySelectorAll(sel).forEach((el) => {
+                if (seen.has(el) || el.closest('.hidden')) return;
+                seen.add(el);
+                out.push(el);
+            });
+            return out.slice(0, 14);
+        }
+        function playSurfaceMotion(root) {
+            if (!root || motionOff()) return;
+            const prev = surfaceTimers.get(root);
+            if (prev) clearTimeout(prev);
+            root.style.animation = 'none';
+            void root.offsetWidth;
+            root.style.animation = 'view-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both';
+            const nodes = motionTargets(root);
+            nodes.forEach((el, i) => {
+                el.style.animation = 'none';
+                el.style.animationDelay = '0ms';
+                void el.offsetWidth;
+                el.style.animation = 'stagger-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) both';
+                el.style.animationDelay = Math.min(i, 10) * 40 + 'ms';
+            });
+            const timer = window.setTimeout(() => {
+                root.style.animation = '';
+                nodes.forEach((el) => {
+                    el.style.animation = '';
+                    el.style.animationDelay = '';
+                });
+                surfaceTimers.delete(root);
+            }, 980);
+            surfaceTimers.set(root, timer);
+        }
+        function replayChartDraw(chart, pie) {
+            if (!chart || motionOff()) return;
+            if (pie) {
+                chart.options.animation = { duration: 920, easing: 'easeOutCubic', animateRotate: true, animateScale: true };
+            } else {
+                const motion = lineMotionOptions(760);
+                chart.options.animation = motion.animation;
+                if (motion.animations) chart.options.animations = motion.animations;
+            }
+            try {
+                chart.stop();
+                chart.reset();
+                chart.update();
+            } catch (e) {}
+        }
+        function replayOverviewCharts() {
+            replayChartDraw(allocChartObj, true);
+            replayChartDraw(trendChartObj, false);
+            trendMiniCharts.forEach((chart) => replayChartDraw(chart, false));
+        }
+        let navGlidePlaced = false;
+        function placeNavGlide() {
+            const nav = document.querySelector('.app-sidebar nav');
+            const glide = document.getElementById('nav-glide');
+            if (!nav || !glide) return;
+            const on = nav.querySelector('.app-nav-btn.is-on');
+            if (!on || on.classList.contains('is-asset-off')) {
+                glide.style.opacity = '0';
+                return;
+            }
+            const apply = () => {
+                glide.style.width = on.offsetWidth + 'px';
+                glide.style.height = on.offsetHeight + 'px';
+                glide.style.transform = 'translate3d(' + on.offsetLeft + 'px,' + on.offsetTop + 'px,0)';
+                glide.style.opacity = '1';
+            };
+            if (!navGlidePlaced) {
+                glide.style.transition = 'none';
+                apply();
+                void glide.offsetWidth;
+                glide.style.transition = '';
+                navGlidePlaced = true;
+                return;
+            }
+            apply();
+        }
         function switchView(t) {
+            const prevView = currentView;
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
             if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
@@ -10786,6 +11085,18 @@
             if (t === 'settings') openSettingsModal();
             else closeSettingsModal();
             closeSidebar();
+            requestAnimationFrame(() => placeNavGlide());
+            if (t !== prevView) {
+                const roots = {
+                    overview: 'view-overview',
+                    backtest: 'view-backtest',
+                    salary: 'view-salary',
+                    settings: 'view-settings',
+                    stock: 'section-stock',
+                    gold: 'section-gold'
+                };
+                playSurfaceMotion(document.getElementById(roots[t]));
+            }
             if (t === 'salary') {
                 if (!salaryUnlocked) {
                     lockSalary();
@@ -10800,7 +11111,12 @@
             } else if (salaryUnlocked) {
                 lockSalary();
             }
-            if (t === 'overview') setTimeout(resizeOverviewCharts, 40);
+            if (t === 'overview') {
+                setTimeout(() => {
+                    resizeOverviewCharts();
+                    if (t !== prevView) replayOverviewCharts();
+                }, 40);
+            }
             if (t === 'backtest') runBacktest(false);
         }
         function switchTab(t) { switchView(t); }
@@ -10831,6 +11147,7 @@
                 renderHoldingPeriodDividendsFromCache();
             }
             if (mode === 'sum' && typeof refreshSparklines === 'function') setTimeout(refreshSparklines, 40);
+            playSurfaceMotion(document.getElementById('stock-panel-' + mode));
         }
         function switchGoldSub(mode) {
             document.getElementById('gold-panel-hold').classList.toggle('hidden', mode !== 'hold');
@@ -10839,6 +11156,7 @@
             const off = 'px-3 py-1.5 rounded-xl text-xs font-bold sub-off';
             document.getElementById('sub-gold-hold').className = mode === 'hold' ? on : off;
             document.getElementById('sub-gold-sell').className = mode === 'sell' ? on : off;
+            playSurfaceMotion(document.getElementById('gold-panel-' + mode));
         }
         function switchCollSub(mode) {
             document.getElementById('coll-panel-hold').classList.toggle('hidden', mode !== 'hold');
@@ -12007,6 +12325,7 @@
         window.addEventListener('resize', () => {
             if (typeof fitAllocCenterText === 'function') fitAllocCenterText();
             if (currentView === 'overview') resizeOverviewCharts();
+            placeNavGlide();
         });
     </script>
     <script src="./app-extras.js"></script>
@@ -12014,6 +12333,8 @@
         updateUI();
         enhanceAllSelects();
         enhanceAllDateInputs();
+        placeNavGlide();
+        playSurfaceMotion(document.getElementById('view-overview'));
         fetchAllPrices();
         if (typeof initExtras === 'function') initExtras();
         if (window.macShell) {
