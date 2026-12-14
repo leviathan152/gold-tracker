@@ -969,8 +969,8 @@
             margin-top: 0.2rem;
         }
         html[data-theme="light"] .trend-mini {
-            background: #f7f9fc;
-            border-color: rgba(28, 36, 51, 0.08);
+            background: #ffffff;
+            border-color: rgba(28, 36, 51, 0.06);
         }
         .chart-tip {
             position: absolute;
@@ -3755,12 +3755,13 @@
             --gain: #e11d48;
             --drop: #059669;
             --loss: #e11d48;
-            --shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
-            --body-base: linear-gradient(180deg, #f3f6fb 0%, #e7eef8 100%);
+            --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            --body-base: #ffffff;
             --orb: rgba(90, 120, 255, 0.16);
             color-scheme: light;
         }
         html[data-theme="light"] body { background: var(--body-base); color: var(--ink); }
+        html[data-theme="light"] body::after { display: none; }
         html[data-theme="light"] .card,
         html[data-theme="light"] .card:hover,
         html[data-theme="light"] .stat-card.stock,
@@ -4704,8 +4705,12 @@
         html:not(.mac-shell) .kpi-card:hover,
         html:not(.mac-shell) .ov-charts > .card:hover,
         html:not(.mac-shell) .trend-mini:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 18px 40px rgba(2, 6, 20, 0.38);
+            transform: none;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        #view-overview .ov-charts > .card.is-minis > .trend-minis,
+        #view-overview .trend-minis {
+            padding-top: 2px;
         }
         html:not(.mac-shell) .kpi-badge { transition: transform 0.35s var(--ease-out); }
         html:not(.mac-shell) .kpi-card:hover .kpi-badge { transform: scale(1.06) rotate(-6deg); }
