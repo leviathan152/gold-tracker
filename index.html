@@ -11226,8 +11226,7 @@
             const kindEl = document.getElementById('sp-kind');
             if (kindEl) kindEl.value = 'pay';
             salarySync(kindEl);
-            const clearKeys = ['perfManual', 'advance'].concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS.filter(key => !SAL_KEEP_DEDUCT[key]));
-            clearKeys.forEach(key => salaryWrite('sp-' + key, null));
+            salaryWritePayForm(null);
             onSalaryPayWhen();
             const hint = document.getElementById('sp-raise-hint');
             if (hint) hint.textContent = '已存 ' + salaryMonthText(year, month) + '。' + hint.textContent;
@@ -11262,21 +11261,16 @@
             row.advance = rec.advance;
             salaryPayChartSig = '';
             saveSalaryStore();
-            renderSalary();
             const when = salarySlipLabel(row);
             const travel = salaryOptNum(row.travel);
             const travelNote = (travel != null && travel !== 0) ? '差旅費 ' + salaryMoneyText(travel) + ' 已記入。' : '';
+            const kind = salaryKindOf(row);
+            salaryAfterPaySave(rec.year, rec.month);
+            renderSalary();
             if (wasEdit) {
-                salaryPayEditId = String(row.id);
-                const title = document.getElementById('sp-form-title');
-                if (title) title.textContent = '編輯 ' + when;
-                const btn = document.getElementById('sp-save');
-                if (btn) btn.textContent = '更新這個月';
-                refreshSalaryPayPreview();
-                alert('已更新 ' + when + '。' + travelNote);
+                alert('已更新 ' + when + '。' + travelNote + '表單已淨空。');
             } else {
-                salaryAfterPaySave(rec.year, rec.month);
-                alert('已儲存 ' + when + '。' + travelNote + (salaryKindOf(row) === 'pay' ? '若年終是另外發的，再新增一筆、選年終、月份選同一個。' : '表單已改成下一個月。'));
+                alert('已儲存 ' + when + '。' + travelNote + (kind === 'pay' ? '若年終是另外發的，再新增一筆、選年終、月份選同一個。' : '表單已改成下一個月。'));
             }
         }
         function editSalaryPay(id) {
