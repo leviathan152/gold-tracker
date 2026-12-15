@@ -5754,10 +5754,9 @@
                 </section>
                 <section class="card" id="sp-chart-card">
                     <div class="sal-head sal-chart-head">
-                        <h3 class="stat-label mb-0">發薪與實際賺到</h3>
+                        <h3 class="stat-label mb-0">實拿走勢</h3>
                         <ul class="sal-legend" aria-hidden="true">
-                            <li><i class="is-year"></i>發薪領到</li>
-                            <li><i class="is-ops"></i>實際賺到</li>
+                            <li><i class="is-base"></i>每月實拿，不含獎金</li>
                         </ul>
                     </div>
                     <p class="sal-chart-empty" id="sp-chart-empty">尚無資料</p>
@@ -11490,13 +11489,13 @@
                 el.className = 'sal-tip is-hidden';
                 wrap.appendChild(el);
             }
-            const points = tooltip && tooltip.dataPoints;
+            const points = tooltip && tooltip.dataPoints && tooltip.dataPoints.filter(dp => dp.parsed && dp.parsed.y != null && isFinite(dp.parsed.y));
             if (!tooltip || tooltip.opacity === 0 || !points || !points.length) {
                 el.classList.add('is-hidden');
                 return;
             }
             const body = points.map(dp => {
-                const color = dp.dataset.backgroundColor || dp.dataset.borderColor;
+                const color = dp.dataset.type === 'line' ? (dp.dataset.borderColor || dp.dataset.backgroundColor) : (dp.dataset.backgroundColor || dp.dataset.borderColor);
                 const n = dp.parsed && dp.parsed.y;
                 const text = (isPrivacyMode) ? '****' : ((n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('zh-TW'));
                 return '<div class="sal-tip-row"><span><i style="background:' + color + '"></i>' + escapeHtml(dp.dataset.label) + '</span><b>' + text + '</b></div>';
@@ -11516,8 +11515,8 @@
         function salaryChartInk() {
             const light = document.documentElement.dataset.theme === 'light';
             return light
-                ? { paid: '#d7c4a0', earned: '#7eaa90', line: '#3d6b52', point: '#ffffff', grid: 'rgba(110, 140, 120, 0.14)', tick: '#8a968e' }
-                : { paid: '#c9a66b', earned: '#8fd0a8', line: '#8fd0a8', point: '#2c2c2e', grid: 'rgba(255, 255, 255, 0.06)', tick: '#8e8e93' };
+                ? { paid: '#d7c4a0', earned: '#7eaa90', line: '#3d6b52', fill: 'rgba(61, 107, 82, 0.14)', point: '#ffffff', grid: 'rgba(110, 140, 120, 0.14)', tick: '#8a968e' }
+                : { paid: '#c9a66b', earned: '#8fd0a8', line: '#8fd0a8', fill: 'rgba(143, 208, 168, 0.16)', point: '#2c2c2e', grid: 'rgba(255, 255, 255, 0.06)', tick: '#8e8e93' };
         }
         function salaryFoldClosed(id) {
             const body = document.getElementById(id);
@@ -11543,15 +11542,44 @@
             salaryRaiseChartSig = '';
             requestAnimationFrame(() => renderSalaryRaiseChart(false));
         }
+        function salaryPayTrend(rows) {
+            const map = new Map();
+            rows.forEach(r => {
+                const key = salaryYmOf(r);
+                let slot = map.get(key);
+                if (!slot) {
+                    slot = { year: parseInt(r.year, 10), month: parseInt(r.month, 10), base: 0, bonus: 0, hasPay: false };
+                    map.set(key, slot);
+                }
+                if (salaryKindOf(r) === 'bonus') {
+                    slot.bonus += salaryEarned(r);
+                    return;
+                }
+                const bonus = salaryBonusOf(r) || 0;
+                const bonusNet = Math.max(0, bonus - (salaryOptNum(r.bonusTax) || 0));
+                slot.bonus += bonusNet;
+                slot.base += salaryEarned(r) - bonusNet;
+                slot.hasPay = true;
+            });
+            return Array.from(map.values()).sort((a, b) => (a.year * 100 + a.month) - (b.year * 100 + b.month)).map(slot => ({
+                label: salaryMonthText(slot.year, slot.month),
+                base: slot.hasPay ? slot.base : null,
+                bonus: slot.bonus > 0 ? slot.bonus : null
+            }));
+        }
         function renderSalaryPayChart(retry) {
             if (salarySub !== 'pay') return;
             const canvas = document.getElementById('salary-pay-chart');
             const wrap = document.getElementById('sp-chart-wrap');
             const empty = document.getElementById('sp-chart-empty');
             if (!canvas || !wrap) return;
-            const rows = salaryPayList();
+            const pays = salaryPayList();
+            const scope = salaryActiveScope(pays);
+            const rows = scope === 'all' ? pays : pays.filter(r => String(parseInt(r.year, 10)) === scope);
+            const months = salaryPayTrend(rows);
+            const hasBonus = months.some(m => m.bonus != null);
             wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-            if (!rows.length) {
+            if (!months.length) {
                 if (salaryPayChart) { salaryPayChart.destroy(); salaryPayChart = null; }
                 salaryPayChartSig = '';
                 wrap.classList.add('hidden');
@@ -11565,34 +11593,63 @@
                 return;
             }
             const ink = salaryChartInk();
-            const sig = JSON.stringify(rows.map(r => [r.year, r.month, salaryKindOf(r), salaryPaid(r), salaryEarned(r)])) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
+            const dense = months.length > 18;
+            const sig = JSON.stringify(months) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
             if (sig === salaryPayChartSig && salaryPayChart) return;
             if (salaryPayChart) { salaryPayChart.destroy(); salaryPayChart = null; }
+            const datasets = [{
+                type: 'line',
+                label: '每月實拿',
+                yAxisID: 'y',
+                data: months.map(m => m.base),
+                borderColor: ink.line,
+                backgroundColor: ink.line,
+                fill: false,
+                tension: 0.28,
+                spanGaps: true,
+                borderWidth: 2.4,
+                pointRadius: dense ? 0 : 3.5,
+                pointHoverRadius: 5,
+                pointHitRadius: 14,
+                pointBackgroundColor: ink.point,
+                pointBorderColor: ink.line,
+                pointBorderWidth: 2
+            }];
+            if (hasBonus) {
+                datasets.push({
+                    type: 'line',
+                    label: '獎金',
+                    yAxisID: 'y1',
+                    data: months.map(m => m.bonus),
+                    borderColor: ink.paid,
+                    backgroundColor: ink.paid,
+                    borderWidth: 0,
+                    pointRadius: 0,
+                    pointHoverRadius: 0,
+                    spanGaps: false
+                });
+            }
+            const scales = {
+                x: {
+                    ticks: { color: ink.tick, maxRotation: 0, autoSkip: true, font: { size: 11, weight: '600' } },
+                    grid: { display: false },
+                    border: { display: false }
+                },
+                y: {
+                    position: 'left',
+                    grace: '16%',
+                    border: { display: false },
+                    grid: { color: ink.grid, drawTicks: false },
+                    ticks: { color: ink.line, font: { size: 11, weight: '600' }, callback: salaryAxisTick }
+                }
+            };
+            if (hasBonus) scales.y1 = { display: false };
             try {
             salaryPayChart = new Chart(canvas, {
-                type: 'bar',
+                type: 'line',
                 data: {
-                    labels: rows.map(r => salarySlipLabel(r)),
-                    datasets: [
-                        {
-                            label: '發薪領到',
-                            data: rows.map(r => salaryPaid(r)),
-                            backgroundColor: ink.paid,
-                            hoverBackgroundColor: ink.paid,
-                            borderRadius: 8,
-                            borderSkipped: false,
-                            maxBarThickness: 22
-                        },
-                        {
-                            label: '實際賺到',
-                            data: rows.map(r => salaryEarned(r)),
-                            backgroundColor: ink.earned,
-                            hoverBackgroundColor: ink.earned,
-                            borderRadius: 8,
-                            borderSkipped: false,
-                            maxBarThickness: 22
-                        }
-                    ]
+                    labels: months.map(m => m.label),
+                    datasets: datasets
                 },
                 options: {
                     responsive: true,
@@ -11603,20 +11660,7 @@
                         legend: { display: false },
                         tooltip: { enabled: false, external: salaryExternalTip }
                     },
-                    scales: {
-                        x: {
-                            ticks: { color: ink.tick, maxRotation: 0, autoSkip: true, font: { size: 11, weight: '600' } },
-                            grid: { display: false },
-                            border: { display: false }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grace: '8%',
-                            border: { display: false },
-                            grid: { color: ink.grid, drawTicks: false },
-                            ticks: { color: ink.tick, font: { size: 11, weight: '600' }, callback: salaryAxisTick }
-                        }
-                    }
+                    scales: scales
                 }
             });
             salaryPayChartSig = sig;
