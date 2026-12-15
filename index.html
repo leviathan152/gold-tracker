@@ -5731,8 +5731,8 @@
             <div id="sal-panel-pay">
                 <div class="sal-scope-bar">
                     <p class="panel-sub" id="sp-scope-note">跟月份紀錄連動</p>
-                    <label class="sal-field sal-scope-field">月份
-                        <select class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="儀表板月份"></select>
+                    <label class="sal-field sal-scope-field">年份
+                        <select id="sp-scope-select" class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="年份"></select>
                     </label>
                 </div>
                 <section class="ov-kpis sal-kpis" aria-label="薪水摘要">
@@ -5765,13 +5765,17 @@
                         </div>
                     </article>
                 </section>
-                <section class="card entry-card" id="sp-form-card">
-                    <div class="sal-head sal-head-row">
-                        <div>
-                            <h3 class="stat-label mb-0" id="sp-form-title">新增薪水</h3>
-                            <p class="panel-sub">一張薪資單一筆。年終跟薪水一起發就填在同一張；另外發的再新增一筆，選年終，月份可以一樣。</p>
-                        </div>
-                    </div>
+                <section class="card entry-card sal-fold" id="sp-form-card">
+                    <button type="button" class="sal-fold-toggle" id="sp-form-toggle" onclick="toggleSalaryFold('form')" aria-expanded="false" aria-controls="sp-form-body">
+                        <span class="sal-fold-copy">
+                            <span class="sal-fold-title">
+                                <span class="stat-label" id="sp-form-title">新增薪水</span>
+                                <span class="sal-fold-chevron" aria-hidden="true"></span>
+                            </span>
+                            <span class="panel-sub">一張薪資單一筆。年終跟薪水一起發就填在同一張；另外發的再新增一筆，選年終，月份可以一樣。</span>
+                        </span>
+                    </button>
+                    <div class="sal-fold-body" id="sp-form-body" hidden>
                     <div id="sp-form" oninput="refreshSalaryPayPreview()" onchange="refreshSalaryPayPreview()">
                         <div class="sal-slip-grid is-when">
                             <label class="sal-field">民國年
@@ -5814,6 +5818,7 @@
                     <div class="sal-actions">
                         <button type="button" class="sal-save" id="sp-save" onclick="saveSalaryPay()">儲存這個月</button>
                     </div>
+                    </div>
                 </section>
                 <section class="card sal-fold" id="sp-chart-card">
                     <button type="button" class="sal-fold-toggle" id="sp-chart-toggle" onclick="toggleSalaryFold('pay')" aria-expanded="false" aria-controls="sp-chart-body">
@@ -5841,16 +5846,17 @@
                     </div>
                     <div id="sal-legacy-list"></div>
                 </section>
-                <section class="card">
-                    <div class="sal-head sal-head-row is-scope">
-                        <div>
-                            <h3 class="stat-label mb-0">月份紀錄</h3>
-                            <p class="panel-sub">跟上方儀表板連動。同一個月可以有薪水跟另外發的年終。</p>
-                        </div>
-                        <label class="sal-field sal-scope-field">月份
-                            <select class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="月份紀錄"></select>
-                        </label>
-                    </div>
+                <section class="card sal-fold" id="sp-list-card">
+                    <button type="button" class="sal-fold-toggle" id="sp-list-toggle" onclick="toggleSalaryFold('list')" aria-expanded="false" aria-controls="sp-list-body">
+                        <span class="sal-fold-copy">
+                            <span class="sal-fold-title">
+                                <span class="stat-label">月份紀錄</span>
+                                <span class="sal-fold-chevron" aria-hidden="true"></span>
+                            </span>
+                            <span class="panel-sub">跟上方年份連動。同一個月可以有薪水跟另外發的年終。</span>
+                        </span>
+                    </button>
+                    <div class="sal-fold-body" id="sp-list-body" hidden>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-pay">
                             <thead>
@@ -5868,6 +5874,7 @@
                             </thead>
                             <tbody id="sp-list"></tbody>
                         </table>
+                    </div>
                     </div>
                 </section>
             </div>
@@ -11412,6 +11419,8 @@
             const btn = document.getElementById('sp-save');
             if (btn) btn.textContent = '更新這個月';
             refreshSalaryPayPreview();
+            const formBody = document.getElementById('sp-form-body');
+            if (formBody && formBody.hasAttribute('hidden')) toggleSalaryFold('form');
             const card = document.getElementById('sp-form-card');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -11554,10 +11563,16 @@
             return !!(body && body.hasAttribute('hidden'));
         }
         function toggleSalaryFold(kind) {
-            const isRaise = kind === 'raise';
-            const body = document.getElementById(isRaise ? 'sr-chart-body' : 'sp-chart-body');
-            const card = document.getElementById(isRaise ? 'sr-chart-card' : 'sp-chart-card');
-            const btn = document.getElementById(isRaise ? 'sr-chart-toggle' : 'sp-chart-toggle');
+            const spec = {
+                pay: { body: 'sp-chart-body', card: 'sp-chart-card', btn: 'sp-chart-toggle' },
+                raise: { body: 'sr-chart-body', card: 'sr-chart-card', btn: 'sr-chart-toggle' },
+                form: { body: 'sp-form-body', card: 'sp-form-card', btn: 'sp-form-toggle' },
+                list: { body: 'sp-list-body', card: 'sp-list-card', btn: 'sp-list-toggle' }
+            }[kind];
+            if (!spec) return;
+            const body = document.getElementById(spec.body);
+            const card = document.getElementById(spec.card);
+            const btn = document.getElementById(spec.btn);
             if (!body) return;
             const open = body.hasAttribute('hidden');
             if (open) body.removeAttribute('hidden');
@@ -11565,10 +11580,11 @@
             if (card) card.classList.toggle('is-open', open);
             if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (!open) return;
-            if (isRaise) salaryRaiseChartSig = '';
-            else salaryPayChartSig = '';
+            if (kind === 'raise') salaryRaiseChartSig = '';
+            else if (kind === 'pay') salaryPayChartSig = '';
+            else return;
             requestAnimationFrame(() => {
-                if (isRaise) renderSalaryRaiseChart(false);
+                if (kind === 'raise') renderSalaryRaiseChart(false);
                 else renderSalaryPayChart(false);
             });
         }
@@ -11736,27 +11752,27 @@
         }
         function salaryActiveScope(pays) {
             if (!pays.length || salaryPayScope === 'all') return 'all';
-            const latest = String(salaryYmOf(pays[pays.length - 1]));
-            const ym = salaryPayScope === 'latest' ? latest : String(salaryPayScope);
-            if (pays.some(r => String(salaryYmOf(r)) === ym)) return ym;
+            const latest = String(parseInt(pays[pays.length - 1].year, 10));
+            const year = salaryPayScope === 'latest' ? latest : String(parseInt(salaryPayScope, 10) || '');
+            if (pays.some(r => String(parseInt(r.year, 10)) === year)) return year;
             salaryPayScope = 'latest';
             return latest;
         }
         function salaryScopeLabel(scope, rows) {
-            if (scope === 'all') return '所有月份 · ' + rows.length + ' 筆';
-            const head = rows[0];
-            const when = salaryMonthText(head.year, head.month);
-            return rows.length > 1 ? (when + ' · ' + rows.length + ' 筆') : when;
+            if (scope === 'all') return '所有年份 · ' + rows.length + ' 筆';
+            const months = {};
+            rows.forEach(r => { months[salaryYmOf(r)] = true; });
+            return '民國 ' + scope + ' 年 · ' + Object.keys(months).length + ' 個月';
         }
         function syncSalaryScopeSelect(pays) {
             const scope = salaryActiveScope(pays);
             const seen = [];
-            const opts = ['<option value="all">所有月份</option>'];
+            const opts = ['<option value="all">所有年份</option>'];
             pays.slice().reverse().forEach(r => {
-                const ym = String(salaryYmOf(r));
-                if (seen.indexOf(ym) !== -1) return;
-                seen.push(ym);
-                opts.push('<option value="' + ym + '">' + salaryMonthText(r.year, r.month) + '</option>');
+                const year = String(parseInt(r.year, 10));
+                if (seen.indexOf(year) !== -1) return;
+                seen.push(year);
+                opts.push('<option value="' + year + '">民國 ' + year + ' 年</option>');
             });
             const html = opts.join('');
             document.querySelectorAll('.sp-scope-select').forEach(sel => {
@@ -11803,7 +11819,7 @@
             salaryPut('sp-kpi-paid-sub', label);
             salaryPut('sp-kpi-earned-sub', advance ? '已扣掉先墊' : '沒有先墊，與發薪相同');
             salaryPut('sp-kpi-advance-sub', label);
-            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、端午、中秋、績效、不休假、生日' : (scope === 'all' ? '還沒記獎金' : '這個月還沒記獎金')));
+            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、端午、中秋、績效、不休假、生日' : (scope === 'all' ? '還沒記獎金' : '這年還沒記獎金')));
         }
         function paintSalaryRaiseKpis(rows) {
             if (!rows.length) {
@@ -11836,7 +11852,7 @@
             const body = document.getElementById('sp-list');
             if (!body) return;
             if (!pays.length) {
-                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + (scope === 'all' ? '還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。' : '這個月份還沒有紀錄。') + '</td></tr>';
+                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + (scope === 'all' ? '還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。' : '這一年還沒有紀錄。') + '</td></tr>';
                 return;
             }
             let html = '';
@@ -11939,7 +11955,7 @@
             const pays = salaryPayList();
             const raises = salaryRaiseList();
             const scope = syncSalaryScopeSelect(pays);
-            const scoped = scope === 'all' ? pays : pays.filter(r => String(salaryYmOf(r)) === scope);
+            const scoped = scope === 'all' ? pays : pays.filter(r => String(parseInt(r.year, 10)) === scope);
             paintSalaryPayKpis(scoped, scope);
             paintSalaryRaiseKpis(raises);
             paintSalaryPayTable(scoped, scope);
