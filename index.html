@@ -5754,7 +5754,7 @@
                 <section class="card">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">月份紀錄</h3>
-                        <p class="panel-sub">由新到舊。同一個月可以有薪水跟另外發的年終。獎金含年終、營運、春節、績效、不休假和生日禮金。</p>
+                        <p class="panel-sub">由新到舊。同一個月可以有薪水跟另外發的年終。獎金含年終、營運、春節、端午、中秋、績效、不休假和生日禮金。</p>
                     </div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-pay">
@@ -10722,6 +10722,8 @@
             ['opsBonus', '營運獎金'],
             ['ot', '加班費'],
             ['spring', '春節獎金'],
+            ['dragon', '端午禮金'],
+            ['moon', '中秋禮金'],
             ['perfBonus', '績效獎金'],
             ['bonus', '獎金'],
             ['leavePay', '不休假補償金'],
@@ -10753,9 +10755,9 @@
             ['care', '防疫照顧假']
         ];
         const SAL_STRUCT_KEYS = SAL_STRUCT.map(row => row[0]);
-        const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
+        const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'dragon', 'moon', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
         const SAL_DEDUCT_KEYS = ['tax', 'backDeduct', 'labor', 'health', 'vaccine', 'lunch', 'personal', 'sick', 'bonusTax', 'otherDeduct', 'pensionSelf', 'iso', 'care'];
-        const SAL_BONUS_KEYS = ['bonus', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
+        const SAL_BONUS_KEYS = ['bonus', 'spring', 'dragon', 'moon', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
         const SAL_KEEP_DEDUCT = { labor: 1, health: 1, lunch: 1 };
         const K_SALARY_INIT = 'WV20_SALARY_INIT';
 
@@ -11619,7 +11621,7 @@
             salaryPut('sp-kpi-paid-sub', label);
             salaryPut('sp-kpi-earned-sub', advance ? '已扣掉先墊' : '沒有先墊，與發薪相同');
             salaryPut('sp-kpi-advance-sub', label);
-            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、績效、不休假、生日' : '這年還沒記獎金'));
+            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、端午、中秋、績效、不休假、生日' : '這年還沒記獎金'));
         }
         function paintSalaryRaiseKpis(rows) {
             if (!rows.length) {
