@@ -1710,6 +1710,10 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             max-width: 36rem;
         }
+        #view-salary .sal-slip-grid.is-when {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            max-width: 42rem;
+        }
         #view-salary .sal-slip-grid + .sal-slip-grid { margin-top: 0.65rem; }
         #view-salary .sal-more summary {
             cursor: pointer;
@@ -5680,19 +5684,25 @@
                     <div class="sal-head sal-head-row">
                         <div>
                             <h3 class="stat-label mb-0" id="sp-form-title">新增薪水</h3>
-                            <p class="panel-sub">一個月一筆，獎金跟這個月一起記。明細照薪資表填。</p>
+                            <p class="panel-sub">一張薪資單一筆。年終跟薪水一起發就填在同一張；另外發的再新增一筆，選年終，月份可以一樣。</p>
                         </div>
                     </div>
                     <div id="sp-form" oninput="refreshSalaryPayPreview()" onchange="refreshSalaryPayPreview()">
-                        <div class="sal-slip-grid is-pair">
+                        <div class="sal-slip-grid is-when">
                             <label class="sal-field">民國年
                                 <select id="sp-year" onchange="onSalaryPayWhen()"></select>
                             </label>
                             <label class="sal-field">月份
                                 <select id="sp-month" onchange="onSalaryPayWhen()"></select>
                             </label>
+                            <label class="sal-field">這張單
+                                <select id="sp-kind">
+                                    <option value="pay">薪水</option>
+                                    <option value="bonus">年終</option>
+                                </select>
+                            </label>
                         </div>
-                        <p class="sal-hint" id="sp-raise-hint">選了年月之後，這裡會顯示當時的月薪。明細仍照薪資表填。</p>
+                        <p class="sal-hint" id="sp-raise-hint">年終跟薪水同一張單，選薪水並填年終獎金。另外發的選年終，月份可以跟薪水一樣。</p>
                         <p class="sal-kicker">固定項目</p>
                         <div class="sal-slip-grid" id="sp-struct"></div>
                         <p class="sal-kicker">獎金與加班</p>
@@ -5745,7 +5755,7 @@
                 <section class="card">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">月份紀錄</h3>
-                        <p class="panel-sub">由新到舊。實際賺到＝發薪領到 − 先墊。獎金是春節、績效、獎金、不休假和生日禮金的合計。</p>
+                        <p class="panel-sub">由新到舊。同一個月可以有薪水跟另外發的年終。獎金含年終、春節、績效、不休假和生日禮金。</p>
                     </div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-pay">
@@ -10710,6 +10720,7 @@
             ['otherAdd', '其他加給']
         ];
         const SAL_EXTRA_FIELDS = [
+            ['yearEnd', '年終獎金'],
             ['ot', '加班費'],
             ['spring', '春節獎金'],
             ['perfBonus', '績效獎金'],
@@ -10743,9 +10754,9 @@
             ['care', '防疫照顧假']
         ];
         const SAL_STRUCT_KEYS = SAL_STRUCT.map(row => row[0]);
-        const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth'];
+        const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd'];
         const SAL_DEDUCT_KEYS = ['tax', 'backDeduct', 'labor', 'health', 'vaccine', 'lunch', 'personal', 'sick', 'bonusTax', 'otherDeduct', 'pensionSelf', 'iso', 'care'];
-        const SAL_BONUS_KEYS = ['bonus', 'spring', 'perfBonus', 'leavePay', 'birth'];
+        const SAL_BONUS_KEYS = ['bonus', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd'];
         const SAL_KEEP_DEDUCT = { labor: 1, health: 1, lunch: 1 };
         const K_SALARY_INIT = 'WV20_SALARY_INIT';
 
@@ -10815,7 +10826,17 @@
             return salaryRaises.filter(r => r && parseInt(r.year, 10)).slice().sort((a, b) => salaryYmOf(a) - salaryYmOf(b) || String(a.id).localeCompare(String(b.id)));
         }
         function salaryPayList() {
-            return salaryPays.filter(r => r && parseInt(r.year, 10) && parseInt(r.month, 10)).slice().sort((a, b) => salaryYmOf(a) - salaryYmOf(b) || String(a.id).localeCompare(String(b.id)));
+            return salaryPays.filter(r => r && parseInt(r.year, 10) && parseInt(r.month, 10)).slice().sort((a, b) => salaryYmOf(a) - salaryYmOf(b) || (salaryKindOf(a) === 'bonus' ? 1 : 0) - (salaryKindOf(b) === 'bonus' ? 1 : 0) || String(a.id).localeCompare(String(b.id)));
+        }
+        function salaryKindOf(rec) {
+            return rec && rec.kind === 'bonus' ? 'bonus' : 'pay';
+        }
+        function salaryKindText(rec) {
+            return salaryKindOf(rec) === 'bonus' ? '年終' : '薪水';
+        }
+        function salarySlipLabel(rec) {
+            const when = salaryMonthText(rec.year, rec.month);
+            return salaryKindOf(rec) === 'bonus' ? when + ' 年終' : when;
         }
         function salaryHasSplit(rec) {
             return SAL_STRUCT_KEYS.some(k => salaryOptNum(rec && rec[k]) != null) || salaryOptNum(rec && rec.perfBase) != null;
@@ -11045,7 +11066,8 @@
             const rec = {
                 year: salaryFormYear('sp-year'),
                 month: salaryFormMonth('sp-month'),
-                advance: salaryRead('sp-advance')
+                advance: salaryRead('sp-advance'),
+                kind: (document.getElementById('sp-kind') || {}).value === 'bonus' ? 'bonus' : 'pay'
             };
             SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS).forEach(key => {
                 rec[key] = salaryRead('sp-' + key);
@@ -11132,11 +11154,11 @@
             const hint = document.getElementById('sp-raise-hint');
             const raise = (year && month) ? salaryRaiseAt(year, month) : null;
             if (!raise) {
-                if (hint) hint.textContent = '這個月還沒有調薪紀錄。明細請照薪資表填。';
+                if (hint) hint.textContent = '這個月還沒有調薪紀錄。年終跟薪水同一張就選薪水並填年終獎金；另外發的選年終，月份可以一樣。';
                 if (force) refreshSalaryPayPreview();
                 return;
             }
-            if (hint) hint.textContent = salaryMonthText(raise.year, raise.month || 1) + ' 起月薪 ' + salaryMoneyText(salaryPackage(raise)) + '。這個月的明細請照薪資表填。';
+            if (hint) hint.textContent = salaryMonthText(raise.year, raise.month || 1) + ' 起月薪 ' + salaryMoneyText(salaryPackage(raise)) + '。年終跟薪水同一張就選薪水並填年終獎金；另外發的選年終，月份可以一樣。';
             if (force) refreshSalaryPayPreview();
         }
         function onSalaryPayWhen() {
@@ -11157,6 +11179,9 @@
             if (mEl) mEl.value = String(new Date().getMonth() + 1);
             salarySync(yEl);
             salarySync(mEl);
+            const kindEl = document.getElementById('sp-kind');
+            if (kindEl) kindEl.value = 'pay';
+            salarySync(kindEl);
             onSalaryPayWhen();
         }
         function clearSalaryRaiseForm() {
@@ -11200,6 +11225,9 @@
                 salarySync(yEl);
                 salarySync(mEl);
             }
+            const kindEl = document.getElementById('sp-kind');
+            if (kindEl) kindEl.value = 'pay';
+            salarySync(kindEl);
             const clearKeys = ['perfManual', 'advance'].concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS.filter(key => !SAL_KEEP_DEDUCT[key]));
             clearKeys.forEach(key => salaryWrite('sp-' + key, null));
             onSalaryPayWhen();
@@ -11216,9 +11244,9 @@
                 alert('請至少填一個金額。');
                 return;
             }
-            const dup = salaryPays.find(r => salaryYmOf(r) === rec.year * 100 + rec.month && String(r.id) !== String(salaryPayEditId || ''));
+            const dup = salaryPays.find(r => salaryYmOf(r) === rec.year * 100 + rec.month && salaryKindOf(r) === salaryKindOf(rec) && String(r.id) !== String(salaryPayEditId || ''));
             if (dup) {
-                alert('這個月已經有薪水紀錄，請改原本那一筆。');
+                alert('這個月的' + salaryKindText(rec) + '已經有了，請改原本那一筆。另外發的年終請把這張單改成年終。');
                 return;
             }
             const wasEdit = !!salaryPayEditId;
@@ -11229,6 +11257,7 @@
             }
             row.year = rec.year;
             row.month = rec.month;
+            row.kind = salaryKindOf(rec);
             SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS).forEach(key => { row[key] = rec[key]; });
             row.perfNet = null;
             row.perfBase = null;
@@ -11236,7 +11265,7 @@
             salaryPayChartSig = '';
             saveSalaryStore();
             renderSalary();
-            const when = salaryMonthText(row.year, row.month);
+            const when = salarySlipLabel(row);
             const travel = salaryOptNum(row.travel);
             const travelNote = (travel != null && travel !== 0) ? '差旅費 ' + salaryMoneyText(travel) + ' 已記入。' : '';
             if (wasEdit) {
@@ -11249,7 +11278,7 @@
                 alert('已更新 ' + when + '。' + travelNote);
             } else {
                 salaryAfterPaySave(rec.year, rec.month);
-                alert('已儲存 ' + when + '。' + travelNote + '表單已改成下一個月，差旅費欄位清空是正常的，這個月的數字在下方月份紀錄。');
+                alert('已儲存 ' + when + '。' + travelNote + (salaryKindOf(row) === 'pay' ? '若年終是另外發的，再新增一筆、選年終、月份選同一個。' : '表單已改成下一個月。'));
             }
         }
         function editSalaryPay(id) {
@@ -11261,11 +11290,14 @@
             const mEl = document.getElementById('sp-month');
             if (yEl) yEl.value = String(rec.year);
             if (mEl) mEl.value = String(rec.month);
+            const kindEl = document.getElementById('sp-kind');
+            if (kindEl) kindEl.value = salaryKindOf(rec);
             salarySync(yEl);
             salarySync(mEl);
+            salarySync(kindEl);
             salaryWritePayForm(rec);
             const title = document.getElementById('sp-form-title');
-            if (title) title.textContent = '編輯 ' + salaryMonthText(rec.year, rec.month);
+            if (title) title.textContent = '編輯 ' + salarySlipLabel(rec);
             const btn = document.getElementById('sp-save');
             if (btn) btn.textContent = '更新這個月';
             refreshSalaryPayPreview();
@@ -11275,7 +11307,7 @@
         function deleteSalaryPay(id) {
             const rec = salaryById(salaryPays, id);
             if (!rec) return;
-            if (!confirm('刪除 ' + salaryMonthText(rec.year, rec.month) + ' 的薪水紀錄？')) return;
+            if (!confirm('刪除 ' + salarySlipLabel(rec) + '？')) return;
             salaryPays = salaryPays.filter(r => String(r.id) !== String(id));
             if (salaryPayEditId === String(id)) clearSalaryPayForm();
             salaryPayChartSig = '';
@@ -11431,14 +11463,14 @@
                 return;
             }
             const ink = salaryChartInk();
-            const sig = JSON.stringify(rows.map(r => [r.year, r.month, salaryPaid(r), salaryEarned(r)])) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
+            const sig = JSON.stringify(rows.map(r => [r.year, r.month, salaryKindOf(r), salaryPaid(r), salaryEarned(r)])) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
             if (sig === salaryPayChartSig && salaryPayChart) return;
             if (salaryPayChart) { salaryPayChart.destroy(); salaryPayChart = null; }
             try {
             salaryPayChart = new Chart(canvas, {
                 type: 'bar',
                 data: {
-                    labels: rows.map(r => salaryMonthText(r.year, r.month)),
+                    labels: rows.map(r => salarySlipLabel(r)),
                     datasets: [
                         {
                             label: '發薪領到',
@@ -11647,7 +11679,7 @@
                 if (b != null) { bonus += b; anyBonus = true; }
                 const idArg = salaryArg(rec.id);
                 html += '<tr>'
-                    + '<td class="sal-year-cell"><b>' + salaryMonthText(rec.year, rec.month) + '</b><span class="sal-ce">' + (parseInt(rec.year, 10) + 1911) + '</span></td>'
+                    + '<td class="sal-year-cell"><b>' + salaryMonthText(rec.year, rec.month) + '</b><span class="sal-ce">' + (parseInt(rec.year, 10) + 1911) + (salaryKindOf(rec) === 'bonus' ? ' · 年終' : '') + '</span></td>'
                     + '<td>' + fmtSalaryMoney(g) + '</td>'
                     + '<td>' + fmtSalaryMoney(d) + '</td>'
                     + '<td>' + fmtSalaryMoney(p) + '</td>'
