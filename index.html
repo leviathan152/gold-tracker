@@ -1945,6 +1945,8 @@
             font-size: 0.74rem;
             line-height: 1.5;
         }
+        #view-salary .sal-preview:empty,
+        #view-salary .sal-hint:empty { display: none; }
         #view-salary .sal-months-head {
             display: flex;
             align-items: flex-end;
@@ -2062,7 +2064,6 @@
             justify-content: flex-start;
             gap: 1rem;
         }
-        #view-salary .sal-scope-bar .panel-sub { margin: 0 0 0.35rem; }
         #view-salary .sal-scope-field { width: 11rem; flex: none; }
         #view-salary .sal-head-row.is-scope { align-items: flex-end; }
         #view-salary .sal-fold:not(.is-open) { padding: 0.95rem 1.15rem; }
@@ -3800,6 +3801,7 @@
             align-items: flex-start;
             margin-bottom: 0.45rem;
         }
+        .panel-sub:empty { display: none; }
         .panel-sub {
             margin: 0.16rem 0 0;
             color: #8ea0c4;
@@ -5299,7 +5301,7 @@
                 <div class="chart-panel-head">
                     <div>
                         <h3 class="stat-label flex items-center gap-2 mb-0"><span class="live-dot"></span> <span data-i18n="chart.trend">資產成長趨勢</span></h3>
-                        <p class="panel-sub" id="trend-panel-sub">每個標的一張圖，各自看本金與現值</p>
+                        <p class="panel-sub" id="trend-panel-sub"></p>
                     </div>
                     <div id="trend-split" class="trend-split hidden" role="group" aria-label="股票曲線範圍">
                         <button type="button" id="trend-split-total" onclick="setTrendStockMode('total')">總覽</button>
@@ -5307,7 +5309,7 @@
                     </div>
                 </div>
                 <div id="trend-readout" class="chart-readout" aria-live="polite">
-                    <div class="chart-readout-hint" id="trend-readout-hint" data-i18n="chart.hintReadout">將游標移到圖表上，即可檢視當日淨值、投入與漲跌；點圖例可開關系列。</div>
+                    <div class="chart-readout-hint" id="trend-readout-hint" data-i18n="chart.hintReadout">移到圖上可看當日數據</div>
                 </div>
                 <div class="chart-container" id="chart-area">
                     <canvas id="trendChart"></canvas>
@@ -5319,7 +5321,7 @@
                 <div class="alloc-panel-head">
                     <div>
                         <h3 class="stat-label mb-0 formula-lab"><span data-i18n="chart.alloc">資產配置</span></h3>
-                        <p class="panel-sub" id="alloc-sub">點區塊看明細，點股票可看各股占比</p>
+                        <p class="panel-sub" id="alloc-sub"></p>
                     </div>
                     <div class="alloc-head-side">
                         <div id="alloc-split" class="trend-split hidden" role="group" aria-label="配置範圍">
@@ -5424,7 +5426,7 @@
                     <p id="stock-lots-sum" class="lot-sum"></p>
                 </div>
                 </div>
-                <p class="entry-hint">成本空白＝單價×股數。再投入的配發股利只填一次；整股和零股單價不同時，按＋再加一筆。多筆成本加總後，比股利多出的部分計入口袋本金。現金股利不增加股數與成本。</p>
+                <p class="entry-hint">成本空白＝單價×股數。整股／零股可按＋分開。</p>
             </div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
@@ -5439,7 +5441,7 @@
             </div>
             <div id="stock-panel-sell" class="hidden">
                 <div id="stock-sell-input-card" class="card entry-card panel-sell">
-                    <p class="entry-hint" style="margin-top:0;margin-bottom:0.4rem">登錄賣出後將以 FIFO 自動自持倉扣除；買入成本空白則自動計算。</p>
+                    <p class="entry-hint" style="margin-top:0;margin-bottom:0.4rem">賣出依 FIFO 扣除；成本空白則自動計算。</p>
                     <div class="entry-row">
                     <div class="entry-grid">
                         <input type="hidden" id="stock-sell-edit-idx" value="-1">
@@ -5532,7 +5534,7 @@
                             <tbody id="div-expect-list" class="divide-y"></tbody>
                         </table>
                     </div>
-                    <p id="div-expect-empty" class="pt-3 text-[11px] text-faint">按「計算當期股息」後，會依持倉自動估算各標的可領金額。</p>
+                    <p id="div-expect-empty" class="pt-3 text-[11px] text-faint">按「計算當期股息」後顯示估算。</p>
                 </div>
                 <div class="card overflow-hidden p-0 mb-8">
                     <div class="table-scroll table-scroll-tall phone-cards">
@@ -5560,7 +5562,7 @@
                         <tbody id="div-history-list"></tbody>
                     </table>
                     </div>
-                    <p id="div-empty" class="p-8 text-center text-faint text-xs">選擇代號後按「查詢股利」載入年表。</p>
+                    <p id="div-empty" class="p-8 text-center text-faint text-xs">選擇代號後查詢股利。</p>
                 </div>
             </div>
         </div>
@@ -5587,7 +5589,7 @@
                         <button id="gold-cancel" onclick="clearGoldForm()" class="hidden btn-surface font-bold">取消</button>
                     </div>
                 </div>
-                <p class="entry-hint">工費＝購入成本 −（公克數 × 購入金價／公克）。未填購入金價時表格工費顯示為 —。</p>
+                <p class="entry-hint">工費＝購入成本 −（公克 × 金價）。未填金價時顯示 —。</p>
             </div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
@@ -5611,7 +5613,7 @@
             </div>
             <div id="gold-panel-sell" class="hidden">
                 <div id="gold-sell-input-card" class="card entry-card panel-sell">
-                    <p class="entry-hint" style="margin-top:0;margin-bottom:0.4rem">登錄後以 FIFO 自動自持倉扣除重量；買入成本空白則自動計算。</p>
+                    <p class="entry-hint" style="margin-top:0;margin-bottom:0.4rem">賣出依 FIFO 扣除；成本空白則自動計算。</p>
                     <div class="entry-row">
                     <div class="entry-grid">
                         <input type="hidden" id="gold-sell-edit-idx" value="-1">
@@ -5691,7 +5693,7 @@
                 <div class="bt-head">
                     <div>
                         <h3 class="stat-label mb-0">回測曲線</h3>
-                        <p class="panel-sub">用每日收盤價回推。獲利＝未實現損益＋已實現損益。總額＝當天持倉現值。</p>
+                        <p class="panel-sub">獲利＝未實現＋已實現；總額＝持倉現值。</p>
                     </div>
                     <div class="bt-actions">
                         <div class="trend-split" role="group" aria-label="回測曲線">
@@ -5712,7 +5714,7 @@
         <div id="view-salary" class="hidden is-locked">
             <section class="card" id="sal-lock">
                 <h3 class="stat-label mb-0">薪資已鎖定</h3>
-                <p class="panel-sub">輸入管理密碼才能看薪水、調薪和獎金。離開這個頁面會再鎖上。</p>
+                <p class="panel-sub">輸入管理密碼後可查看。離開頁面會再鎖上。</p>
                 <label class="sal-field" style="margin-top:0.9rem">管理密碼
                     <input id="sal-lock-input" type="password" autocomplete="current-password" placeholder="管理密碼" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSalaryUnlock();}">
                 </label>
@@ -5730,7 +5732,6 @@
             </div>
             <div id="sal-panel-pay">
                 <div class="sal-scope-bar">
-                    <p class="panel-sub" id="sp-scope-note">跟月份紀錄連動</p>
                     <label class="sal-field sal-scope-field">年份
                         <select id="sp-scope-select" class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="年份"></select>
                     </label>
@@ -5765,6 +5766,24 @@
                         </div>
                     </article>
                 </section>
+                <section class="card sal-fold" id="sp-chart-card">
+                    <button type="button" class="sal-fold-toggle" id="sp-chart-toggle" onclick="toggleSalaryFold('pay')" aria-expanded="false" aria-controls="sp-chart-body">
+                        <span class="sal-fold-copy">
+                            <span class="sal-fold-title">
+                                <span class="stat-label">發薪與實際賺到</span>
+                                <span class="sal-fold-chevron" aria-hidden="true"></span>
+                            </span>
+                        </span>
+                        <ul class="sal-legend" aria-hidden="true">
+                            <li><i class="is-year"></i>發薪領到</li>
+                            <li><i class="is-ops"></i>實際賺到</li>
+                        </ul>
+                    </button>
+                    <div class="sal-fold-body" id="sp-chart-body" hidden>
+                        <p class="sal-chart-empty" id="sp-chart-empty">尚無資料</p>
+                        <div class="sal-chart hidden" id="sp-chart-wrap"><canvas id="salary-pay-chart"></canvas></div>
+                    </div>
+                </section>
                 <section class="card entry-card sal-fold" id="sp-form-card">
                     <button type="button" class="sal-fold-toggle" id="sp-form-toggle" onclick="toggleSalaryFold('form')" aria-expanded="false" aria-controls="sp-form-body">
                         <span class="sal-fold-copy">
@@ -5772,7 +5791,6 @@
                                 <span class="stat-label" id="sp-form-title">新增薪水</span>
                                 <span class="sal-fold-chevron" aria-hidden="true"></span>
                             </span>
-                            <span class="panel-sub">一張薪資單一筆。年終跟薪水一起發就填在同一張；另外發的再新增一筆，選年終，月份可以一樣。</span>
                         </span>
                     </button>
                     <div class="sal-fold-body" id="sp-form-body" hidden>
@@ -5791,18 +5809,18 @@
                                 </select>
                             </label>
                         </div>
-                        <p class="sal-hint" id="sp-raise-hint">年終跟薪水同一張單，選薪水並填年終獎金。另外發的選年終，月份可以跟薪水一樣。</p>
+                        <p class="sal-hint" id="sp-raise-hint">年終另發時，選年終並用同一個月份。</p>
                         <p class="sal-kicker">固定項目</p>
                         <div class="sal-slip-grid" id="sp-struct"></div>
                         <p class="sal-kicker">獎金與加班</p>
                         <div class="sal-slip-grid" id="sp-extra"></div>
                         <p class="sal-kicker">差旅</p>
-                        <p class="sal-hint">差旅費照薪資表填，會計入發薪領到。車票、住宿、油料、停車這些自己先出的填在先墊；隨費這種真正多拿的不要填進先墊。實際賺到＝發薪領到 − 先墊。</p>
+                        <p class="sal-hint">先墊＝自己先出；實際賺到＝發薪領到 − 先墊。</p>
                         <div class="sal-slip-grid is-pair" id="sp-travel-fields"></div>
                         <p class="sal-kicker">扣款</p>
                         <div class="sal-slip-grid" id="sp-deduct"></div>
                         <details class="sal-more" id="sp-more">
-                            <summary>薪資表其他欄位</summary>
+                            <summary>其他欄位</summary>
                             <div class="sal-slip-grid" id="sp-more-earn"></div>
                             <div class="sal-slip-grid" id="sp-more-deduct"></div>
                         </details>
@@ -5813,36 +5831,17 @@
                             <div><span>先墊</span><b id="sp-sum-advance">—</b></div>
                             <div class="is-real"><span>實際賺到</span><b id="sp-sum-earned">—</b></div>
                         </div>
-                        <p class="sal-preview" id="sp-preview">照薪資表填完後，這裡會分開顯示發薪領到和實際賺到。</p>
+                        <p class="sal-preview" id="sp-preview"></p>
                     </div>
                     <div class="sal-actions">
                         <button type="button" class="sal-save" id="sp-save" onclick="saveSalaryPay()">儲存這個月</button>
                     </div>
                     </div>
                 </section>
-                <section class="card sal-fold" id="sp-chart-card">
-                    <button type="button" class="sal-fold-toggle" id="sp-chart-toggle" onclick="toggleSalaryFold('pay')" aria-expanded="false" aria-controls="sp-chart-body">
-                        <span class="sal-fold-copy">
-                            <span class="sal-fold-title">
-                                <span class="stat-label">發薪與實際賺到</span>
-                                <span class="sal-fold-chevron" aria-hidden="true"></span>
-                            </span>
-                            <span class="panel-sub">發薪領到含差旅報銷。實際賺到已扣掉自己先墊的錢。</span>
-                        </span>
-                        <ul class="sal-legend" aria-hidden="true">
-                            <li><i class="is-year"></i>發薪領到</li>
-                            <li><i class="is-ops"></i>實際賺到</li>
-                        </ul>
-                    </button>
-                    <div class="sal-fold-body" id="sp-chart-body" hidden>
-                        <p class="sal-chart-empty" id="sp-chart-empty">存下一個月之後，這裡會比較發薪領到和實際賺到。</p>
-                        <div class="sal-chart hidden" id="sp-chart-wrap"><canvas id="salary-pay-chart"></canvas></div>
-                    </div>
-                </section>
                 <section class="card hidden" id="sal-legacy">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">尚未併入月份的獎金</h3>
-                        <p class="panel-sub">這是以前按年記的年終和營運獎金。薪資表上的年終、營運、春節、績效請記在該月的薪水紀錄，記完可以清掉，避免看成兩筆。</p>
+                        <p class="panel-sub">舊年度年終／營運。記進月份後可清掉。</p>
                     </div>
                     <div id="sal-legacy-list"></div>
                 </section>
@@ -5853,7 +5852,6 @@
                                 <span class="stat-label">月份紀錄</span>
                                 <span class="sal-fold-chevron" aria-hidden="true"></span>
                             </span>
-                            <span class="panel-sub">跟上方年份連動。同一個月可以有薪水跟另外發的年終。</span>
                         </span>
                     </button>
                     <div class="sal-fold-body" id="sp-list-body" hidden>
@@ -5909,10 +5907,26 @@
                         </div>
                     </article>
                 </section>
+                <section class="card sal-fold" id="sr-chart-card">
+                    <button type="button" class="sal-fold-toggle" id="sr-chart-toggle" onclick="toggleSalaryFold('raise')" aria-expanded="false" aria-controls="sr-chart-body">
+                        <span class="sal-fold-copy">
+                            <span class="sal-fold-title">
+                                <span class="stat-label">月薪</span>
+                                <span class="sal-fold-chevron" aria-hidden="true"></span>
+                            </span>
+                        </span>
+                        <ul class="sal-legend" aria-hidden="true">
+                            <li><i class="is-base"></i>月薪</li>
+                        </ul>
+                    </button>
+                    <div class="sal-fold-body" id="sr-chart-body" hidden>
+                        <p class="sal-chart-empty" id="sr-chart-empty">尚無資料</p>
+                        <div class="sal-chart hidden" id="sr-chart-wrap"><canvas id="salary-raise-chart"></canvas></div>
+                    </div>
+                </section>
                 <section class="card entry-card" id="sr-form-card">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0" id="sr-form-title">新增調薪</h3>
-                        <p class="panel-sub">只記調整後的月薪。調了多少會跟上一次自動比較，不用再填固定薪資或績效基準。</p>
                     </div>
                     <div id="sr-form" oninput="refreshSalaryRaisePreview()" onchange="refreshSalaryRaisePreview()">
                         <div class="sal-slip-grid is-pair">
@@ -5933,34 +5947,15 @@
                             <div><span>調了多少</span><b id="sr-sum-diff">—</b></div>
                             <div class="is-real"><span>加薪幅度</span><b id="sr-sum-pct">—</b></div>
                         </div>
-                        <p class="sal-preview" id="sr-preview">填調整後月薪，會跟上一次比較調了多少。</p>
+                        <p class="sal-preview" id="sr-preview"></p>
                     </div>
                     <div class="sal-actions">
                         <button type="button" class="sal-save" id="sr-save" onclick="saveSalaryRaise()">儲存調薪</button>
                     </div>
                 </section>
-                <section class="card sal-fold" id="sr-chart-card">
-                    <button type="button" class="sal-fold-toggle" id="sr-chart-toggle" onclick="toggleSalaryFold('raise')" aria-expanded="false" aria-controls="sr-chart-body">
-                        <span class="sal-fold-copy">
-                            <span class="sal-fold-title">
-                                <span class="stat-label">月薪</span>
-                                <span class="sal-fold-chevron" aria-hidden="true"></span>
-                            </span>
-                            <span class="panel-sub">每次調薪後的月薪。明細和浮動淨值在薪水紀錄。</span>
-                        </span>
-                        <ul class="sal-legend" aria-hidden="true">
-                            <li><i class="is-base"></i>月薪</li>
-                        </ul>
-                    </button>
-                    <div class="sal-fold-body" id="sr-chart-body" hidden>
-                        <p class="sal-chart-empty" id="sr-chart-empty">存下第一筆調薪後，這裡會畫出月薪。</p>
-                        <div class="sal-chart hidden" id="sr-chart-wrap"><canvas id="salary-raise-chart"></canvas></div>
-                    </div>
-                </section>
                 <section class="card">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">調薪紀錄</h3>
-                        <p class="panel-sub">由新到舊。調薪＝這次月薪 − 上一次月薪，加薪幅度＝調薪 ÷ 這次月薪。</p>
                     </div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-raise">
@@ -5982,7 +5977,7 @@
         </div>
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
-                <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開各章，收合雜訊</p>
+                <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開設定</p>
                 <div class="settings-accordion">
                 <label class="setting-switch theme-switch">
                     <input type="checkbox" id="theme-toggle" checked onchange="saveAppearance()">
@@ -5999,7 +5994,7 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-3">從備份檔還原，或將股票、黃金與股價快取匯出至檔案（格式為 JSON）。副檔名須為 <code class="c-stock">.json</code>；若系統選不到檔案，請改選「所有檔案」，或展開下方「貼上文字」。</p>
+                        <p class="text-xs text-muted mb-3">匯入／匯出 JSON 備份。選不到檔案時可用下方貼上文字。</p>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
                             <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
@@ -6019,7 +6014,7 @@
                             </div>
                         </details>
                         <div class="mt-4 pt-4" style="border-top: 1px solid var(--line)">
-                            <p class="text-xs text-muted mb-3">清除後無法復原。建議先「備份全部」；管理密碼會保留。</p>
+                            <p class="text-xs text-muted mb-3">清除後無法復原。建議先備份；管理密碼會保留。</p>
                             <button type="button" onclick="openClearDataModal()" class="w-full btn-surface py-3 rounded-xl text-xs font-bold c-loss">清除全部資料</button>
                         </div>
                     </div>
@@ -6034,7 +6029,7 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-4">關閉後，該資產會從選單與總覽移除，也不能再登帳。原有紀錄會保留，重新打開就會回來。至少要留一項。</p>
+                        <p class="text-xs text-muted mb-4">關閉後從選單隱藏；紀錄會保留。至少留一項。</p>
                         <div class="space-y-3 text-xs">
                             <label class="setting-switch">
                                 <input type="checkbox" id="asset-stock" checked onchange="saveAssetEnabled(this)">
@@ -6061,7 +6056,7 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-4">決定各類資產是否計入首頁「總覽」的總資產現值，以及總成本／總報酬率。開關為綠色＝已啟用。</p>
+                        <p class="text-xs text-muted mb-4">決定是否計入總覽現值與報酬率。</p>
                         <div class="space-y-3 text-xs">
                             <div id="inc-block-stock" class="rounded-xl border p-3 space-y-2" style="border-color: var(--line); background: var(--paper)">
                                 <div class="font-bold c-stock mb-1">股票</div>
@@ -6112,7 +6107,7 @@
                                 <span id="privacy-status-pill" class="privacy-status-pill is-on">數值已隱藏</span>
                             </div>
                         </div>
-                        <p class="text-xs text-muted mb-3">隱藏後金額以 **** 顯示；要顯示需輸入管理密碼。</p>
+                        <p class="text-xs text-muted mb-3">隱藏後顯示 ****，要看需輸入密碼。</p>
                         <button type="button" id="privacy-btn" onclick="togglePrivacy()" class="w-full btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">顯示數值</button>
                     </div>
                 </details>
@@ -6126,7 +6121,7 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-3">兩項合計建議為 100；用於與現況對比。</p>
+                        <p class="text-xs text-muted mb-3">合計建議 100%。</p>
                         <div class="grid grid-cols-2 gap-3">
                             <div id="alloc-wrap-stock" class="flex flex-col gap-1"><label class="stat-label text-[10px]">股票</label><input type="number" id="alloc-stock" min="0" max="100" step="1"></div>
                             <div id="alloc-wrap-gold" class="flex flex-col gap-1"><label class="stat-label text-[10px]">黃金</label><input type="number" id="alloc-gold" min="0" max="100" step="1"></div>
@@ -6144,7 +6139,7 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-3">用於解除數值遮罩；修改後請記住新密碼。</p>
+                        <p class="text-xs text-muted mb-3">修改後請記住新密碼。</p>
                         <div class="space-y-3">
                             <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">目前密碼</label><input type="password" id="pwd-current" class="w-full" placeholder="目前密碼" autocomplete="current-password"></div>
                             <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">新密碼</label><input type="password" id="pwd-new" class="w-full" placeholder="新密碼" autocomplete="new-password"></div>
@@ -6193,7 +6188,7 @@
                 <div id="es-stock-lots-list"></div>
                 <p id="es-stock-lots-sum" class="lot-sum"></p>
             </div>
-            <p class="text-[10px] text-muted mt-3">再投入的配發股利只填一次。整股、零股按＋分開，成本加總後比股利多出的部分計入口袋本金。</p>
+            <p class="text-[10px] text-muted mt-3">整股／零股可按＋分開。</p>
             <div class="flex gap-3 mt-5">
                 <button type="button" onclick="saveStockEditModal()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">儲存修改</button>
                 <button type="button" onclick="closeStockEditModal()" class="btn-surface px-8 rounded-xl font-bold">取消</button>
@@ -6204,7 +6199,7 @@
     <div id="privacy-modal" class="fixed inset-0 z-[101] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" onclick="if(event.target===this)closePrivacyPasswordModal()">
         <div class="card max-w-sm w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
             <h2 id="privacy-modal-title" class="stat-label mb-2">解除數值遮罩</h2>
-            <p class="text-sm text-muted mb-4">請輸入管理密碼（輸入內容將以密碼欄位隱藏）</p>
+            <p class="text-sm text-muted mb-4">請輸入管理密碼</p>
             <input type="password" id="privacy-password-input" class="w-full mb-4" placeholder="管理密碼" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPrivacyPassword();}">
             <div class="flex gap-3">
                 <button type="button" onclick="closePrivacyPasswordModal()" class="flex-1 btn-ghost py-3 rounded-xl font-bold text-sm">取消</button>
@@ -6229,7 +6224,7 @@
     <div id="clear-data-modal" class="fixed inset-0 z-[103] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="clear-data-modal-title" onclick="if(event.target===this)closeClearDataModal()">
         <div class="card max-w-sm w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
             <h2 id="clear-data-modal-title" class="stat-label mb-2 c-loss">清除全部資料</h2>
-            <p class="text-sm text-muted mb-4">將刪除持倉、賣出紀錄、股價快取與相關設定。請輸入管理密碼以確認（此操作無法復原）。</p>
+            <p class="text-sm text-muted mb-4">將刪除持倉與相關設定，無法復原。請輸入管理密碼確認。</p>
             <input type="password" id="clear-data-password-input" class="w-full mb-4" placeholder="管理密碼" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitClearDataPassword();}">
             <div class="flex gap-3">
                 <button type="button" onclick="closeClearDataModal()" class="flex-1 btn-ghost py-3 rounded-xl font-bold text-sm">取消</button>
@@ -6261,8 +6256,8 @@
                 'btn.settings': '設定',
                 'btn.close': '關閉',
                 'chart.trend': '資產成長趨勢',
-                'chart.hintReadout': '將游標移到圖表上，即可檢視當日淨值、投入與漲跌；點圖例可開關系列。',
-                'chart.hintCross': '十字線跟隨游標 · 點擊圖例切換系列顯示',
+                'chart.hintReadout': '移到圖上可看當日數據',
+                'chart.hintCross': '點圖例可開關系列',
                 'chart.alloc': '資產配置',
                 'chart.allocVs': '實際 vs 目標',
                 'chart.net': '淨值',
@@ -6297,11 +6292,11 @@
                 'empty.sell': '尚無賣出紀錄',
                 'empty.alloc': '尚無計入資產 — 登錄持倉或調整「總覽計入設定」後即可顯示配置',
                 'empty.price': '尚無快取股價',
-                'empty.div': '選擇代號後按「查詢股利」載入年表。',
+                'empty.div': '選擇代號後查詢股利。',
                 'on': '開',
                 'off': '關',
                 'settings.title': '系統設定',
-                'settings.hint': '點標題展開各章，收合雜訊',
+                'settings.hint': '點標題展開設定',
                 'data.title': '資料管理',
                 'data.desc': '匯入、匯出、清除資料',
                 'inc.title': '總覽計入設定',
@@ -7599,7 +7594,7 @@
             const divEmpty = document.getElementById('div-empty');
             if (divEmpty) {
                 divEmpty.classList.remove('hidden');
-                divEmpty.textContent = '選擇代號後按「查詢股利」載入年表。';
+                divEmpty.textContent = '選擇代號後查詢股利。';
             }
             const divHist = document.getElementById('div-history-list');
             if (divHist) divHist.innerHTML = '';
@@ -7608,7 +7603,7 @@
             const divExpectEmpty = document.getElementById('div-expect-empty');
             if (divExpectEmpty) {
                 divExpectEmpty.classList.remove('hidden');
-                divExpectEmpty.textContent = '按「計算當期股息」後，會依持倉自動估算各標的可領金額。';
+                divExpectEmpty.textContent = '按「計算當期股息」後顯示估算。';
             }
             refreshCodeSelects({ market: '', stock: '', sell: '', es: '', div: '' });
             syncIncludeToUI();
@@ -8170,7 +8165,7 @@
         function resetTrendReadout() {
             const el = document.getElementById('trend-readout');
             if (!el) return;
-            el.innerHTML = '<div class="chart-readout-hint" id="trend-readout-hint">將游標移到圖上，可看當天的本金、現值與收益。</div>';
+            el.innerHTML = '<div class="chart-readout-hint" id="trend-readout-hint">移到圖上可看當日數據</div>';
         }
         function updateTrendReadout(chart, dataIndex) {
             const el = document.getElementById('trend-readout');
@@ -8525,11 +8520,7 @@
                 eachBtn.setAttribute('aria-pressed', detailOn ? 'true' : 'false');
             }
             const sub = document.getElementById('alloc-sub');
-            if (sub) {
-                sub.textContent = detailOn
-                    ? '各股占淨值，加總就是股票占比'
-                    : '點區塊看明細，點股票可看各股占比';
-            }
+            if (sub) sub.textContent = '';
             const vs = document.getElementById('alloc-vs-label');
             if (vs) vs.classList.toggle('hidden', !!detailOn);
             const panel = document.querySelector('#view-overview .alloc-panel');
@@ -8606,11 +8597,7 @@
             if (readout) readout.classList.toggle('hidden', !!each);
             if (minis) minis.classList.toggle('hidden', !each);
             if (card) card.classList.toggle('is-minis', !!each);
-            if (sub) {
-                sub.textContent = each
-                    ? '每個標的一張圖，各自看本金與現值'
-                    : '所有投資的本金與目前現值，兩線差距就是收益';
-            }
+            if (sub) sub.textContent = '';
         }
         function trendMoneyText(n) {
             if (isPrivacyMode) return '****';
@@ -11241,14 +11228,11 @@
             const preview = document.getElementById('sp-preview');
             if (!preview) return;
             if (empty) {
-                preview.textContent = '照薪資表填完後，這裡會分開顯示發薪領到和實際賺到。';
+                preview.textContent = '';
                 return;
             }
-            let text = '應發 ' + salaryMoneyText(gross) + ' − 應扣 ' + salaryMoneyText(deduct) + ' ＝ 發薪領到 ' + salaryMoneyText(paid) + '。';
-            if (advance) text += '減去先墊 ' + salaryMoneyText(advance) + '，實際賺到 ' + salaryMoneyText(earned) + '。';
-            else text += '這月沒有先墊，實際賺到和發薪領到一樣。';
-            const travel = salaryOptNum(rec.travel) || 0;
-            if (advance > travel && travel > 0) text += '先墊比這個月的差旅費多；若是下個月才報銷，可以維持這樣。';
+            let text = '發薪領到 ' + salaryMoneyText(paid);
+            if (advance) text += ' · 先墊 ' + salaryMoneyText(advance) + ' · 實際賺到 ' + salaryMoneyText(earned);
             preview.textContent = text;
         }
         function refreshSalaryRaisePreview() {
@@ -11264,12 +11248,11 @@
             const preview = document.getElementById('sr-preview');
             if (!preview) return;
             if (pkg == null) {
-                preview.textContent = '填調整後月薪，會跟上一次比較調了多少。';
+                preview.textContent = '';
                 return;
             }
-            let text = '調整後月薪 ' + salaryMoneyText(pkg) + '。';
-            if (diff == null) text += '這是目前最早的一筆。';
-            else text += '相對於 ' + salaryMonthText(prev.year, prev.month || 1) + ' 的 ' + salaryMoneyText(prevPkg) + '，調了 ' + salarySignedText(diff) + '，幅度 ' + fmtSalaryPct(pct) + '。';
+            let text = '月薪 ' + salaryMoneyText(pkg);
+            if (diff != null) text += ' · 相對 ' + salaryMonthText(prev.year, prev.month || 1) + ' ' + salarySignedText(diff) + '（' + fmtSalaryPct(pct) + '）';
             preview.textContent = text;
         }
         function salaryPrefillPay(force) {
@@ -11278,11 +11261,11 @@
             const hint = document.getElementById('sp-raise-hint');
             const raise = (year && month) ? salaryRaiseAt(year, month) : null;
             if (!raise) {
-                if (hint) hint.textContent = '這個月還沒有調薪紀錄。年終跟薪水同一張就選薪水並填年終獎金；另外發的選年終，月份可以一樣。';
+                if (hint) hint.textContent = '年終另發時，選年終並用同一個月份。';
                 if (force) refreshSalaryPayPreview();
                 return;
             }
-            if (hint) hint.textContent = salaryMonthText(raise.year, raise.month || 1) + ' 起月薪 ' + salaryMoneyText(salaryPackage(raise)) + '。年終跟薪水同一張就選薪水並填年終獎金；另外發的選年終，月份可以一樣。';
+            if (hint) hint.textContent = salaryMonthText(raise.year, raise.month || 1) + ' 起月薪 ' + salaryMoneyText(salaryPackage(raise)) + '。';
             if (force) refreshSalaryPayPreview();
         }
         function onSalaryPayWhen() {
@@ -11396,7 +11379,7 @@
             if (wasEdit) {
                 alert('已更新 ' + when + '。' + travelNote + '表單已淨空。');
             } else {
-                alert('已儲存 ' + when + '。' + travelNote + (kind === 'pay' ? '若年終是另外發的，再新增一筆、選年終、月份選同一個。' : '表單已改成下一個月。'));
+                alert('已儲存 ' + when + '。' + travelNote);
             }
         }
         function editSalaryPay(id) {
@@ -11784,8 +11767,6 @@
                 sel.disabled = !pays.length;
                 if (typeof syncCodePicker === 'function') syncCodePicker(sel);
             });
-            const note = document.getElementById('sp-scope-note');
-            if (note) note.textContent = '跟月份紀錄連動';
             return scope;
         }
         function setSalaryPayScope(value) {
@@ -12142,12 +12123,12 @@
                 btn.classList.toggle('is-on', btn.getAttribute('data-view') === t);
             });
             const titles = {
-                overview: ['總覽', '圖表與持倉摘要'],
-                backtest: ['回測', '歷史最高獲利與當日相比'],
-                salary: ['薪資', '薪水紀錄與調薪'],
-                stock: ['股票', '持倉、賣出、彙總與股利'],
-                gold: ['黃金', '持倉與已實現損益'],
-                settings: ['設定', '系統與資料設定']
+                overview: ['總覽', ''],
+                backtest: ['回測', ''],
+                salary: ['薪資', ''],
+                stock: ['股票', ''],
+                gold: ['黃金', ''],
+                settings: ['設定', '']
             };
             const pair = titles[t] || ['資產管理', ''];
             const titleEl = document.getElementById('page-title');
@@ -12719,7 +12700,7 @@
                 const empty = document.getElementById('div-expect-empty');
                 if (empty) {
                     empty.classList.remove('hidden');
-                    empty.textContent = '尚無快取股利資料，請按「計算當期股息」自動抓取持倉標的。';
+                    empty.textContent = '尚無股利快取，請先計算當期股息。';
                 }
             }
         }
