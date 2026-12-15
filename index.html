@@ -10748,8 +10748,7 @@
             ['otherDeduct', '其他扣款'],
             ['pensionSelf', '勞退自提'],
             ['iso', '防疫隔離'],
-            ['care', '防疫照顧假'],
-            ['pensionCo', '中心提撥勞退']
+            ['care', '防疫照顧假']
         ];
         const SAL_STRUCT_KEYS = SAL_STRUCT.map(row => row[0]);
         const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth'];
@@ -10865,7 +10864,7 @@
             return vals.reduce((a, b) => a + b, 0);
         }
         function salaryPayTouched(rec) {
-            const keys = SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS, ['perfNet', 'perfManual', 'advance', 'pensionCo']);
+            const keys = SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS, ['perfNet', 'perfManual', 'advance']);
             return keys.some(key => salaryOptNum(rec && rec[key]) != null);
         }
         function salaryPrevRaise(year, month, selfId) {
@@ -11060,8 +11059,7 @@
                 month: salaryFormMonth('sp-month'),
                 perfNet: salaryRead('sp-perfNet'),
                 perfManual: salaryRead('sp-perfManual'),
-                advance: salaryRead('sp-advance'),
-                pensionCo: salaryRead('sp-pensionCo')
+                advance: salaryRead('sp-advance')
             };
             SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS).forEach(key => {
                 rec[key] = salaryRead('sp-' + key);
@@ -11074,7 +11072,6 @@
             salaryWrite('sp-perfNet', salaryOptNum(src.perfNet));
             salaryWrite('sp-perfManual', salaryOptNum(src.perfManual));
             salaryWrite('sp-advance', salaryOptNum(src.advance));
-            salaryWrite('sp-pensionCo', salaryOptNum(src.pensionCo));
             const more = document.getElementById('sp-more');
             if (more) {
                 const keys = SAL_MORE_EARN.map(row => row[0]).concat(SAL_MORE_DEDUCT.map(row => row[0]));
@@ -11235,7 +11232,7 @@
                 salarySync(yEl);
                 salarySync(mEl);
             }
-            const clearKeys = ['perfNet', 'perfManual', 'advance', 'pensionCo'].concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS.filter(key => !SAL_KEEP_DEDUCT[key]));
+            const clearKeys = ['perfNet', 'perfManual', 'advance'].concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS.filter(key => !SAL_KEEP_DEDUCT[key]));
             clearKeys.forEach(key => salaryWrite('sp-' + key, null));
             onSalaryPayWhen();
             const hint = document.getElementById('sp-raise-hint');
@@ -11268,7 +11265,6 @@
             row.perfNet = rec.perfNet;
             row.perfManual = rec.perfManual;
             row.advance = rec.advance;
-            row.pensionCo = rec.pensionCo;
             salaryPayChartSig = '';
             saveSalaryStore();
             renderSalary();
