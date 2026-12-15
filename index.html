@@ -1756,7 +1756,7 @@
         }
         #view-salary .sal-legacy-row .sal-lock-btn { margin-left: auto; }
         #view-salary .sal-table.is-pay { min-width: 860px; }
-        #view-salary .sal-table.is-raise { min-width: 680px; }
+        #view-salary .sal-table.is-raise { min-width: 520px; }
         @media (max-width: 860px) {
             #view-salary .sal-slip-grid,
             #view-salary .sal-slip-grid.is-pair,
@@ -5692,7 +5692,7 @@
                                 <select id="sp-month" onchange="onSalaryPayWhen()"></select>
                             </label>
                         </div>
-                        <p class="sal-hint" id="sp-raise-hint">選了年月之後，可以帶入當時的調薪。</p>
+                        <p class="sal-hint" id="sp-raise-hint">選了年月之後，這裡會顯示當時的月薪。明細仍照薪資表填。</p>
                         <p class="sal-kicker">固定項目</p>
                         <div class="sal-slip-grid" id="sp-struct"></div>
                         <p class="sal-kicker">績效</p>
@@ -5721,7 +5721,6 @@
                         <p class="sal-preview" id="sp-preview">照薪資表填完後，這裡會分開顯示發薪領到和實際賺到。</p>
                     </div>
                     <div class="sal-actions">
-                        <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="salaryPrefillPay(true)">帶入當時調薪</button>
                         <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="clearSalaryPayForm()">清空</button>
                         <button type="button" class="sal-save" id="sp-save" onclick="saveSalaryPay()">儲存這個月</button>
                     </div>
@@ -5776,9 +5775,9 @@
                 <section class="ov-kpis sal-kpis" aria-label="調薪摘要">
                     <article class="kpi-card">
                         <div class="kpi-copy">
-                            <div class="kpi-k" title="固定薪資、伙食、加給與績效基準合計">目前月薪</div>
+                            <div class="kpi-k" title="最近一次調薪後的月薪">目前月薪</div>
                             <div id="sr-kpi-pack" class="kpi-v">--</div>
-                            <div class="kpi-s" id="sr-kpi-pack-sub">淨值以 1 計算</div>
+                            <div class="kpi-s" id="sr-kpi-pack-sub">最近一次調薪後</div>
                         </div>
                     </article>
                     <article class="kpi-card">
@@ -5806,7 +5805,7 @@
                 <section class="card entry-card" id="sr-form-card">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0" id="sr-form-title">新增調薪</h3>
-                        <p class="panel-sub">這裡記淨值為 1 時的固定薪資和績效基準。每個月實際淨值改在薪水紀錄填，已存的月份不會跟著改。</p>
+                        <p class="panel-sub">只記調整後的月薪。調了多少會跟上一次自動比較，不用再填固定薪資或績效基準。</p>
                     </div>
                     <div id="sr-form" oninput="refreshSalaryRaisePreview()" onchange="refreshSalaryRaisePreview()">
                         <div class="sal-slip-grid is-pair">
@@ -5817,17 +5816,17 @@
                                 <select id="sr-month" onchange="refreshSalaryRaisePreview()"></select>
                             </label>
                         </div>
-                        <p class="sal-kicker">固定項目</p>
-                        <div class="sal-slip-grid" id="sr-struct"></div>
-                        <p class="sal-kicker">尚未拆項時</p>
-                        <p class="sal-hint">以前只記一個月薪時填這裡。上面有填任何固定項目，就改以那些合計，這格不再計入。</p>
-                        <div class="sal-slip-grid is-pair" id="sr-base-host"></div>
+                        <div class="sal-slip-grid is-pair">
+                            <label class="sal-field">調整後月薪
+                                <input id="sr-base" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="調薪後的月薪">
+                            </label>
+                        </div>
                         <div class="sal-sum is-raise" aria-live="polite">
-                            <div><span>月薪（淨值 1）</span><b id="sr-sum-pack">—</b></div>
-                            <div><span>調薪</span><b id="sr-sum-diff">—</b></div>
+                            <div><span>調整後月薪</span><b id="sr-sum-pack">—</b></div>
+                            <div><span>調了多少</span><b id="sr-sum-diff">—</b></div>
                             <div class="is-real"><span>加薪幅度</span><b id="sr-sum-pct">—</b></div>
                         </div>
-                        <p class="sal-preview" id="sr-preview">填固定薪資或績效基準後，會算出淨值為 1 的月薪，並跟上一次調薪比較。</p>
+                        <p class="sal-preview" id="sr-preview">填調整後月薪，會跟上一次比較調了多少。</p>
                     </div>
                     <div class="sal-actions">
                         <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="clearSalaryRaiseForm()">清空</button>
@@ -5838,7 +5837,7 @@
                     <div class="sal-head sal-chart-head">
                         <div>
                             <h3 class="stat-label mb-0">月薪</h3>
-                            <p class="panel-sub">淨值為 1 的固定項目合計。浮動的績效淨值不在這張圖。</p>
+                            <p class="panel-sub">每次調薪後的月薪。明細和浮動淨值在薪水紀錄。</p>
                         </div>
                         <ul class="sal-legend" aria-hidden="true">
                             <li><i class="is-base"></i>月薪</li>
@@ -5858,9 +5857,7 @@
                                 <tr>
                                     <th>生效</th>
                                     <th>月薪</th>
-                                    <th>固定薪資</th>
-                                    <th>績效基準</th>
-                                    <th>調薪</th>
+                                    <th>調了多少</th>
                                     <th>幅度</th>
                                     <th></th>
                                 </tr>
@@ -10754,9 +10751,6 @@
             ['care', '防疫照顧假'],
             ['pensionCo', '中心提撥勞退']
         ];
-        const SAL_BASE_FIELDS = [
-            ['base', '未拆項月薪', '還沒拆項才填']
-        ];
         const SAL_STRUCT_KEYS = SAL_STRUCT.map(row => row[0]);
         const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth'];
         const SAL_DEDUCT_KEYS = ['tax', 'backDeduct', 'labor', 'health', 'vaccine', 'lunch', 'personal', 'sick', 'bonusTax', 'otherDeduct', 'pensionSelf', 'iso', 'care'];
@@ -10974,8 +10968,6 @@
             salaryMountFields('sp-deduct', 'sp', SAL_DEDUCT_FIELDS);
             salaryMountFields('sp-more-earn', 'sp', SAL_MORE_EARN);
             salaryMountFields('sp-more-deduct', 'sp', SAL_MORE_DEDUCT);
-            salaryMountFields('sr-struct', 'sr', SAL_STRUCT);
-            salaryMountFields('sr-base-host', 'sr', SAL_BASE_FIELDS);
         }
         function ensureSalaryMonthSelect(id) {
             const sel = document.getElementById(id);
@@ -11093,19 +11085,15 @@
             }
         }
         function salaryRaiseFromForm() {
-            const rec = {
+            return {
                 id: salaryRaiseEditId,
                 year: salaryFormYear('sr-year'),
                 month: salaryFormMonth('sr-month'),
                 base: salaryRead('sr-base')
             };
-            SAL_STRUCT_KEYS.forEach(key => { rec[key] = salaryRead('sr-' + key); });
-            return rec;
         }
         function salaryWriteRaiseForm(rec) {
-            const src = rec || {};
-            SAL_STRUCT_KEYS.forEach(key => salaryWrite('sr-' + key, salaryOptNum(src[key])));
-            salaryWrite('sr-base', salaryOptNum(src.base));
+            salaryWrite('sr-base', rec ? salaryPackage(rec) : null);
         }
         function refreshSalaryPayPreview() {
             const rec = salaryReadPayForm();
@@ -11154,8 +11142,7 @@
         }
         function refreshSalaryRaisePreview() {
             const rec = salaryRaiseFromForm();
-            const split = salaryHasSplit(rec);
-            const pkg = (rec.year && (split || salaryOptNum(rec.base) != null)) ? salaryPackage(rec) : null;
+            const pkg = (rec.year && salaryOptNum(rec.base) != null) ? salaryOptNum(rec.base) : null;
             const prev = (rec.year && rec.month) ? salaryPrevRaise(rec.year, rec.month, salaryRaiseEditId) : null;
             const prevPkg = prev ? salaryPackage(prev) : null;
             const diff = (pkg != null && prevPkg != null) ? pkg - prevPkg : null;
@@ -11166,13 +11153,12 @@
             const preview = document.getElementById('sr-preview');
             if (!preview) return;
             if (pkg == null) {
-                preview.textContent = '填固定薪資或績效基準後，會算出淨值為 1 的月薪，並跟上一次調薪比較。';
+                preview.textContent = '填調整後月薪，會跟上一次比較調了多少。';
                 return;
             }
-            let text = '淨值為 1 的月薪 ' + salaryMoneyText(pkg) + '。';
-            if (split && salaryOptNum(rec.base) != null) text += '已填固定項目，未拆項月薪不會計入。';
+            let text = '調整後月薪 ' + salaryMoneyText(pkg) + '。';
             if (diff == null) text += '這是目前最早的一筆。';
-            else text += '相對於 ' + salaryMonthText(prev.year, prev.month || 1) + ' 的 ' + salaryMoneyText(prevPkg) + '，調薪 ' + salarySignedText(diff) + '，幅度 ' + fmtSalaryPct(pct) + '。';
+            else text += '相對於 ' + salaryMonthText(prev.year, prev.month || 1) + ' 的 ' + salaryMoneyText(prevPkg) + '，調了 ' + salarySignedText(diff) + '，幅度 ' + fmtSalaryPct(pct) + '。';
             preview.textContent = text;
         }
         function salaryPrefillPay(force) {
@@ -11181,18 +11167,12 @@
             const hint = document.getElementById('sp-raise-hint');
             const raise = (year && month) ? salaryRaiseAt(year, month) : null;
             if (!raise) {
-                if (hint) hint.textContent = '這個月還沒有調薪紀錄，固定項目請照薪資表填。';
+                if (hint) hint.textContent = '這個月還沒有調薪紀錄。明細請照薪資表填。';
                 if (force) refreshSalaryPayPreview();
                 return;
             }
-            if (!salaryHasSplit(raise)) {
-                if (hint) hint.textContent = salaryMonthText(raise.year, raise.month || 1) + ' 的調薪還沒拆開（月薪 ' + salaryMoneyText(salaryPackage(raise)) + '）。固定薪資和績效基準請照薪資表填。';
-                if (force) refreshSalaryPayPreview();
-                return;
-            }
-            if (force || !salaryPayEditId) SAL_STRUCT_KEYS.forEach(key => salaryWrite('sp-' + key, salaryOptNum(raise[key])));
-            if (hint) hint.textContent = '已帶入 ' + salaryMonthText(raise.year, raise.month || 1) + ' 的固定項目。這個月薪資表若不同，直接改。';
-            refreshSalaryPayPreview();
+            if (hint) hint.textContent = salaryMonthText(raise.year, raise.month || 1) + ' 起月薪 ' + salaryMoneyText(salaryPackage(raise)) + '。這個月的明細請照薪資表填。';
+            if (force) refreshSalaryPayPreview();
         }
         function onSalaryPayWhen() {
             if (salaryPayEditId) refreshSalaryPayPreview();
@@ -11339,9 +11319,8 @@
                 alert('請選擇生效年月。');
                 return;
             }
-            const split = salaryHasSplit(rec);
-            if (!split && salaryOptNum(rec.base) == null) {
-                alert('請填固定薪資、績效基準，或未拆項月薪。');
+            if (salaryOptNum(rec.base) == null) {
+                alert('請填調整後的月薪。');
                 return;
             }
             const dup = salaryRaises.find(r => salaryYmOf(r) === rec.year * 100 + rec.month && String(r.id) !== String(salaryRaiseEditId || ''));
@@ -11356,9 +11335,8 @@
             }
             row.year = rec.year;
             row.month = rec.month;
-            SAL_STRUCT_KEYS.forEach(key => { row[key] = rec[key]; });
-            row.base = split ? null : salaryOptNum(rec.base);
-            if (split) salaryWrite('sr-base', null);
+            SAL_STRUCT_KEYS.forEach(key => { row[key] = null; });
+            row.base = salaryOptNum(rec.base);
             salaryRaiseEditId = String(row.id);
             const title = document.getElementById('sr-form-title');
             if (title) title.textContent = '編輯 ' + salaryMonthText(row.year, row.month);
@@ -11667,7 +11645,7 @@
             setText('sr-kpi-pct', pct == null ? '--' : fmtSalaryPct(pct));
             setText('sr-kpi-when', salaryMonthText(latest.year, latest.month || 1));
             const packSub = document.getElementById('sr-kpi-pack-sub');
-            if (packSub) packSub.textContent = salaryHasSplit(latest) ? '固定項目合計，淨值以 1 計算' : '尚未拆成固定薪資和績效基準';
+            if (packSub) packSub.textContent = '最近一次調薪後的月薪';
             const diffSub = document.getElementById('sr-kpi-diff-sub');
             if (diffSub) diffSub.textContent = prev ? ('相對於 ' + salaryMonthText(prev.year, prev.month || 1)) : '尚無上一筆';
             const pctSub = document.getElementById('sr-kpi-pct-sub');
@@ -11721,7 +11699,7 @@
             const body = document.getElementById('sr-list');
             if (!body) return;
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="7" class="text-center text-faint" style="text-align:center">還沒有調薪。上方填生效月份和固定薪資。</td></tr>';
+                body.innerHTML = '<tr><td colspan="5" class="text-center text-faint" style="text-align:center">還沒有調薪。上方填生效月份和調整後月薪。</td></tr>';
                 return;
             }
             let html = '';
@@ -11736,9 +11714,7 @@
                 html += '<tr>'
                     + '<td class="sal-year-cell"><b>' + salaryMonthText(rec.year, rec.month || 1) + '</b><span class="sal-ce">' + (parseInt(rec.year, 10) + 1911) + '</span></td>'
                     + '<td>' + fmtSalaryMoney(pkg) + '</td>'
-                    + '<td>' + fmtSalaryMoney(salaryOptNum(rec.fixed)) + '</td>'
-                    + '<td>' + fmtSalaryMoney(salaryOptNum(rec.perfBase)) + '</td>'
-                    + '<td class="' + salaryDeltaCls(diff) + '">' + (diff == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(diff)) + '</td>'
+                    + '<td class="' + salaryDeltaCls(diff) + '">' + (diff == null ? '<span class="text-faint">—</span>' : salarySignedText(diff)) + '</td>'
                     + '<td class="' + salaryDeltaCls(pct) + '">' + fmtSalaryPct(pct) + '</td>'
                     + '<td><div class="sal-ops"><button type="button" onclick="editSalaryRaise(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalaryRaise(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
                     + '</tr>';
