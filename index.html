@@ -347,6 +347,15 @@
         input::placeholder {
             text-align: center;
         }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
         select {
             text-align: center;
             text-align-last: center;
@@ -7521,6 +7530,21 @@
             closeSettingsModal();
             alert(t('alert.cleared'));
         }
+        document.addEventListener('wheel', (e) => {
+            const el = e.target && e.target.closest && e.target.closest('input[type="number"]');
+            if (!el) return;
+            e.preventDefault();
+            let node = el.parentElement;
+            while (node && node !== document.body) {
+                const style = getComputedStyle(node);
+                if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+                    node.scrollBy(0, e.deltaY);
+                    return;
+                }
+                node = node.parentElement;
+            }
+            window.scrollBy(0, e.deltaY);
+        }, { passive: false, capture: true });
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
             const divAlertM = document.getElementById('div-alert-modal');
