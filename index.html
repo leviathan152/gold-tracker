@@ -5727,7 +5727,6 @@
                         <p class="sal-preview" id="sp-preview">照薪資表填完後，這裡會分開顯示發薪領到和實際賺到。</p>
                     </div>
                     <div class="sal-actions">
-                        <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="clearSalaryPayForm()">清空</button>
                         <button type="button" class="sal-save" id="sp-save" onclick="saveSalaryPay()">儲存這個月</button>
                     </div>
                 </section>
@@ -5835,7 +5834,6 @@
                         <p class="sal-preview" id="sr-preview">填調整後月薪，會跟上一次比較調了多少。</p>
                     </div>
                     <div class="sal-actions">
-                        <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="clearSalaryRaiseForm()">清空</button>
                         <button type="button" class="sal-save" id="sr-save" onclick="saveSalaryRaise()">儲存調薪</button>
                     </div>
                 </section>
@@ -11339,17 +11337,14 @@
             row.month = rec.month;
             SAL_STRUCT_KEYS.forEach(key => { row[key] = null; });
             row.base = salaryOptNum(rec.base);
-            salaryRaiseEditId = String(row.id);
-            const title = document.getElementById('sr-form-title');
-            if (title) title.textContent = '編輯 ' + salaryMonthText(row.year, row.month);
-            const btn = document.getElementById('sr-save');
-            if (btn) btn.textContent = '更新調薪';
+            const savedLabel = salaryMonthText(row.year, row.month);
+            const savedBase = row.base;
             salaryRaiseChartSig = '';
             salaryPayChartSig = '';
             saveSalaryStore();
+            clearSalaryRaiseForm();
             renderSalary();
-            refreshSalaryRaisePreview();
-            alert((wasEdit ? '已更新 ' : '已儲存 ') + salaryMonthText(row.year, row.month) + ' 的調薪，月薪 ' + salaryMoneyText(row.base) + '。');
+            alert((wasEdit ? '已更新 ' : '已儲存 ') + savedLabel + ' 的調薪，月薪 ' + salaryMoneyText(savedBase) + '。');
         }
         function editSalaryRaise(id) {
             const rec = salaryById(salaryRaises, id);
