@@ -1755,7 +1755,7 @@
             font-size: 0.78rem;
         }
         #view-salary .sal-legacy-row .sal-lock-btn { margin-left: auto; }
-        #view-salary .sal-table.is-pay { min-width: 860px; }
+        #view-salary .sal-table.is-pay { min-width: 940px; }
         #view-salary .sal-table.is-raise { min-width: 520px; }
         @media (max-width: 860px) {
             #view-salary .sal-slip-grid,
@@ -5703,7 +5703,7 @@
                         <div class="sal-slip-grid" id="sp-extra"></div>
                         <p class="sal-kicker">差旅</p>
                         <p class="sal-hint">差旅費照薪資表填，會計入發薪領到。車票、住宿、油料、停車這些自己先出的填在先墊；隨費這種真正多拿的不要填進先墊。實際賺到＝發薪領到 − 先墊。</p>
-                        <div class="sal-slip-grid is-pair" id="sp-travel"></div>
+                        <div class="sal-slip-grid is-pair" id="sp-travel-fields"></div>
                         <p class="sal-kicker">扣款</p>
                         <div class="sal-slip-grid" id="sp-deduct"></div>
                         <details class="sal-more" id="sp-more">
@@ -5760,6 +5760,7 @@
                                     <th>應發</th>
                                     <th>應扣</th>
                                     <th>發薪領到</th>
+                                    <th>差旅</th>
                                     <th>先墊</th>
                                     <th>實際賺到</th>
                                     <th>獎金</th>
@@ -10963,7 +10964,7 @@
             salaryMountFields('sp-struct', 'sp', SAL_STRUCT);
             salaryMountFields('sp-perf', 'sp', SAL_PERF_FIELDS);
             salaryMountFields('sp-extra', 'sp', SAL_EXTRA_FIELDS);
-            salaryMountFields('sp-travel', 'sp', SAL_TRAVEL_FIELDS);
+            salaryMountFields('sp-travel-fields', 'sp', SAL_TRAVEL_FIELDS);
             salaryMountFields('sp-deduct', 'sp', SAL_DEDUCT_FIELDS);
             salaryMountFields('sp-more-earn', 'sp', SAL_MORE_EARN);
             salaryMountFields('sp-more-deduct', 'sp', SAL_MORE_DEDUCT);
@@ -11268,15 +11269,20 @@
             salaryPayChartSig = '';
             saveSalaryStore();
             renderSalary();
+            const when = salaryMonthText(row.year, row.month);
+            const travel = salaryOptNum(row.travel);
+            const travelNote = (travel != null && travel !== 0) ? '差旅費 ' + salaryMoneyText(travel) + ' 已記入。' : '';
             if (wasEdit) {
                 salaryPayEditId = String(row.id);
                 const title = document.getElementById('sp-form-title');
-                if (title) title.textContent = '編輯 ' + salaryMonthText(row.year, row.month);
+                if (title) title.textContent = '編輯 ' + when;
                 const btn = document.getElementById('sp-save');
                 if (btn) btn.textContent = '更新這個月';
                 refreshSalaryPayPreview();
+                alert('已更新 ' + when + '。' + travelNote);
             } else {
                 salaryAfterPaySave(rec.year, rec.month);
+                alert('已儲存 ' + when + '。' + travelNote + '表單已改成下一個月，差旅費欄位清空是正常的，這個月的數字在下方月份紀錄。');
             }
         }
         function editSalaryPay(id) {
@@ -11324,6 +11330,7 @@
                 alert('這個月已經有一筆調薪，請改原本那一筆。');
                 return;
             }
+            const wasEdit = !!salaryRaiseEditId;
             let row = salaryRaiseEditId ? salaryById(salaryRaises, salaryRaiseEditId) : null;
             if (!row) {
                 row = { id: 'raise-' + Date.now().toString(36), yearBonus: null, opsBonus: null };
@@ -11343,6 +11350,7 @@
             saveSalaryStore();
             renderSalary();
             refreshSalaryRaisePreview();
+            alert((wasEdit ? '已更新 ' : '已儲存 ') + salaryMonthText(row.year, row.month) + ' 的調薪，月薪 ' + salaryMoneyText(row.base) + '。');
         }
         function editSalaryRaise(id) {
             const rec = salaryById(salaryRaises, id);
@@ -11655,19 +11663,20 @@
             const body = document.getElementById('sp-list');
             if (!body) return;
             if (!pays.length) {
-                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。</td></tr>';
+                body.innerHTML = '<tr><td colspan="10" class="text-center text-faint" style="text-align:center">還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。</td></tr>';
                 return;
             }
             let html = '';
-            let gross = 0, deduct = 0, paid = 0, advance = 0, earned = 0, bonus = 0, anyBonus = false;
+            let gross = 0, deduct = 0, paid = 0, travel = 0, advance = 0, earned = 0, bonus = 0, anyBonus = false;
             pays.slice().reverse().forEach(rec => {
                 const g = salaryGross(rec);
                 const d = salaryDeduct(rec);
                 const p = g - d;
+                const t = salaryOptNum(rec.travel);
                 const a = salaryOptNum(rec.advance) || 0;
                 const e = p - a;
                 const b = salaryBonusOf(rec);
-                gross += g; deduct += d; paid += p; advance += a; earned += e;
+                gross += g; deduct += d; paid += p; travel += t || 0; advance += a; earned += e;
                 if (b != null) { bonus += b; anyBonus = true; }
                 const idArg = salaryArg(rec.id);
                 html += '<tr>'
@@ -11676,6 +11685,7 @@
                     + '<td>' + fmtSalaryMoney(g) + '</td>'
                     + '<td>' + fmtSalaryMoney(d) + '</td>'
                     + '<td>' + fmtSalaryMoney(p) + '</td>'
+                    + '<td>' + (t == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(t)) + '</td>'
                     + '<td>' + (salaryOptNum(rec.advance) == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(a)) + '</td>'
                     + '<td>' + fmtSalaryMoney(e) + '</td>'
                     + '<td>' + fmtSalaryMoney(b) + '</td>'
@@ -11686,6 +11696,7 @@
                 + '<td>' + fmtSalaryMoney(gross) + '</td>'
                 + '<td>' + fmtSalaryMoney(deduct) + '</td>'
                 + '<td>' + fmtSalaryMoney(paid) + '</td>'
+                + '<td>' + fmtSalaryMoney(travel) + '</td>'
                 + '<td>' + fmtSalaryMoney(advance) + '</td>'
                 + '<td>' + fmtSalaryMoney(earned) + '</td>'
                 + '<td>' + (anyBonus ? fmtSalaryMoney(bonus) : '<span class="text-faint">—</span>') + '</td><td></td></tr>';
