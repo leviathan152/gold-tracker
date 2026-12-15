@@ -2108,7 +2108,14 @@
         .sal-import-note { margin: 0.55rem 0 0; font-size: 0.75rem; font-weight: 700; }
         .sal-import-note.is-ok { color: var(--muted); }
         .sal-import-note.is-bad { color: #b4534a; }
-        #sal-import-commit:disabled { opacity: 0.45; cursor: default; }
+        .sal-import-raw { margin-top: 0.55rem; }
+        .sal-import-raw summary { cursor: pointer; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+        .sal-import-raw pre {
+            white-space: pre-wrap;
+            margin: 0.4rem 0 0;
+            font-size: 0.72rem;
+            line-height: 1.45;
+        }
         @media (max-width: 860px) {
             .sal-import-grid { grid-template-columns: 1fr 1fr; }
         }
@@ -11466,7 +11473,12 @@
             return null;
         }
         function salarySlipWhen(src) {
-            let match = src.match(/年月\s*[:：]?\s*(\d{4,6})/);
+            let match = src.match(/年月[\s\S]{0,80}?(\d{5})(?!\d)/);
+            if (match) {
+                const packed = salarySlipYmCode(match[1]);
+                if (packed) return packed;
+            }
+            match = src.match(/年月\s*[:：]?\s*(\d{4,6})/);
             if (match) {
                 const packed = salarySlipYmCode(match[1]);
                 if (packed) return packed;
@@ -11499,15 +11511,105 @@
             });
             return fields;
         }
+        function salaryNumsInLine(line) {
+            const found = [];
+            const re = /(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/g;
+            let match;
+            while ((match = re.exec(line))) found.push(salarySlipNum(match[0]));
+            return found.filter(n => n != null);
+        }
+        function salaryPureNums(line) {
+            if (/[A-Za-z\u4e00-\u9fff]/.test(line)) return null;
+            const nums = salaryNumsInLine(line);
+            return nums.length ? nums : null;
+        }
+        function salaryLabelsInOrder(line) {
+            const catalog = SAL_SLIP_CHECKS.map(row => [row[0], row[1], 'check']).concat(SAL_SLIP_LABELS.map(row => [row[0], row[1], 'field']));
+            const hits = [];
+            const spans = [];
+            catalog.slice().sort((a, b) => b[1].length - a[1].length).forEach(row => {
+                let from = 0;
+                while (from < line.length) {
+                    const at = line.indexOf(row[1], from);
+                    if (at < 0) break;
+                    const end = at + row[1].length;
+                    if (!spans.some(span => at < span.end && end > span.start)) {
+                        spans.push({ start: at, end: end });
+                        hits.push({ at: at, key: row[0], kind: row[2] });
+                    }
+                    from = end;
+                }
+            });
+            hits.sort((a, b) => a.at - b.at);
+            return hits;
+        }
+        function salarySlipAssign(target, hit, n) {
+            if (n == null || !hit) return;
+            if (hit.kind === 'check') {
+                if (target.check[hit.key] == null) target.check[hit.key] = n;
+                return;
+            }
+            if (target.fields[hit.key] == null && (n !== 0 || hit.key === 'perfNet')) target.fields[hit.key] = n;
+        }
+        function salarySlipPairTable(src) {
+            const lines = String(src || '').split('\n').map(line => line.trim()).filter(Boolean);
+            const fields = {};
+            const check = {};
+            let when = { year: 0, month: 0 };
+            const box = { fields: fields, check: check };
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (/項目為|請勿|計算方式|保密|疑問|非本人/.test(line)) continue;
+                if (/年月/.test(line)) {
+                    const blob = line + '\n' + (lines[i + 1] || '');
+                    const code = blob.match(/(\d{5})(?!\d)/);
+                    if (code) {
+                        const packed = salarySlipYmCode(code[1]);
+                        if (packed) when = packed;
+                    }
+                    const net = (lines[i + 1] || '').match(/(?:^|[^\d])(\d\.\d{2,4})(?!\d)/);
+                    if (net && fields.perfNet == null) fields.perfNet = salarySlipNum(net[1]);
+                }
+                const labels = salaryLabelsInOrder(line);
+                if (!labels.length) continue;
+                const inline = salaryNumsInLine(line);
+                let nums = null;
+                let consumed = false;
+                if (inline.length === labels.length) nums = inline;
+                else if (!inline.length && i + 1 < lines.length) {
+                    const next = salaryPureNums(lines[i + 1]);
+                    if (!next) continue;
+                    const checks = labels.filter(hit => hit.kind === 'check').length;
+                    if (next.length === labels.length) {
+                        nums = next;
+                        consumed = true;
+                    } else if (checks && next.length === labels.length - checks) {
+                        nums = next;
+                        consumed = true;
+                        labels.splice(labels.length - checks, checks);
+                    } else if (!checks && next.length === labels.length + 1) {
+                        nums = next.slice(0, labels.length);
+                        if (check.gross == null) check.gross = next[next.length - 1];
+                        consumed = true;
+                    }
+                }
+                if (!nums) continue;
+                labels.forEach((hit, index) => salarySlipAssign(box, hit, nums[index]));
+                if (consumed) i += 1;
+            }
+            return { fields: fields, check: check, when: when };
+        }
         function salarySlipParse(text, fileName) {
             const src = salarySlipPlain(text);
-            const when = salarySlipWhen(src);
+            const paired = salarySlipPairTable(src);
+            const when = paired.when.year ? paired.when : salarySlipWhen(src);
             return {
                 fileName: fileName || '',
                 year: when.year,
                 month: when.month,
-                fields: salarySlipFields(salarySlipScan(src, SAL_SLIP_LABELS)),
-                check: salarySlipScan(src, SAL_SLIP_CHECKS)
+                fields: Object.assign({}, salarySlipFields(salarySlipScan(src, SAL_SLIP_LABELS)), paired.fields),
+                check: Object.assign({}, salarySlipScan(src, SAL_SLIP_CHECKS), paired.check),
+                raw: src
             };
         }
         function salarySlipSplit(text) {
@@ -11661,6 +11763,7 @@
                 const paid = draft.check && draft.check.paid != null ? String(draft.check.paid) : '';
                 const title = (draft.year && draft.month) ? salaryMonthText(draft.year, draft.month) : '缺年月';
                 const file = draft.fileName ? '<span class="text-muted"> · ' + escapeHtml(draft.fileName) + '</span>' : '';
+                const raw = keys.length ? '' : '<details class="sal-import-raw"><summary>辨識到的文字</summary><pre>' + escapeHtml(draft.raw || '') + '</pre></details>';
                 return '<article class="sal-import-card" data-sal-import="' + index + '" data-check-paid="' + escapeHtml(paid) + '">'
                     + '<h3><b class="sal-import-when">' + escapeHtml(title) + '</b>' + file + '</h3>'
                     + '<div class="sal-import-grid">'
@@ -11669,6 +11772,7 @@
                     + fields
                     + '</div>'
                     + '<p class="sal-import-note"></p>'
+                    + raw
                     + '</article>';
             }).join('');
             host.querySelectorAll('[data-sal-import]').forEach(card => salaryImportRefresh(card));
@@ -11729,9 +11833,24 @@
                         else if (message.status === 'recognizing text') salaryImportStatus('正在讀照片 ' + Math.round((message.progress || 0) * 100) + '%');
                     }
                 });
+                await salaryOcrWorker.setParameters({ tessedit_pageseg_mode: '6' });
             }
-            const result = await salaryOcrWorker.recognize(file);
+            const result = await salaryOcrWorker.recognize(await salaryOcrCanvas(file));
             return (result && result.data && result.data.text) || '';
+        }
+        async function salaryOcrCanvas(file) {
+            const bitmap = await createImageBitmap(file);
+            const scale = bitmap.width < 1800 ? 2 : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(bitmap.width * scale);
+            canvas.height = Math.round(bitmap.height * scale);
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            bitmap.close();
+            return canvas;
         }
         async function salaryPdfText(file) {
             salaryImportStatus('正在讀取 PDF…');
