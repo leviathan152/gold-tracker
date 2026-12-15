@@ -2056,6 +2056,76 @@
             cursor: pointer;
         }
         #view-salary .sal-save:hover { filter: brightness(1.08); }
+        #view-salary .sal-scope-bar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+        #view-salary .sal-scope-bar .panel-sub { margin: 0 0 0.35rem; }
+        #view-salary .sal-scope-field { width: 11rem; flex: none; }
+        #view-salary .sal-head-row.is-scope { align-items: flex-end; }
+        #view-salary .sal-fold:not(.is-open) { padding: 0.95rem 1.15rem; }
+        #view-salary .sal-fold-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem 1rem;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        #view-salary .sal-fold-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 0.22rem;
+            min-width: 0;
+        }
+        #view-salary .sal-fold-title {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        #view-salary .sal-fold-title .stat-label { margin: 0; }
+        #view-salary .sal-fold-copy .panel-sub { margin: 0; }
+        #view-salary .sal-fold-chevron {
+            width: 1.35rem;
+            height: 1.35rem;
+            border-radius: 999px;
+            background: rgba(127, 154, 138, 0.14);
+            position: relative;
+            flex: none;
+        }
+        #view-salary .sal-fold-chevron::before {
+            content: '';
+            position: absolute;
+            left: 0.46rem;
+            top: 0.42rem;
+            width: 0.34rem;
+            height: 0.34rem;
+            border-right: 1.6px solid currentColor;
+            border-bottom: 1.6px solid currentColor;
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+        #view-salary .sal-fold.is-open .sal-fold-chevron::before {
+            top: 0.52rem;
+            transform: rotate(225deg);
+        }
+        #view-salary .sal-fold-body { margin-top: 0.85rem; }
+        #view-salary .sal-fold-body[hidden] { display: none !important; }
+        #view-salary .sal-fold .sal-legend { margin: 0; }
+        @media (max-width: 860px) {
+            #view-salary .sal-scope-bar,
+            #view-salary .sal-fold-toggle { align-items: flex-start; flex-wrap: wrap; }
+            #view-salary .sal-scope-field { width: 100%; }
+        }
         #view-salary .sal-chart {
             position: relative;
             height: 280px;
@@ -2942,12 +3012,12 @@
             min-height: -webkit-fill-available;
         }
         .app-sidebar {
-            width: 12.75rem;
+            width: 10.6rem;
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
-            gap: 1.15rem;
-            padding: max(1.15rem, env(safe-area-inset-top)) 0.7rem max(1.25rem, env(safe-area-inset-bottom)) max(0.7rem, env(safe-area-inset-left));
+            gap: 0.85rem;
+            padding: max(1rem, env(safe-area-inset-top)) 0.5rem max(1rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
             background: rgba(255, 255, 255, 0.62);
             border-right: 1px solid var(--line);
             backdrop-filter: var(--glass);
@@ -2964,9 +3034,9 @@
             gap: 0.7rem;
             padding: 0.15rem 0.35rem 0.25rem;
         }
-        .sidebar-brand .header-copy h1 { font-size: 1.12rem; letter-spacing: -0.03em; }
-        .sidebar-brand .header-subtitle { font-size: 0.68rem; }
-        .sidebar-brand .header-mark { width: 2.35rem; height: 2.35rem; border-radius: 0.82rem; }
+        .sidebar-brand .header-copy h1 { font-size: 1.02rem; letter-spacing: -0.03em; }
+        .sidebar-brand .header-subtitle { font-size: 0.62rem; line-height: 1.3; white-space: normal; }
+        .sidebar-brand .header-mark { width: 2rem; height: 2rem; border-radius: 0.7rem; }
         .sidebar-brand .header-mark-dot.stock { width: 0.78rem; height: 0.78rem; left: 0.46rem; top: 0.52rem; }
         .sidebar-brand .header-mark-dot.gold { width: 0.62rem; height: 0.62rem; right: 0.42rem; bottom: 0.42rem; }
         .sidebar-kicker {
@@ -3487,7 +3557,7 @@
             box-shadow: none;
         }
         .app-sidebar {
-            width: 14.2rem;
+            width: 10.6rem;
             background: linear-gradient(180deg, rgba(8, 14, 32, 0.98), rgba(7, 11, 24, 0.98));
             border-right: 1px solid rgba(120, 160, 255, 0.12);
             box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.03);
@@ -4514,7 +4584,7 @@
         html.mac-shell .app-main,
         html.mac-shell .app-shell { background: #1c1c1e; }
         html.mac-shell .app-sidebar {
-            width: 208px;
+            width: 168px;
             padding-top: 52px;
             background: #161618 !important;
             border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
@@ -5659,6 +5729,12 @@
                 <button type="button" class="sal-lock-btn" onclick="lockSalary()">鎖定</button>
             </div>
             <div id="sal-panel-pay">
+                <div class="sal-scope-bar">
+                    <p class="panel-sub" id="sp-scope-note">跟月份紀錄連動</p>
+                    <label class="sal-field sal-scope-field">月份
+                        <select class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="儀表板月份"></select>
+                    </label>
+                </div>
                 <section class="ov-kpis sal-kpis" aria-label="薪水摘要">
                     <article class="kpi-card">
                         <div class="kpi-copy">
@@ -5739,19 +5815,24 @@
                         <button type="button" class="sal-save" id="sp-save" onclick="saveSalaryPay()">儲存這個月</button>
                     </div>
                 </section>
-                <section class="card">
-                    <div class="sal-head sal-chart-head">
-                        <div>
-                            <h3 class="stat-label mb-0">發薪與實際賺到</h3>
-                            <p class="panel-sub">發薪領到含差旅報銷。實際賺到已扣掉自己先墊的錢。</p>
-                        </div>
+                <section class="card sal-fold" id="sp-chart-card">
+                    <button type="button" class="sal-fold-toggle" id="sp-chart-toggle" onclick="toggleSalaryFold('pay')" aria-expanded="false" aria-controls="sp-chart-body">
+                        <span class="sal-fold-copy">
+                            <span class="sal-fold-title">
+                                <span class="stat-label">發薪與實際賺到</span>
+                                <span class="sal-fold-chevron" aria-hidden="true"></span>
+                            </span>
+                            <span class="panel-sub">發薪領到含差旅報銷。實際賺到已扣掉自己先墊的錢。</span>
+                        </span>
                         <ul class="sal-legend" aria-hidden="true">
                             <li><i class="is-year"></i>發薪領到</li>
                             <li><i class="is-ops"></i>實際賺到</li>
                         </ul>
+                    </button>
+                    <div class="sal-fold-body" id="sp-chart-body" hidden>
+                        <p class="sal-chart-empty" id="sp-chart-empty">存下一個月之後，這裡會比較發薪領到和實際賺到。</p>
+                        <div class="sal-chart hidden" id="sp-chart-wrap"><canvas id="salary-pay-chart"></canvas></div>
                     </div>
-                    <p class="sal-chart-empty" id="sp-chart-empty">存下一個月之後，這裡會比較發薪領到和實際賺到。</p>
-                    <div class="sal-chart hidden" id="sp-chart-wrap"><canvas id="salary-pay-chart"></canvas></div>
                 </section>
                 <section class="card hidden" id="sal-legacy">
                     <div class="sal-head">
@@ -5761,9 +5842,14 @@
                     <div id="sal-legacy-list"></div>
                 </section>
                 <section class="card">
-                    <div class="sal-head">
-                        <h3 class="stat-label mb-0">月份紀錄</h3>
-                        <p class="panel-sub">由新到舊。同一個月可以有薪水跟另外發的年終。獎金含年終、營運、春節、端午、中秋、績效、不休假和生日禮金。</p>
+                    <div class="sal-head sal-head-row is-scope">
+                        <div>
+                            <h3 class="stat-label mb-0">月份紀錄</h3>
+                            <p class="panel-sub">跟上方儀表板連動。同一個月可以有薪水跟另外發的年終。</p>
+                        </div>
+                        <label class="sal-field sal-scope-field">月份
+                            <select class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="月份紀錄"></select>
+                        </label>
                     </div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-pay">
@@ -5846,18 +5932,23 @@
                         <button type="button" class="sal-save" id="sr-save" onclick="saveSalaryRaise()">儲存調薪</button>
                     </div>
                 </section>
-                <section class="card">
-                    <div class="sal-head sal-chart-head">
-                        <div>
-                            <h3 class="stat-label mb-0">月薪</h3>
-                            <p class="panel-sub">每次調薪後的月薪。明細和浮動淨值在薪水紀錄。</p>
-                        </div>
+                <section class="card sal-fold" id="sr-chart-card">
+                    <button type="button" class="sal-fold-toggle" id="sr-chart-toggle" onclick="toggleSalaryFold('raise')" aria-expanded="false" aria-controls="sr-chart-body">
+                        <span class="sal-fold-copy">
+                            <span class="sal-fold-title">
+                                <span class="stat-label">月薪</span>
+                                <span class="sal-fold-chevron" aria-hidden="true"></span>
+                            </span>
+                            <span class="panel-sub">每次調薪後的月薪。明細和浮動淨值在薪水紀錄。</span>
+                        </span>
                         <ul class="sal-legend" aria-hidden="true">
                             <li><i class="is-base"></i>月薪</li>
                         </ul>
+                    </button>
+                    <div class="sal-fold-body" id="sr-chart-body" hidden>
+                        <p class="sal-chart-empty" id="sr-chart-empty">存下第一筆調薪後，這裡會畫出月薪。</p>
+                        <div class="sal-chart hidden" id="sr-chart-wrap"><canvas id="salary-raise-chart"></canvas></div>
                     </div>
-                    <p class="sal-chart-empty" id="sr-chart-empty">存下第一筆調薪後，這裡會畫出月薪。</p>
-                    <div class="sal-chart hidden" id="sr-chart-wrap"><canvas id="salary-raise-chart"></canvas></div>
                 </section>
                 <section class="card">
                     <div class="sal-head">
@@ -6275,6 +6366,7 @@
         let salaryPayEditId = '';
         let salaryRaiseEditId = '';
         let salarySub = 'pay';
+        let salaryPayScope = 'latest';
         let salaryPayChart = null;
         let salaryRaiseChart = null;
         let salaryPayChartSig = '';
@@ -11457,8 +11549,32 @@
                 ? { paid: '#d7c4a0', earned: '#7eaa90', line: '#3d6b52', point: '#ffffff', grid: 'rgba(110, 140, 120, 0.14)', tick: '#8a968e' }
                 : { paid: '#c9a66b', earned: '#8fd0a8', line: '#8fd0a8', point: '#2c2c2e', grid: 'rgba(255, 255, 255, 0.06)', tick: '#8e8e93' };
         }
+        function salaryFoldClosed(id) {
+            const body = document.getElementById(id);
+            return !!(body && body.hasAttribute('hidden'));
+        }
+        function toggleSalaryFold(kind) {
+            const isRaise = kind === 'raise';
+            const body = document.getElementById(isRaise ? 'sr-chart-body' : 'sp-chart-body');
+            const card = document.getElementById(isRaise ? 'sr-chart-card' : 'sp-chart-card');
+            const btn = document.getElementById(isRaise ? 'sr-chart-toggle' : 'sp-chart-toggle');
+            if (!body) return;
+            const open = body.hasAttribute('hidden');
+            if (open) body.removeAttribute('hidden');
+            else body.setAttribute('hidden', '');
+            if (card) card.classList.toggle('is-open', open);
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (!open) return;
+            if (isRaise) salaryRaiseChartSig = '';
+            else salaryPayChartSig = '';
+            requestAnimationFrame(() => {
+                if (isRaise) renderSalaryRaiseChart(false);
+                else renderSalaryPayChart(false);
+            });
+        }
         function renderSalaryPayChart(retry) {
             if (salarySub !== 'pay') return;
+            if (salaryFoldClosed('sp-chart-body')) return;
             const canvas = document.getElementById('salary-pay-chart');
             const wrap = document.getElementById('sp-chart-wrap');
             const empty = document.getElementById('sp-chart-empty');
@@ -11541,6 +11657,7 @@
         }
         function renderSalaryRaiseChart(retry) {
             if (salarySub !== 'raise') return;
+            if (salaryFoldClosed('sr-chart-body')) return;
             const canvas = document.getElementById('salary-raise-chart');
             const wrap = document.getElementById('sr-chart-wrap');
             const empty = document.getElementById('sr-chart-empty');
@@ -11617,17 +11734,56 @@
             if (salarySub === 'raise') renderSalaryRaiseChart(false);
             else renderSalaryPayChart(false);
         }
-        function paintSalaryPayKpis(pays) {
+        function salaryActiveScope(pays) {
+            if (!pays.length || salaryPayScope === 'all') return 'all';
+            const latest = String(salaryYmOf(pays[pays.length - 1]));
+            const ym = salaryPayScope === 'latest' ? latest : String(salaryPayScope);
+            if (pays.some(r => String(salaryYmOf(r)) === ym)) return ym;
+            salaryPayScope = 'latest';
+            return latest;
+        }
+        function salaryScopeLabel(scope, rows) {
+            if (scope === 'all') return '所有月份 · ' + rows.length + ' 筆';
+            const head = rows[0];
+            const when = salaryMonthText(head.year, head.month);
+            return rows.length > 1 ? (when + ' · ' + rows.length + ' 筆') : when;
+        }
+        function syncSalaryScopeSelect(pays) {
+            const scope = salaryActiveScope(pays);
+            const seen = [];
+            const opts = ['<option value="all">所有月份</option>'];
+            pays.slice().reverse().forEach(r => {
+                const ym = String(salaryYmOf(r));
+                if (seen.indexOf(ym) !== -1) return;
+                seen.push(ym);
+                opts.push('<option value="' + ym + '">' + salaryMonthText(r.year, r.month) + '</option>');
+            });
+            const html = opts.join('');
+            document.querySelectorAll('.sp-scope-select').forEach(sel => {
+                if (sel.dataset.opts !== html) {
+                    sel.innerHTML = html;
+                    sel.dataset.opts = html;
+                }
+                if (sel.value !== scope) sel.value = scope;
+                sel.disabled = !pays.length;
+                if (typeof syncCodePicker === 'function') syncCodePicker(sel);
+            });
+            const note = document.getElementById('sp-scope-note');
+            if (note) note.textContent = '跟月份紀錄連動';
+            return scope;
+        }
+        function setSalaryPayScope(value) {
+            salaryPayScope = value === 'all' ? 'all' : String(parseInt(value, 10) || 'all');
+            renderSalary();
+        }
+        function paintSalaryPayKpis(rows, scope) {
             const ids = ['sp-kpi-paid', 'sp-kpi-earned', 'sp-kpi-advance', 'sp-kpi-bonus'];
             const subs = ['sp-kpi-paid-sub', 'sp-kpi-earned-sub', 'sp-kpi-advance-sub', 'sp-kpi-bonus-sub'];
-            if (!pays.length) {
+            if (!rows.length) {
                 ids.forEach(id => setText(id, '--'));
                 subs.forEach(id => salaryPut(id, '尚無月份'));
                 return;
             }
-            const latest = pays[pays.length - 1];
-            const year = parseInt(latest.year, 10);
-            const rows = pays.filter(r => parseInt(r.year, 10) === year);
             let paid = 0, earned = 0, advance = 0, bonus = 0, anyBonus = false;
             rows.forEach(r => {
                 paid += salaryPaid(r);
@@ -11636,8 +11792,10 @@
                 const b = salaryBonusOf(r);
                 if (b != null) { bonus += b; anyBonus = true; }
             });
-            const legacy = salaryRaiseList().some(r => parseInt(r.year, 10) === year && (salaryOptNum(r.yearBonus) != null || salaryOptNum(r.opsBonus) != null));
-            const label = '民國 ' + year + ' 年 · ' + rows.length + ' 個月';
+            const years = {};
+            rows.forEach(r => { years[parseInt(r.year, 10)] = true; });
+            const legacy = salaryRaiseList().some(r => years[parseInt(r.year, 10)] && (salaryOptNum(r.yearBonus) != null || salaryOptNum(r.opsBonus) != null));
+            const label = salaryScopeLabel(scope, rows);
             setText('sp-kpi-paid', salaryMoneyText(paid));
             setText('sp-kpi-earned', salaryMoneyText(earned));
             setText('sp-kpi-advance', salaryMoneyText(advance));
@@ -11645,7 +11803,7 @@
             salaryPut('sp-kpi-paid-sub', label);
             salaryPut('sp-kpi-earned-sub', advance ? '已扣掉先墊' : '沒有先墊，與發薪相同');
             salaryPut('sp-kpi-advance-sub', label);
-            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、端午、中秋、績效、不休假、生日' : '這年還沒記獎金'));
+            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、端午、中秋、績效、不休假、生日' : (scope === 'all' ? '還沒記獎金' : '這個月還沒記獎金')));
         }
         function paintSalaryRaiseKpis(rows) {
             if (!rows.length) {
@@ -11674,11 +11832,11 @@
             setSignedClass('sr-kpi-diff', diff);
             setSignedClass('sr-kpi-pct', pct);
         }
-        function paintSalaryPayTable(pays) {
+        function paintSalaryPayTable(pays, scope) {
             const body = document.getElementById('sp-list');
             if (!body) return;
             if (!pays.length) {
-                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。</td></tr>';
+                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + (scope === 'all' ? '還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。' : '這個月份還沒有紀錄。') + '</td></tr>';
                 return;
             }
             let html = '';
@@ -11706,7 +11864,7 @@
                     + '<td><div class="sal-ops"><button type="button" onclick="editSalaryPay(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalaryPay(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
                     + '</tr>';
             });
-            html += '<tr class="is-total"><td class="sal-year-cell">合計</td>'
+            if (pays.length > 1) html += '<tr class="is-total"><td class="sal-year-cell">合計</td>'
                 + '<td>' + fmtSalaryMoney(gross) + '</td>'
                 + '<td>' + fmtSalaryMoney(deduct) + '</td>'
                 + '<td>' + fmtSalaryMoney(paid) + '</td>'
@@ -11780,9 +11938,11 @@
             ensureSalaryDefaults();
             const pays = salaryPayList();
             const raises = salaryRaiseList();
-            paintSalaryPayKpis(pays);
+            const scope = syncSalaryScopeSelect(pays);
+            const scoped = scope === 'all' ? pays : pays.filter(r => String(salaryYmOf(r)) === scope);
+            paintSalaryPayKpis(scoped, scope);
             paintSalaryRaiseKpis(raises);
-            paintSalaryPayTable(pays);
+            paintSalaryPayTable(scoped, scope);
             paintSalaryRaiseTable(raises);
             paintSalaryLegacy();
             paintSalaryCharts();
