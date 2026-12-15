@@ -5747,14 +5747,14 @@
                 <section class="card hidden" id="sal-legacy">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">尚未併入月份的獎金</h3>
-                        <p class="panel-sub">這是以前按年記的年終和營運獎金。薪資表上的春節、績效獎金請記在該月的薪水紀錄，記完可以清掉，避免看成兩筆。</p>
+                        <p class="panel-sub">這是以前按年記的年終和營運獎金。薪資表上的年終、營運、春節、績效請記在該月的薪水紀錄，記完可以清掉，避免看成兩筆。</p>
                     </div>
                     <div id="sal-legacy-list"></div>
                 </section>
                 <section class="card">
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">月份紀錄</h3>
-                        <p class="panel-sub">由新到舊。同一個月可以有薪水跟另外發的年終。獎金含年終、春節、績效、不休假和生日禮金。</p>
+                        <p class="panel-sub">由新到舊。同一個月可以有薪水跟另外發的年終。獎金含年終、營運、春節、績效、不休假和生日禮金。</p>
                     </div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-pay">
@@ -10719,6 +10719,7 @@
         ];
         const SAL_EXTRA_FIELDS = [
             ['yearEnd', '年終獎金'],
+            ['opsBonus', '營運獎金'],
             ['ot', '加班費'],
             ['spring', '春節獎金'],
             ['perfBonus', '績效獎金'],
@@ -10752,9 +10753,9 @@
             ['care', '防疫照顧假']
         ];
         const SAL_STRUCT_KEYS = SAL_STRUCT.map(row => row[0]);
-        const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd'];
+        const SAL_EXTRA_KEYS = ['backpay', 'bonus', 'ot', 'otMeal', 'travel', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
         const SAL_DEDUCT_KEYS = ['tax', 'backDeduct', 'labor', 'health', 'vaccine', 'lunch', 'personal', 'sick', 'bonusTax', 'otherDeduct', 'pensionSelf', 'iso', 'care'];
-        const SAL_BONUS_KEYS = ['bonus', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd'];
+        const SAL_BONUS_KEYS = ['bonus', 'spring', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
         const SAL_KEEP_DEDUCT = { labor: 1, health: 1, lunch: 1 };
         const K_SALARY_INIT = 'WV20_SALARY_INIT';
 
@@ -11618,7 +11619,7 @@
             salaryPut('sp-kpi-paid-sub', label);
             salaryPut('sp-kpi-earned-sub', advance ? '已扣掉先墊' : '沒有先墊，與發薪相同');
             salaryPut('sp-kpi-advance-sub', label);
-            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '春節、績效、獎金、不休假、生日' : '這年還沒記獎金'));
+            salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、績效、不休假、生日' : '這年還沒記獎金'));
         }
         function paintSalaryRaiseKpis(rows) {
             if (!rows.length) {
