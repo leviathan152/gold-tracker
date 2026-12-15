@@ -1755,7 +1755,7 @@
             font-size: 0.78rem;
         }
         #view-salary .sal-legacy-row .sal-lock-btn { margin-left: auto; }
-        #view-salary .sal-table.is-pay { min-width: 940px; }
+        #view-salary .sal-table.is-pay { min-width: 860px; }
         #view-salary .sal-table.is-raise { min-width: 520px; }
         @media (max-width: 860px) {
             #view-salary .sal-slip-grid,
@@ -5680,7 +5680,7 @@
                     <div class="sal-head sal-head-row">
                         <div>
                             <h3 class="stat-label mb-0" id="sp-form-title">新增薪水</h3>
-                            <p class="panel-sub">一個月一筆，獎金跟這個月一起記。績效淨值依當月填，每個月可以不同。</p>
+                            <p class="panel-sub">一個月一筆，獎金跟這個月一起記。明細照薪資表填。</p>
                         </div>
                     </div>
                     <div id="sp-form" oninput="refreshSalaryPayPreview()" onchange="refreshSalaryPayPreview()">
@@ -5695,10 +5695,6 @@
                         <p class="sal-hint" id="sp-raise-hint">選了年月之後，這裡會顯示當時的月薪。明細仍照薪資表填。</p>
                         <p class="sal-kicker">固定項目</p>
                         <div class="sal-slip-grid" id="sp-struct"></div>
-                        <p class="sal-kicker">績效</p>
-                        <p class="sal-hint">績效淨值每個月不一樣。沒有另填績效薪資時，用績效基準 × 淨值。</p>
-                        <div class="sal-slip-grid is-pair" id="sp-perf"></div>
-                        <p class="sal-hint" id="sp-perf-hint"></p>
                         <p class="sal-kicker">獎金與加班</p>
                         <div class="sal-slip-grid" id="sp-extra"></div>
                         <p class="sal-kicker">差旅</p>
@@ -5756,7 +5752,6 @@
                             <thead>
                                 <tr>
                                     <th>年月</th>
-                                    <th>淨值</th>
                                     <th>應發</th>
                                     <th>應扣</th>
                                     <th>發薪領到</th>
@@ -10708,15 +10703,11 @@
         const SAL_STRUCT = [
             ['fixed', '固定薪資'],
             ['meal', '伙食津貼'],
+            ['perfManual', '績效薪資'],
             ['prof', '專業加給'],
             ['duty', '職務加給'],
-            ['perfBase', '績效基準'],
             ['chief', '主管加給'],
             ['otherAdd', '其他加給']
-        ];
-        const SAL_PERF_FIELDS = [
-            ['perfNet', '績效淨值', '例如 1 或 0.95'],
-            ['perfManual', '績效薪資', '空白＝基準 × 淨值']
         ];
         const SAL_EXTRA_FIELDS = [
             ['ot', '加班費'],
@@ -10827,12 +10818,14 @@
             return salaryPays.filter(r => r && parseInt(r.year, 10) && parseInt(r.month, 10)).slice().sort((a, b) => salaryYmOf(a) - salaryYmOf(b) || String(a.id).localeCompare(String(b.id)));
         }
         function salaryHasSplit(rec) {
-            return SAL_STRUCT_KEYS.some(k => salaryOptNum(rec && rec[k]) != null);
+            return SAL_STRUCT_KEYS.some(k => salaryOptNum(rec && rec[k]) != null) || salaryOptNum(rec && rec.perfBase) != null;
         }
         function salaryPackage(rec) {
             if (!rec) return null;
             if (!salaryHasSplit(rec)) return salaryOptNum(rec.base);
-            return SAL_STRUCT_KEYS.reduce((sum, key) => sum + (salaryOptNum(rec[key]) || 0), 0);
+            let sum = SAL_STRUCT_KEYS.reduce((total, key) => total + (salaryOptNum(rec[key]) || 0), 0);
+            if (salaryOptNum(rec.perfManual) == null) sum += salaryOptNum(rec.perfBase) || 0;
+            return sum;
         }
         function salaryPerfAmount(rec) {
             const manual = salaryOptNum(rec && rec.perfManual);
@@ -10865,7 +10858,7 @@
             return vals.reduce((a, b) => a + b, 0);
         }
         function salaryPayTouched(rec) {
-            const keys = SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS, ['perfNet', 'perfManual', 'advance']);
+            const keys = SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS, ['advance']);
             return keys.some(key => salaryOptNum(rec && rec[key]) != null);
         }
         function salaryPrevRaise(year, month, selfId) {
@@ -10895,11 +10888,6 @@
             if (p == null || !isFinite(p)) return '—';
             if (isPrivacyMode) return '****';
             return (Math.round(p * 10) / 10).toFixed(1) + '%';
-        }
-        function fmtSalaryPerf(n) {
-            if (n == null || !isFinite(n)) return '—';
-            if (isPrivacyMode) return '****';
-            return (Math.round(n * 1000) / 1000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
         }
         function fmtSalaryMoney(v) {
             if (v == null || !isFinite(Number(v))) return '<span class="text-faint">—</span>';
@@ -10962,7 +10950,6 @@
         }
         function ensureSalaryFields() {
             salaryMountFields('sp-struct', 'sp', SAL_STRUCT);
-            salaryMountFields('sp-perf', 'sp', SAL_PERF_FIELDS);
             salaryMountFields('sp-extra', 'sp', SAL_EXTRA_FIELDS);
             salaryMountFields('sp-travel-fields', 'sp', SAL_TRAVEL_FIELDS);
             salaryMountFields('sp-deduct', 'sp', SAL_DEDUCT_FIELDS);
@@ -11058,8 +11045,6 @@
             const rec = {
                 year: salaryFormYear('sp-year'),
                 month: salaryFormMonth('sp-month'),
-                perfNet: salaryRead('sp-perfNet'),
-                perfManual: salaryRead('sp-perfManual'),
                 advance: salaryRead('sp-advance')
             };
             SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS).forEach(key => {
@@ -11070,9 +11055,10 @@
         function salaryWritePayForm(rec) {
             const src = rec || {};
             SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS).forEach(key => salaryWrite('sp-' + key, salaryOptNum(src[key])));
-            salaryWrite('sp-perfNet', salaryOptNum(src.perfNet));
-            salaryWrite('sp-perfManual', salaryOptNum(src.perfManual));
             salaryWrite('sp-advance', salaryOptNum(src.advance));
+            if (salaryOptNum(src.perfManual) == null && salaryOptNum(src.perfBase) != null && salaryOptNum(src.perfNet) != null) {
+                salaryWrite('sp-perfManual', Math.round(salaryOptNum(src.perfBase) * salaryOptNum(src.perfNet)));
+            }
             const more = document.getElementById('sp-more');
             if (more) {
                 const keys = SAL_MORE_EARN.map(row => row[0]).concat(SAL_MORE_DEDUCT.map(row => row[0]));
@@ -11095,25 +11081,6 @@
         }
         function refreshSalaryPayPreview() {
             const rec = salaryReadPayForm();
-            const hint = document.getElementById('sp-perf-hint');
-            const base = salaryOptNum(rec.perfBase);
-            const net = salaryOptNum(rec.perfNet);
-            const manual = salaryOptNum(rec.perfManual);
-            if (hint) {
-                if (manual != null) {
-                    hint.textContent = '這個月的績效薪資照薪資表記 ' + salaryMoneyText(manual) + '。';
-                    if (base != null && net != null) {
-                        const auto = Math.round(base * net);
-                        if (auto !== Math.round(manual)) hint.textContent += '基準 × 淨值是 ' + salaryMoneyText(auto) + '。';
-                    }
-                } else if (base != null && net != null) {
-                    hint.textContent = '績效薪資 ' + salaryMoneyText(Math.round(base * net)) + '（基準 × 淨值）。';
-                } else if (net != null) {
-                    hint.textContent = '已有淨值，但還沒有績效基準。請填基準，或直接填薪資表上的績效薪資。';
-                } else {
-                    hint.textContent = '淨值空白時，請直接填薪資表上的績效薪資。';
-                }
-            }
             const empty = !salaryPayTouched(rec);
             const gross = empty ? null : salaryGross(rec);
             const deduct = empty ? null : salaryDeduct(rec);
@@ -11233,7 +11200,7 @@
                 salarySync(yEl);
                 salarySync(mEl);
             }
-            const clearKeys = ['perfNet', 'perfManual', 'advance'].concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS.filter(key => !SAL_KEEP_DEDUCT[key]));
+            const clearKeys = ['perfManual', 'advance'].concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS.filter(key => !SAL_KEEP_DEDUCT[key]));
             clearKeys.forEach(key => salaryWrite('sp-' + key, null));
             onSalaryPayWhen();
             const hint = document.getElementById('sp-raise-hint');
@@ -11246,7 +11213,7 @@
                 return;
             }
             if (!salaryPayTouched(rec)) {
-                alert('請至少填一個金額，或填績效淨值。');
+                alert('請至少填一個金額。');
                 return;
             }
             const dup = salaryPays.find(r => salaryYmOf(r) === rec.year * 100 + rec.month && String(r.id) !== String(salaryPayEditId || ''));
@@ -11263,8 +11230,8 @@
             row.year = rec.year;
             row.month = rec.month;
             SAL_STRUCT_KEYS.concat(SAL_EXTRA_KEYS, SAL_DEDUCT_KEYS).forEach(key => { row[key] = rec[key]; });
-            row.perfNet = rec.perfNet;
-            row.perfManual = rec.perfManual;
+            row.perfNet = null;
+            row.perfBase = null;
             row.advance = rec.advance;
             salaryPayChartSig = '';
             saveSalaryStore();
@@ -11663,7 +11630,7 @@
             const body = document.getElementById('sp-list');
             if (!body) return;
             if (!pays.length) {
-                body.innerHTML = '<tr><td colspan="10" class="text-center text-faint" style="text-align:center">還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。</td></tr>';
+                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。</td></tr>';
                 return;
             }
             let html = '';
@@ -11681,7 +11648,6 @@
                 const idArg = salaryArg(rec.id);
                 html += '<tr>'
                     + '<td class="sal-year-cell"><b>' + salaryMonthText(rec.year, rec.month) + '</b><span class="sal-ce">' + (parseInt(rec.year, 10) + 1911) + '</span></td>'
-                    + '<td>' + fmtSalaryPerf(salaryOptNum(rec.perfNet)) + '</td>'
                     + '<td>' + fmtSalaryMoney(g) + '</td>'
                     + '<td>' + fmtSalaryMoney(d) + '</td>'
                     + '<td>' + fmtSalaryMoney(p) + '</td>'
@@ -11692,7 +11658,7 @@
                     + '<td><div class="sal-ops"><button type="button" onclick="editSalaryPay(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalaryPay(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
                     + '</tr>';
             });
-            html += '<tr class="is-total"><td class="sal-year-cell">合計</td><td><span class="text-faint">—</span></td>'
+            html += '<tr class="is-total"><td class="sal-year-cell">合計</td>'
                 + '<td>' + fmtSalaryMoney(gross) + '</td>'
                 + '<td>' + fmtSalaryMoney(deduct) + '</td>'
                 + '<td>' + fmtSalaryMoney(paid) + '</td>'
