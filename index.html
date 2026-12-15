@@ -10888,7 +10888,7 @@
                 if (year > max) max = year;
             });
             const years = [];
-            for (let year = min; year <= max; year++) years.push(year);
+            for (let year = max; year >= min; year--) years.push(year);
             return years;
         }
         function fmtSalaryPct(p) {
@@ -10994,7 +10994,7 @@
                 changed = true;
             }
             const now = String(new Date().getFullYear() - 1911);
-            const fallback = years.map(String).indexOf(now) >= 0 ? now : String(years[years.length - 1]);
+            const fallback = years.map(String).indexOf(now) >= 0 ? now : String(years[0]);
             const next = (keep && years.map(String).indexOf(String(keep)) >= 0) ? String(keep) : fallback;
             if (sel.value !== next) {
                 sel.value = next;
