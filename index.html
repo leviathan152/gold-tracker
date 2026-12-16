@@ -6289,7 +6289,7 @@
                     <span class="setting-switch-label">深色模式</span>
                     <span class="setting-switch-state" id="theme-toggle-state">深色</span>
                 </label>
-                <details class="settings-fold" open>
+                <details class="settings-fold">
                     <summary>
                         <div class="settings-fold-title">
                             <span class="t c-stock" data-i18n="data.title">資料管理</span>
@@ -7792,7 +7792,7 @@
             if (ta) ta.value = '';
         }
         function initSettingsAccordion() {
-            /* Full-page settings: allow multiple sections open so the layout stays filled. */
+            document.querySelectorAll('#view-settings details.settings-fold').forEach(el => { el.open = false; });
         }
         function submitChangePassword() {
             const cur = document.getElementById('pwd-current').value;
