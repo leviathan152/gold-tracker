@@ -1055,8 +1055,8 @@
             text-align: right;
             white-space: nowrap;
         }
-        .chart-tip-detail b.is-gain { color: #30d158; }
-        .chart-tip-detail b.is-drop { color: #ff453a; }
+        .chart-tip-detail b.is-gain { color: #ff453a; }
+        .chart-tip-detail b.is-drop { color: #30d158; }
         .chart-panel-head {
             display: flex;
             align-items: center;
@@ -5431,6 +5431,34 @@
             color: #1c2822 !important;
             letter-spacing: -0.03em;
         }
+        html[data-theme="light"] .c-gain,
+        html.mac-shell[data-theme="light"] .c-gain,
+        html[data-theme="light"] .kpi-v.c-gain,
+        html.mac-shell[data-theme="light"] .kpi-v.c-gain,
+        html[data-theme="light"] .meter-list b.c-gain,
+        html.mac-shell[data-theme="light"] .meter-list b.c-gain,
+        html[data-theme="light"] .trend-mini-pnl.c-gain,
+        html.mac-shell[data-theme="light"] .trend-mini-pnl.c-gain,
+        html[data-theme="light"] .trend-mini-meta .v.c-gain,
+        html.mac-shell[data-theme="light"] .trend-mini-meta .v.c-gain,
+        html[data-theme="light"] .chart-readout-item .v.c-gain,
+        html.mac-shell[data-theme="light"] .chart-readout-item .v.c-gain {
+            color: var(--gain) !important;
+        }
+        html[data-theme="light"] .c-drop,
+        html.mac-shell[data-theme="light"] .c-drop,
+        html[data-theme="light"] .kpi-v.c-drop,
+        html.mac-shell[data-theme="light"] .kpi-v.c-drop,
+        html[data-theme="light"] .meter-list b.c-drop,
+        html.mac-shell[data-theme="light"] .meter-list b.c-drop,
+        html[data-theme="light"] .trend-mini-pnl.c-drop,
+        html.mac-shell[data-theme="light"] .trend-mini-pnl.c-drop,
+        html[data-theme="light"] .trend-mini-meta .v.c-drop,
+        html.mac-shell[data-theme="light"] .trend-mini-meta .v.c-drop,
+        html[data-theme="light"] .chart-readout-item .v.c-drop,
+        html.mac-shell[data-theme="light"] .chart-readout-item .v.c-drop {
+            color: var(--drop) !important;
+        }
         html[data-theme="light"] .btn-primary,
         html.mac-shell[data-theme="light"] .btn-primary,
         html[data-theme="light"] .trend-split button.is-on,
@@ -8221,8 +8249,8 @@
                     <td class="p-4 text-right" data-label="數量">${isPrivacyMode ? '***' : sh.toLocaleString() + uLab}</td>
                     <td class="p-4 text-right" data-label="賣出金額">${fNum(netSellProceeds(r))}</td>
                     <td class="p-4 text-right" data-label="買入成本">${fNum(num(r.buyCost))}</td>
-                    <td class="p-4 text-right c-sell font-bold" data-label="獲利">${isPrivacyMode ? '***' : fNum(prof)}</td>
-                    <td class="p-4 text-right c-sell" data-label="報酬率">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
+                    <td class="p-4 text-right ${pnlCls(prof)} font-bold" data-label="獲利">${isPrivacyMode ? '***' : fNum(prof)}</td>
+                    <td class="p-4 text-right ${pnlCls(rate)}" data-label="報酬率">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
                     <td class="p-4 text-center td-ops" data-label=""><button onclick="editStockSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('ss',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
@@ -8244,8 +8272,8 @@
                     <td class="p-4 text-right" data-label="淨成本">${fNum(row.netCost)}</td>
                     <td class="p-4 text-right" data-label="累計股利">${fNum(row.dividend)}</td>
                     <td class="p-4 text-right" data-label="現值">${fNum(worth)}</td>
-                    <td class="p-4 text-right c-sell" data-label="已實現">${fNum(row.realized)}</td>
-                    <td class="p-4 text-right" data-label="報酬率">${fNum(perf, false)}</td>
+                    <td class="p-4 text-right ${pnlCls(row.realized)}" data-label="已實現">${fNum(row.realized)}</td>
+                    <td class="p-4 text-right ${pnlCls(perf)}" data-label="報酬率">${fNum(perf, false)}</td>
                 </tr>`;
             });
             const sumEl = document.getElementById('stock-sum-list');
@@ -8290,8 +8318,8 @@
                     <td class="p-4 text-right" data-label="重量">${isPrivacyMode ? '***' : wlab}</td>
                     <td class="p-4 text-right" data-label="賣出金額">${fNum(goldSellProceeds(r))}</td>
                     <td class="p-4 text-right" data-label="買入成本">${fNum(num(r.buyCost))}</td>
-                    <td class="p-4 text-right c-sell font-bold" data-label="獲利">${isPrivacyMode ? '***' : fNum(prof)}</td>
-                    <td class="p-4 text-right c-sell" data-label="報酬率">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
+                    <td class="p-4 text-right ${pnlCls(prof)} font-bold" data-label="獲利">${isPrivacyMode ? '***' : fNum(prof)}</td>
+                    <td class="p-4 text-right ${pnlCls(rate)}" data-label="報酬率">${isPrivacyMode ? '***' : fNum(rate, false)}</td>
                     <td class="p-4 text-center td-ops" data-label=""><button onclick="editGoldSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('gs',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
@@ -8319,15 +8347,19 @@
             const sXirr = xirr(buildStockCashflows(sV));
             setUnrealText('stock-unreal', sV - sHoldNet);
             setText('stock-perf', fNum(sPerf, false));
+            setSignedClass('stock-perf', sPerf);
             document.getElementById('stock-xirr').innerText = fXirr(sXirr);
+            setSignedClass('stock-xirr', sXirr && (typeof sXirr === 'number' ? sXirr : sXirr.rate));
             document.getElementById('stock-total-shares').innerText = isPrivacyMode ? '****' : sShares.toLocaleString(loc()) + t('unit.share');
             document.getElementById('stock-realized').innerText = fNum(sSellSum);
+            setSignedClass('stock-realized', sSellSum);
 
             document.getElementById('gold-total-cost').innerText = fNum(gC);
             setText('gold-worth', fNum(gV));
             const gPerf = totalPerfPct(gV, gC, gSellSum, gSoldCost);
             setUnrealText('gold-unreal', gV - gC);
             document.getElementById('gold-perf').innerText = fNum(gPerf, false);
+            setSignedClass('gold-perf', gPerf);
             if (isPrivacyMode) {
                 document.getElementById('gold-price-unit').innerText = '****';
             } else if (goldTWD_g > 0) {
@@ -8338,6 +8370,7 @@
             }
             document.getElementById('gold-total-weight').innerText = isPrivacyMode ? "****" : `${gW.toFixed(2)} ${t('unit.g')}`;
             document.getElementById('gold-realized').innerText = fNum(gSellSum);
+            setSignedClass('gold-realized', gSellSum);
 
             let tV = (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0) + (inc.collWorth ? cV : 0);
             let tHoldNet = 0, tReal = 0, tSoldCost = 0, tDivAll = 0;
@@ -8368,9 +8401,14 @@
             const tXirr = xirr(buildTotalCashflows(sV, gV, cV, inc));
             setUnrealText('total-unreal', tUnreal);
             const tRealEl = document.getElementById('total-realized');
-            if (tRealEl) tRealEl.innerText = fNum(tReal);
+            if (tRealEl) {
+                tRealEl.innerText = fNum(tReal);
+                setSignedClass('total-realized', tReal);
+            }
             document.getElementById('total-all-perf').innerText = fNum(tPerf, false);
+            setSignedClass('total-all-perf', tPerf);
             document.getElementById('total-xirr').innerText = fXirr(tXirr);
+            setSignedClass('total-xirr', tXirr && (typeof tXirr === 'number' ? tXirr : tXirr.rate));
             const sideBase = Math.max(0, (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0));
             const paintSideBar = (id, value) => {
                 const el = document.getElementById(id);
@@ -8506,7 +8544,7 @@
             if (worth != null && prevWorth != null && !isPrivacyMode) {
                 const delta = worth - prevWorth;
                 const sign = delta > 0 ? '+' : '';
-                deltaHtml = '<div class="chart-readout-item"><span class="k">較前點</span><span class="v">' + sign + fmtMoney(delta) + '</span></div>';
+                deltaHtml = '<div class="chart-readout-item"><span class="k">較前點</span><span class="v ' + pnlCls(delta) + '">' + sign + fmtMoney(delta) + '</span></div>';
             }
             const pnl = (worth != null && cost != null && cost > 0 && !isPrivacyMode)
                 ? ((worth - cost) / cost * 100)
@@ -8515,12 +8553,13 @@
             const gainTxt = gain == null || isPrivacyMode
                 ? '****'
                 : ((gain > 0 ? '+' : gain < 0 ? '-' : '') + fmtMoney(Math.abs(gain)));
+            const gainCls = gain == null || isPrivacyMode ? '' : (' ' + pnlCls(gain));
             el.innerHTML =
                 '<div class="chart-readout-item"><span class="k">日期</span><span class="v">' + fmtTickDate(String(dateLbl || '')) + '</span></div>' +
                 '<div class="chart-readout-item"><span class="k">現值</span><span class="v">' + (isPrivacyMode || worth == null ? '****' : fmtMoney(worth)) + '</span></div>' +
                 '<div class="chart-readout-item"><span class="k">本金</span><span class="v">' + (isPrivacyMode || cost == null ? '****' : fmtMoney(cost)) + '</span></div>' +
                 (gain != null
-                    ? '<div class="chart-readout-item"><span class="k">收益</span><span class="v">' + gainTxt + (pnl != null ? ('（' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%）') : '') + '</span></div>'
+                    ? '<div class="chart-readout-item"><span class="k">收益</span><span class="v' + gainCls + '">' + gainTxt + (pnl != null ? ('（' + (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%）') : '') + '</span></div>'
                     : '') +
                 deltaHtml;
         }
