@@ -29,6 +29,7 @@
       "preload.js",
       "index.html",
       "app-icon.png",
+      "icons/*.png",
       "package.json",
       "build/*.png"
     ],
