@@ -6675,6 +6675,11 @@
         try {
             const savedSalary = JSON.parse(localStorage.getItem(K_SALARY) || '[]');
             salaryAdopt(savedSalary);
+            const keptRaises = salaryRaises.filter(r => !String(r && r.id || '').startsWith('sal-seed-'));
+            if (keptRaises.length !== salaryRaises.length) {
+                salaryRaises = keptRaises;
+                saveSalaryStore();
+            }
         } catch (e) {}
         let stockRecs = JSON.parse(localStorage.getItem(K_STK)) || [];
         let goldRecs = JSON.parse(localStorage.getItem(K_GLD)) || [];
@@ -7875,8 +7880,7 @@
             salaryRaiseChartSig = '';
             isPrivacyMode = true;
             persistPrivacyMode();
-            [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_DIV_ALERT, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP, K_GREET_PX].forEach(k => localStorage.removeItem(k));
-            try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
+            [K_STK, K_GLD, K_COLL, K_STK_SELL, K_GLD_SELL, K_COLL_SELL, K_PRC, K_PRC_META, K_INC, K_ALLOC, K_ASSET, K_CODES, K_DIV_LAST, K_DIV_CACHE, K_DIV_META, K_DIV_ALERT, K_BIRTH, K_CASH, K_GOAL, K_SALARY, K_WORTH_SNAP, K_GREET_PX, 'WV20_SALARY_INIT'].forEach(k => localStorage.removeItem(k));
             saveAll();
             try { clearStockForm(); } catch (e) {}
             try { clearGoldForm(); } catch (e) {}
@@ -11168,7 +11172,6 @@
         const SAL_DEDUCT_KEYS = ['tax', 'backDeduct', 'labor', 'health', 'vaccine', 'lunch', 'personal', 'sick', 'bonusTax', 'otherDeduct', 'pensionSelf', 'iso', 'care'];
         const SAL_BONUS_KEYS = ['bonus', 'spring', 'dragon', 'moon', 'perfBonus', 'leavePay', 'birth', 'yearEnd', 'opsBonus'];
         const SAL_KEEP_DEDUCT = { labor: 1, health: 1, lunch: 1 };
-        const K_SALARY_INIT = 'WV20_SALARY_INIT';
 
         function salaryOptNum(v) {
             if (v === '' || v == null) return null;
@@ -11424,36 +11427,6 @@
                 changed = true;
             }
             if (changed) salarySync(sel);
-        }
-        function salarySeedRows() {
-            const base = { 111: 40200, 112: 42700, 113: 48700, 114: 51000, 115: 53500 };
-            return [111, 112, 113, 114, 115].map(year => ({
-                id: 'sal-seed-' + year,
-                year: year,
-                month: 1,
-                base: base[year],
-                yearBonus: null,
-                opsBonus: null
-            }));
-        }
-        function ensureSalarySeed() {
-            let flag = '';
-            try { flag = localStorage.getItem(K_SALARY_INIT) || ''; } catch (e) {}
-            if (flag === '2') return;
-            if (flag === '1' && !salaryRaises.length && !salaryPays.length) return;
-            const have = {};
-            salaryRaises.forEach(r => {
-                const year = parseInt(r && r.year, 10);
-                if (year) have[year] = true;
-            });
-            let added = false;
-            salarySeedRows().forEach(row => {
-                if (have[row.year]) return;
-                salaryRaises.push(row);
-                added = true;
-            });
-            if (added) saveSalaryStore();
-            try { localStorage.setItem(K_SALARY_INIT, '2'); } catch (e) {}
         }
         function salaryPut(id, text) {
             const el = document.getElementById(id);
@@ -12856,7 +12829,6 @@
         }
         function renderSalary() {
             ensureSalaryFields();
-            ensureSalarySeed();
             ensureSalaryMonthSelect('sp-month');
             ensureSalaryMonthSelect('sr-month');
             fillSalaryYearSelect('sp-year');
