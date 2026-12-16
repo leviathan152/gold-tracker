@@ -1827,14 +1827,14 @@
         #view-salary .sal-legend {
             display: flex;
             align-items: center;
-            gap: 0.85rem;
+            flex-wrap: wrap;
+            gap: 0.45rem 0.85rem;
             list-style: none;
             margin: 0.2rem 0 0;
             padding: 0;
             color: var(--muted);
             font-size: 0.72rem;
             font-weight: 700;
-            white-space: nowrap;
         }
         #view-salary .sal-legend li {
             display: flex;
@@ -2130,10 +2130,220 @@
             position: relative;
             height: 280px;
         }
+        #view-salary .sal-chart.is-flow { height: 220px; }
         #view-salary .sal-chart-empty {
             margin: 0.2rem 0 0;
             color: var(--faint);
             font-size: 0.78rem;
+        }
+        #view-salary .sal-chart-note {
+            margin: 0.7rem 0 0;
+            color: var(--muted);
+            font-size: 0.74rem;
+            line-height: 1.5;
+        }
+        #view-salary .sal-peaks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+            gap: 0.4rem;
+            margin-top: 0.8rem;
+        }
+        #view-salary .sal-peak {
+            border-radius: 12px;
+            padding: 0.5rem 0.65rem 0.55rem;
+            background: rgba(127, 154, 138, 0.08);
+            border: 1px solid transparent;
+        }
+        #view-salary .sal-peak.is-on {
+            border-color: rgba(90, 140, 110, 0.45);
+            background: rgba(90, 140, 110, 0.14);
+        }
+        #view-salary .sal-peak-k { font-size: 0.72rem; font-weight: 800; }
+        #view-salary .sal-peak-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.4rem;
+            margin-top: 0.16rem;
+            color: var(--muted);
+            font-size: 0.7rem;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-peak-row.is-hi { color: var(--ink); font-weight: 750; }
+        #view-salary .sal-peak-tag {
+            display: block;
+            margin-top: 0.28rem;
+            color: var(--faint);
+            font-size: 0.64rem;
+            font-weight: 700;
+        }
+        #view-salary .sal-flow-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        #view-salary .sal-flow-nav b {
+            min-width: 6.2rem;
+            text-align: center;
+            font-size: 0.86rem;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-flow-nav button {
+            width: 1.7rem;
+            height: 1.7rem;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            cursor: pointer;
+        }
+        #view-salary .sal-flow-nav button:disabled { opacity: 0.35; cursor: default; }
+        #view-salary .sal-flow-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem 1.2rem;
+            margin-top: 0.85rem;
+        }
+        #view-salary .sal-flow-col h4 {
+            margin: 0 0 0.15rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+        #view-salary .sal-flow-col ul { list-style: none; margin: 0; padding: 0; }
+        #view-salary .sal-flow-col li,
+        #view-salary .sal-split li {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.3rem 0;
+            border-top: 1px solid var(--line);
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-flow-col li span,
+        #view-salary .sal-split li span { color: var(--muted); }
+        #view-salary .sal-flow-foot {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+            margin-top: 0.75rem;
+        }
+        #view-salary .sal-flow-foot div {
+            border-radius: 12px;
+            padding: 0.6rem 0.75rem;
+            background: rgba(127, 154, 138, 0.08);
+        }
+        #view-salary .sal-flow-foot .is-real { background: rgba(90, 140, 110, 0.16); }
+        #view-salary .sal-flow-foot span,
+        #view-salary .sal-mini span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        #view-salary .sal-flow-foot em {
+            font-style: normal;
+            color: var(--faint);
+            font-size: 0.66rem;
+            font-weight: 650;
+        }
+        #view-salary .sal-flow-foot b,
+        #view-salary .sal-mini b {
+            display: block;
+            margin-top: 0.12rem;
+            font-size: 1.02rem;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-invest { display: grid; gap: 0.75rem; }
+        #view-salary .sal-invest-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 0.75rem 1rem;
+            align-items: center;
+        }
+        #view-salary .sal-rate-num {
+            margin-top: 0.15rem;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+        #view-salary .sal-gauge {
+            height: 8px;
+            margin-top: 0.45rem;
+            border-radius: 99px;
+            background: rgba(127, 154, 138, 0.18);
+            overflow: hidden;
+        }
+        #view-salary .sal-gauge i {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: inherit;
+            background: #3d6b52;
+        }
+        html[data-theme="dark"] #view-salary .sal-gauge i { background: #8fd0a8; }
+        #view-salary .sal-invest-bits {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+        #view-salary .sal-mini {
+            border-radius: 12px;
+            padding: 0.5rem 0.65rem;
+            background: rgba(127, 154, 138, 0.08);
+        }
+        #view-salary .sal-mini b { font-size: 0.92rem; }
+        #view-salary .sal-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.15rem 1.2rem;
+        }
+        #view-salary .sal-split ul { list-style: none; margin: 0; padding: 0; }
+        #view-salary .sal-year-line {
+            display: grid;
+            grid-template-columns: 4.4rem minmax(0, 1fr) auto;
+            gap: 0.55rem;
+            align-items: center;
+            font-size: 0.75rem;
+        }
+        #view-salary .sal-year-line + .sal-year-line { margin-top: 0.4rem; }
+        #view-salary .sal-table tbody tr { cursor: pointer; }
+        #view-salary .sal-table tbody tr.is-pick td { background: rgba(90, 140, 110, 0.12); }
+        #view-salary .sal-table tr.is-total { cursor: default; }
+        #view-salary .sal-legend i.is-fixed,
+        #view-salary .sal-legend i.is-perf,
+        #view-salary .sal-legend i.is-bonus,
+        #view-salary .sal-legend i.is-other,
+        #view-salary .sal-legend i.is-pack {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+        #view-salary .sal-legend i.is-fixed { background: #6e947c; }
+        #view-salary .sal-legend i.is-perf { background: #7f93b5; }
+        #view-salary .sal-legend i.is-bonus,
+        #view-salary .sal-legend i.is-pack { background: #c4a15a; }
+        #view-salary .sal-legend i.is-pack { border-radius: 99px; }
+        #view-salary .sal-legend i.is-other { background: #b7a28a; }
+        #view-salary .sal-legend i.is-cpi {
+            width: 14px;
+            height: 0;
+            border-radius: 0;
+            border-top: 1.6px dashed #9a8f80;
+            background: transparent;
+        }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-fixed { background: #8fd0a8; }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-perf { background: #9eb4d6; }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-bonus,
+        html[data-theme="dark"] #view-salary .sal-legend i.is-pack { background: #e0c07a; }
+        html[data-theme="dark"] #view-salary .sal-legend i.is-other { background: #b7a898; }
+        @media (max-width: 860px) {
+            #view-salary .sal-invest-top,
+            #view-salary .sal-split,
+            #view-salary .sal-flow-cols,
+            #view-salary .sal-flow-foot { grid-template-columns: 1fr; }
         }
         #view-salary .sal-table-wrap {
             overflow-x: auto;
@@ -5725,23 +5935,23 @@
                 <section class="ov-kpis sal-kpis" aria-label="薪水摘要">
                     <article class="kpi-card">
                         <div class="kpi-copy">
-                            <div class="kpi-k">發薪領到</div>
+                            <div class="kpi-k" title="應發減應扣，差旅仍算在裡面">帳面入帳</div>
                             <div id="sp-kpi-paid" class="kpi-v">--</div>
-                            <div class="kpi-s" id="sp-kpi-paid-sub">尚無月份</div>
+                            <div class="kpi-s" id="sp-kpi-paid-sub">含差旅</div>
                         </div>
                     </article>
                     <article class="kpi-card">
                         <div class="kpi-copy">
-                            <div class="kpi-k" title="發薪領到 − 先墊">實際賺到</div>
+                            <div class="kpi-k" title="帳面入帳 − 差旅 − 先墊">真實淨額</div>
                             <div id="sp-kpi-earned" class="kpi-v">--</div>
-                            <div class="kpi-s" id="sp-kpi-earned-sub">發薪領到減去先墊</div>
+                            <div class="kpi-s" id="sp-kpi-earned-sub">已扣差旅與先墊</div>
                         </div>
                     </article>
                     <article class="kpi-card">
                         <div class="kpi-copy">
                             <div class="kpi-k" title="出差時自己先付、之後含在差旅費裡回來的錢">先墊</div>
                             <div id="sp-kpi-advance" class="kpi-v">--</div>
-                            <div class="kpi-s" id="sp-kpi-advance-sub">不計入實際賺到</div>
+                            <div class="kpi-s" id="sp-kpi-advance-sub">不計入真實淨額</div>
                         </div>
                     </article>
                     <article class="kpi-card">
@@ -5754,13 +5964,48 @@
                 </section>
                 <section class="card" id="sp-chart-card">
                     <div class="sal-head sal-chart-head">
-                        <h3 class="stat-label mb-0">實拿走勢</h3>
+                        <div>
+                            <h3 class="stat-label mb-0">收入組成</h3>
+                            <p class="panel-sub">每年拆成四塊。下面比較 1–2 月和 5 月的真實淨額。</p>
+                        </div>
                         <ul class="sal-legend" aria-hidden="true">
-                            <li><i class="is-base"></i>每月實拿，不含獎金</li>
+                            <li><i class="is-fixed"></i>固定底薪＋伙食</li>
+                            <li><i class="is-perf"></i>常態績效</li>
+                            <li><i class="is-bonus"></i>大獎金池</li>
+                            <li><i class="is-other"></i>加班與其他</li>
                         </ul>
                     </div>
                     <p class="sal-chart-empty" id="sp-chart-empty">尚無資料</p>
                     <div class="sal-chart hidden" id="sp-chart-wrap"><canvas id="salary-pay-chart"></canvas></div>
+                    <div class="sal-peaks" id="sp-peaks"></div>
+                </section>
+                <section class="card" id="sp-invest-card">
+                    <div class="sal-head sal-chart-head">
+                        <div>
+                            <h3 class="stat-label mb-0">薪資轉投資</h3>
+                            <p class="panel-sub" id="sp-invest-sub">真實薪資淨額有多少變成股票和黃金。</p>
+                        </div>
+                    </div>
+                    <div id="sp-invest-body"></div>
+                </section>
+                <section class="card" id="sp-flow-card">
+                    <div class="sal-head sal-chart-head">
+                        <div>
+                            <h3 class="stat-label mb-0">月現金流</h3>
+                            <p class="panel-sub">同一個月份的薪水與年終合併。</p>
+                        </div>
+                        <div class="sal-flow-nav">
+                            <button type="button" id="sp-flow-prev" onclick="stepSalaryFlow(-1)" aria-label="上個月">‹</button>
+                            <b id="sp-flow-when">—</b>
+                            <button type="button" id="sp-flow-next" onclick="stepSalaryFlow(1)" aria-label="下個月">›</button>
+                        </div>
+                    </div>
+                    <p class="sal-chart-empty hidden" id="sp-flow-empty">尚無月份</p>
+                    <div id="sp-flow-body">
+                        <div class="sal-chart is-flow" id="sp-flow-wrap"><canvas id="salary-flow-chart"></canvas></div>
+                        <div class="sal-flow-cols" id="sp-flow-grid"></div>
+                        <div class="sal-flow-foot" id="sp-flow-foot"></div>
+                    </div>
                 </section>
                 <section class="card entry-card sal-fold" id="sp-form-card">
                     <button type="button" class="sal-fold-toggle" id="sp-form-toggle" onclick="toggleSalaryFold('form')" aria-expanded="false" aria-controls="sp-form-body">
@@ -5793,7 +6038,7 @@
                         <p class="sal-kicker">獎金與加班</p>
                         <div class="sal-slip-grid" id="sp-extra"></div>
                         <p class="sal-kicker">差旅</p>
-                        <p class="sal-hint">先墊＝自己先出；實際賺到＝發薪領到 − 先墊。</p>
+                        <p class="sal-hint">真實淨額＝發薪領到 − 差旅 − 先墊。差旅和先墊不算賺到的薪水。</p>
                         <div class="sal-slip-grid is-pair" id="sp-travel-fields"></div>
                         <p class="sal-kicker">扣款</p>
                         <div class="sal-slip-grid" id="sp-deduct"></div>
@@ -5807,7 +6052,7 @@
                             <div><span>應扣</span><b id="sp-sum-deduct">—</b></div>
                             <div><span>發薪領到</span><b id="sp-sum-paid">—</b></div>
                             <div><span>先墊</span><b id="sp-sum-advance">—</b></div>
-                            <div class="is-real"><span>實際賺到</span><b id="sp-sum-earned">—</b></div>
+                            <div class="is-real"><span>真實淨額</span><b id="sp-sum-earned">—</b></div>
                         </div>
                         <p class="sal-preview" id="sp-preview"></p>
                     </div>
@@ -5840,10 +6085,10 @@
                                     <th>年月</th>
                                     <th>應發</th>
                                     <th>應扣</th>
-                                    <th>發薪領到</th>
+                                    <th>帳面入帳</th>
                                     <th>差旅</th>
                                     <th>先墊</th>
-                                    <th>實際賺到</th>
+                                    <th>真實淨額</th>
                                     <th>獎金</th>
                                     <th></th>
                                 </tr>
@@ -5872,9 +6117,9 @@
                     </article>
                     <article class="kpi-card">
                         <div class="kpi-copy">
-                            <div class="kpi-k" title="調薪金額 ÷ 調整後月薪">加薪幅度</div>
+                            <div class="kpi-k" title="調薪金額 ÷ 調整前月薪">加薪幅度</div>
                             <div id="sr-kpi-pct" class="kpi-v">--</div>
-                            <div class="kpi-s" id="sr-kpi-pct-sub">調薪 ÷ 調整後月薪</div>
+                            <div class="kpi-s" id="sr-kpi-pct-sub">相對調整前月薪</div>
                         </div>
                     </article>
                     <article class="kpi-card">
@@ -5885,21 +6130,24 @@
                         </div>
                     </article>
                 </section>
-                <section class="card sal-fold" id="sr-chart-card">
-                    <button type="button" class="sal-fold-toggle" id="sr-chart-toggle" onclick="toggleSalaryFold('raise')" aria-expanded="false" aria-controls="sr-chart-body">
+                <section class="card sal-fold is-open" id="sr-chart-card">
+                    <button type="button" class="sal-fold-toggle" id="sr-chart-toggle" onclick="toggleSalaryFold('raise')" aria-expanded="true" aria-controls="sr-chart-body">
                         <span class="sal-fold-copy">
                             <span class="sal-fold-title">
-                                <span class="stat-label">月薪</span>
+                                <span class="stat-label">調薪軌跡</span>
                                 <span class="sal-fold-chevron" aria-hidden="true"></span>
                             </span>
                         </span>
                         <ul class="sal-legend" aria-hidden="true">
-                            <li><i class="is-base"></i>月薪</li>
+                            <li><i class="is-base"></i>核定底薪</li>
+                            <li><i class="is-pack"></i>實際月均總包</li>
+                            <li><i class="is-cpi"></i>只跟通膨</li>
                         </ul>
                     </button>
-                    <div class="sal-fold-body" id="sr-chart-body" hidden>
+                    <div class="sal-fold-body" id="sr-chart-body">
                         <p class="sal-chart-empty" id="sr-chart-empty">尚無資料</p>
                         <div class="sal-chart hidden" id="sr-chart-wrap"><canvas id="salary-raise-chart"></canvas></div>
+                        <p class="sal-chart-note" id="sr-chart-note"></p>
                     </div>
                 </section>
                 <section class="card entry-card" id="sr-form-card">
@@ -6349,8 +6597,11 @@
         let salaryPayScope = 'latest';
         let salaryPayChart = null;
         let salaryRaiseChart = null;
+        let salaryFlowChart = null;
         let salaryPayChartSig = '';
         let salaryRaiseChartSig = '';
+        let salaryFlowChartSig = '';
+        let salaryFlowYm = 0;
         try {
             const savedSalary = JSON.parse(localStorage.getItem(K_SALARY) || '[]');
             salaryAdopt(savedSalary);
@@ -10940,8 +11191,9 @@
             const manual = salaryOptNum(rec && rec.perfManual);
             if (manual != null) return manual;
             const base = salaryOptNum(rec && rec.perfBase);
+            if (base == null) return 0;
             const net = salaryOptNum(rec && rec.perfNet);
-            if (base == null || net == null) return 0;
+            if (net == null) return base;
             return Math.round(base * net);
         }
         function salarySumKeys(rec, keys) {
@@ -10960,6 +11212,9 @@
         }
         function salaryEarned(rec) {
             return salaryPaid(rec) - (salaryOptNum(rec && rec.advance) || 0);
+        }
+        function salaryTrueNet(rec) {
+            return salaryPaid(rec) - (salaryOptNum(rec && rec.travel) || 0) - (salaryOptNum(rec && rec.advance) || 0);
         }
         function salaryBonusOf(rec) {
             const vals = SAL_BONUS_KEYS.map(key => salaryOptNum(rec && rec[key])).filter(v => v != null);
@@ -10996,7 +11251,8 @@
         function fmtSalaryPct(p) {
             if (p == null || !isFinite(p)) return '—';
             if (isPrivacyMode) return '****';
-            return (Math.round(p * 10) / 10).toFixed(1) + '%';
+            const rounded = (Math.round(p * 10) / 10).toFixed(1);
+            return (p > 0 ? '+' : '') + rounded + '%';
         }
         function fmtSalaryMoney(v) {
             if (v == null || !isFinite(Number(v))) return '<span class="text-faint">—</span>';
@@ -11195,8 +11451,9 @@
             const gross = empty ? null : salaryGross(rec);
             const deduct = empty ? null : salaryDeduct(rec);
             const paid = empty ? null : gross - deduct;
+            const travel = salaryOptNum(rec.travel) || 0;
             const advance = salaryOptNum(rec.advance) || 0;
-            const earned = empty ? null : paid - advance;
+            const earned = empty ? null : paid - travel - advance;
             salaryPut('sp-sum-gross', salaryMoneyText(gross));
             salaryPut('sp-sum-deduct', salaryMoneyText(deduct));
             salaryPut('sp-sum-paid', salaryMoneyText(paid));
@@ -11208,8 +11465,8 @@
                 preview.textContent = '';
                 return;
             }
-            let text = '發薪領到 ' + salaryMoneyText(paid);
-            if (advance) text += ' · 先墊 ' + salaryMoneyText(advance) + ' · 實際賺到 ' + salaryMoneyText(earned);
+            let text = '帳面入帳 ' + salaryMoneyText(paid);
+            if (travel || advance) text += ' · 真實淨額 ' + salaryMoneyText(earned);
             preview.textContent = text;
         }
         function refreshSalaryRaisePreview() {
@@ -11218,7 +11475,7 @@
             const prev = (rec.year && rec.month) ? salaryPrevRaise(rec.year, rec.month, salaryRaiseEditId) : null;
             const prevPkg = prev ? salaryPackage(prev) : null;
             const diff = (pkg != null && prevPkg != null) ? pkg - prevPkg : null;
-            const pct = salaryRaisePct(diff, pkg);
+            const pct = salaryRaisePct(diff, prevPkg);
             salaryPut('sr-sum-pack', salaryMoneyText(pkg));
             salaryPaintDelta('sr-sum-diff', diff);
             salaryPaintPct('sr-sum-pct', pct);
@@ -11489,18 +11746,41 @@
                 el.className = 'sal-tip is-hidden';
                 wrap.appendChild(el);
             }
-            const points = tooltip && tooltip.dataPoints && tooltip.dataPoints.filter(dp => dp.parsed && dp.parsed.y != null && isFinite(dp.parsed.y));
+            const horizontal = chart.options && chart.options.indexAxis === 'y';
+            const points = tooltip && tooltip.dataPoints && tooltip.dataPoints.filter(dp => {
+                if (!dp || dp.dataset.salHidden) return false;
+                const n = horizontal ? (dp.parsed && dp.parsed.x) : (dp.parsed && dp.parsed.y);
+                return n != null && isFinite(n) && n !== 0;
+            });
             if (!tooltip || tooltip.opacity === 0 || !points || !points.length) {
                 el.classList.add('is-hidden');
                 return;
             }
-            const body = points.map(dp => {
-                const color = dp.dataset.type === 'line' ? (dp.dataset.borderColor || dp.dataset.backgroundColor) : (dp.dataset.backgroundColor || dp.dataset.borderColor);
-                const n = dp.parsed && dp.parsed.y;
-                const text = (isPrivacyMode) ? '****' : ((n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('zh-TW'));
-                return '<div class="sal-tip-row"><span><i style="background:' + color + '"></i>' + escapeHtml(dp.dataset.label) + '</span><b>' + text + '</b></div>';
-            }).join('');
-            el.innerHTML = '<div class="sal-tip-year">' + escapeHtml(points[0].label) + '</div>' + body;
+            const money = (n) => (isPrivacyMode) ? '****' : ((n == null || !isFinite(n)) ? '—' : Math.round(n).toLocaleString('zh-TW'));
+            const swatch = (dp) => {
+                let color = dp.dataset.type === 'line' ? (dp.dataset.borderColor || dp.dataset.backgroundColor) : (dp.dataset.backgroundColor || dp.dataset.borderColor);
+                if (Array.isArray(color)) color = color[dp.dataIndex] || color[0];
+                return color || '#8fd0a8';
+            };
+            const flow = chart.canvas && chart.canvas.id === 'salary-flow-chart';
+            let body = '';
+            if (flow) {
+                const dp = points[0];
+                const n = horizontal ? dp.parsed.x : dp.parsed.y;
+                body = '<div class="sal-tip-row"><span><i style="background:' + swatch(dp) + '"></i>' + escapeHtml(dp.label) + '</span><b>' + money(n) + '</b></div>';
+            } else {
+                body = points.map(dp => {
+                    const n = horizontal ? dp.parsed.x : dp.parsed.y;
+                    const name = dp.dataset.label || dp.label;
+                    return '<div class="sal-tip-row"><span><i style="background:' + swatch(dp) + '"></i>' + escapeHtml(name) + '</span><b>' + money(n) + '</b></div>';
+                }).join('');
+                if (chart.canvas && chart.canvas.id === 'salary-pay-chart') {
+                    const total = points.reduce((sum, dp) => sum + ((horizontal ? dp.parsed.x : dp.parsed.y) || 0), 0);
+                    body += '<div class="sal-tip-row"><span>合計</span><b>' + money(total) + '</b></div>';
+                }
+            }
+            const title = flow && chart.canvas._salFlowTitle ? chart.canvas._salFlowTitle : points[0].label;
+            el.innerHTML = '<div class="sal-tip-year">' + escapeHtml(title) + '</div>' + body;
             el.classList.remove('is-hidden');
             const w = el.offsetWidth || 180;
             const h = el.offsetHeight || 72;
@@ -11515,8 +11795,8 @@
         function salaryChartInk() {
             const light = document.documentElement.dataset.theme === 'light';
             return light
-                ? { paid: '#d7c4a0', earned: '#7eaa90', line: '#3d6b52', fill: 'rgba(61, 107, 82, 0.14)', point: '#ffffff', grid: 'rgba(110, 140, 120, 0.14)', tick: '#8a968e' }
-                : { paid: '#c9a66b', earned: '#8fd0a8', line: '#8fd0a8', fill: 'rgba(143, 208, 168, 0.16)', point: '#2c2c2e', grid: 'rgba(255, 255, 255, 0.06)', tick: '#8e8e93' };
+                ? { paid: '#d7c4a0', earned: '#7eaa90', line: '#3d6b52', fill: 'rgba(61, 107, 82, 0.14)', point: '#ffffff', grid: 'rgba(110, 140, 120, 0.14)', tick: '#8a968e', fixed: '#6e947c', perf: '#7f93b5', bonus: '#c4a15a', other: '#b7a28a', down: '#c47a6a', pack: '#c4a15a', cpi: '#9a8f80', travel: '#8a9a90' }
+                : { paid: '#c9a66b', earned: '#8fd0a8', line: '#8fd0a8', fill: 'rgba(143, 208, 168, 0.16)', point: '#2c2c2e', grid: 'rgba(255, 255, 255, 0.06)', tick: '#8e8e93', fixed: '#8fd0a8', perf: '#9eb4d6', bonus: '#e0c07a', other: '#b7a898', down: '#e09a8c', pack: '#e0c07a', cpi: '#8e8e93', travel: '#8e8e93' };
         }
         function salaryFoldClosed(id) {
             const body = document.getElementById(id);
@@ -11542,30 +11822,468 @@
             salaryRaiseChartSig = '';
             requestAnimationFrame(() => renderSalaryRaiseChart(false));
         }
-        function salaryPayTrend(rows) {
+        const SAL_CPI_YOY = { 111: 2.95, 112: 2.49, 113: 2.18, 114: 1.66 };
+        const SAL_FIXED_STACK = ['fixed', 'meal', 'prof', 'duty', 'chief', 'otherAdd'];
+        const SAL_BIG_STACK = ['spring', 'perfBonus', 'opsBonus', 'yearEnd', 'bonus'];
+        const SAL_OTHER_STACK = ['ot', 'otMeal', 'backpay', 'dragon', 'moon', 'leavePay', 'birth'];
+        const SAL_FLOW_EARN = [
+            ['fixed', '固定薪資', '固定', 'fixed'],
+            ['meal', '伙食津貼', '伙食', 'fixed'],
+            ['__perf', '績效薪資', '績效', 'perf'],
+            ['prof', '專業加給', '專業', 'fixed'],
+            ['duty', '職務加給', '職務', 'fixed'],
+            ['chief', '主管加給', '主管', 'fixed'],
+            ['otherAdd', '其他加給', '加給', 'fixed'],
+            ['ot', '加班費', '加班', 'other'],
+            ['otMeal', '加班誤餐費', '誤餐', 'other'],
+            ['backpay', '追補薪資', '追補', 'other'],
+            ['spring', '春節獎金', '春節', 'bonus'],
+            ['perfBonus', '績效獎金', '績效獎', 'bonus'],
+            ['yearEnd', '年終獎金', '年終', 'bonus'],
+            ['opsBonus', '營運獎金', '營運', 'bonus'],
+            ['bonus', '獎金', '獎金', 'bonus'],
+            ['dragon', '端午禮金', '端午', 'other'],
+            ['moon', '中秋禮金', '中秋', 'other'],
+            ['leavePay', '不休假補償金', '不休假', 'other'],
+            ['birth', '生日禮金', '生日', 'other'],
+            ['travel', '差旅費', '差旅', 'travel']
+        ];
+        const SAL_FLOW_DEDUCT = [
+            ['labor', '勞保費', '勞保'],
+            ['health', '健保費', '健保'],
+            ['lunch', '午餐費', '午餐'],
+            ['tax', '所得稅', '所得稅'],
+            ['personal', '事假扣款', '事假'],
+            ['sick', '病假扣款', '病假'],
+            ['bonusTax', '獎金扣稅', '獎金稅'],
+            ['backDeduct', '補扣薪資', '補扣'],
+            ['vaccine', '疫苗接種', '疫苗'],
+            ['otherDeduct', '其他扣款', '其他扣'],
+            ['pensionSelf', '勞退自提', '勞退'],
+            ['iso', '防疫隔離', '隔離'],
+            ['care', '防疫照顧假', '照顧假']
+        ];
+        const salaryStepLabelPlugin = {
+            id: 'salaryStepLabels',
+            afterDatasetsDraw(chart) {
+                const labels = chart.canvas && chart.canvas._stepLabels;
+                if (!labels || isPrivacyMode) return;
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || meta.hidden) return;
+                const ctx = chart.ctx;
+                const ink = salaryChartInk();
+                ctx.save();
+                ctx.font = '700 11px "Noto Sans TC", sans-serif';
+                ctx.fillStyle = ink.line;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                meta.data.forEach((pt, i) => {
+                    const text = labels[i];
+                    if (!text || !pt || pt.skip) return;
+                    const y = pt.y - 8 < chart.chartArea.top + 12 ? pt.y + 16 : pt.y - 8;
+                    ctx.textBaseline = y > pt.y ? 'top' : 'bottom';
+                    ctx.fillText(text, pt.x, y);
+                });
+                ctx.restore();
+            }
+        };
+        function ensureSalaryChartPlugins() {
+            if (typeof Chart === 'undefined' || !Chart.registry || !Chart.registry.plugins) return;
+            if (!Chart.registry.plugins.get('salaryStepLabels')) Chart.register(salaryStepLabelPlugin);
+        }
+        function salaryPctNum(n) {
+            if (n == null || !isFinite(n)) return '—';
+            if (isPrivacyMode) return '****';
+            const sign = n > 0 ? '+' : (n < 0 ? '−' : '');
+            return sign + Math.abs(Math.round(n * 10) / 10).toFixed(1) + '%';
+        }
+        function salaryInflate(base, fromYear, toYear) {
+            if (base == null || !(base > 0) || !(toYear > fromYear)) return { value: base, missing: false };
+            let v = base;
+            for (let y = fromYear; y < toYear; y++) {
+                if (SAL_CPI_YOY[y] == null) return { value: null, missing: true };
+                v *= 1 + SAL_CPI_YOY[y] / 100;
+            }
+            return { value: v, missing: false };
+        }
+        function salaryStackParts(rec) {
+            return {
+                fixed: salarySumKeys(rec, SAL_FIXED_STACK),
+                perf: salaryPerfAmount(rec),
+                bonus: salarySumKeys(rec, SAL_BIG_STACK),
+                other: salarySumKeys(rec, SAL_OTHER_STACK)
+            };
+        }
+        function salaryGroupMonths(rows) {
             const map = new Map();
-            rows.forEach(r => {
-                const key = salaryYmOf(r);
-                let slot = map.get(key);
-                if (!slot) {
-                    slot = { year: parseInt(r.year, 10), month: parseInt(r.month, 10), base: 0, bonus: 0, hasPay: false };
-                    map.set(key, slot);
+            (rows || []).forEach(r => {
+                const ym = salaryYmOf(r);
+                let g = map.get(ym);
+                if (!g) {
+                    g = { ym: ym, year: parseInt(r.year, 10), month: parseInt(r.month, 10), recs: [] };
+                    map.set(ym, g);
                 }
-                if (salaryKindOf(r) === 'bonus') {
-                    slot.bonus += salaryEarned(r);
+                g.recs.push(r);
+            });
+            return Array.from(map.values()).sort((a, b) => a.ym - b.ym);
+        }
+        function salarySumRecKey(recs, key) {
+            if (key === '__perf') return recs.reduce((sum, r) => sum + salaryPerfAmount(r), 0);
+            return recs.reduce((sum, r) => sum + (salaryOptNum(r[key]) || 0), 0);
+        }
+        function salaryGroupMoney(g) {
+            let gross = 0, deduct = 0, paid = 0, travel = 0, advance = 0, bonus = 0, anyBonus = false;
+            const parts = { fixed: 0, perf: 0, bonus: 0, other: 0 };
+            g.recs.forEach(r => {
+                gross += salaryGross(r);
+                deduct += salaryDeduct(r);
+                const book = salaryPaid(r);
+                paid += book;
+                travel += salaryOptNum(r.travel) || 0;
+                advance += salaryOptNum(r.advance) || 0;
+                const b = salaryBonusOf(r);
+                if (b != null) { bonus += b; anyBonus = true; }
+                const s = salaryStackParts(r);
+                parts.fixed += s.fixed;
+                parts.perf += s.perf;
+                parts.bonus += s.bonus;
+                parts.other += s.other;
+            });
+            return { gross: gross, deduct: deduct, paid: paid, travel: travel, advance: advance, trueNet: paid - travel - advance, bonus: bonus, anyBonus: anyBonus, parts: parts };
+        }
+        function salaryYearRows(pays) {
+            const byYear = new Map();
+            const slot = (year) => {
+                let s = byYear.get(year);
+                if (!s) {
+                    s = { year: year, fixed: 0, perf: 0, bonus: 0, other: 0, months: 0, m12: null, m5: null };
+                    byYear.set(year, s);
+                }
+                return s;
+            };
+            salaryGroupMonths(pays).forEach(g => {
+                const money = salaryGroupMoney(g);
+                const s = slot(g.year);
+                s.fixed += money.parts.fixed;
+                s.perf += money.parts.perf;
+                s.bonus += money.parts.bonus;
+                s.other += money.parts.other;
+                s.months += 1;
+                if (g.month === 1 || g.month === 2) s.m12 = (s.m12 || 0) + money.trueNet;
+                if (g.month === 5) s.m5 = (s.m5 || 0) + money.trueNet;
+            });
+            salaryRaiseList().forEach(r => {
+                const year = parseInt(r.year, 10);
+                if (!year) return;
+                const yearPays = (pays || []).filter(p => parseInt(p.year, 10) === year);
+                const has = (keys) => yearPays.some(p => keys.some(k => (salaryOptNum(p[k]) || 0) !== 0));
+                let add = 0;
+                const yb = salaryOptNum(r.yearBonus) || 0;
+                const ob = salaryOptNum(r.opsBonus) || 0;
+                if (yb && !has(['yearEnd', 'spring', 'bonus'])) add += yb;
+                if (ob && !has(['opsBonus'])) add += ob;
+                if (add) slot(year).bonus += add;
+            });
+            return Array.from(byYear.values()).filter(s => s.months || s.fixed || s.perf || s.bonus || s.other).sort((a, b) => a.year - b.year);
+        }
+        function salaryYearAvgMap(pays) {
+            const map = {};
+            salaryGroupMonths(pays).forEach(g => {
+                const money = salaryGroupMoney(g);
+                if (!map[g.year]) map[g.year] = { net: 0, months: 0, avg: null };
+                map[g.year].net += money.trueNet;
+                map[g.year].months += 1;
+            });
+            Object.keys(map).forEach(y => {
+                map[y].avg = map[y].months ? map[y].net / map[y].months : null;
+            });
+            return map;
+        }
+        function salaryTrackPoints(raises, avgMap) {
+            const marks = new Map();
+            let prevBase = null;
+            raises.forEach(r => {
+                const base = salaryPackage(r);
+                const year = parseInt(r.year, 10);
+                const month = parseInt(r.month, 10) || 1;
+                const pct = (prevBase != null && base != null) ? salaryRaisePct(base - prevBase, prevBase) : null;
+                marks.set(salaryYmOf(r), { year: year, month: month, base: base, pct: pct });
+                if (base != null) prevBase = base;
+            });
+            Object.keys(avgMap || {}).forEach(key => {
+                const year = parseInt(key, 10);
+                const has = Array.from(marks.values()).some(m => m.year === year);
+                if (has) return;
+                const raise = salaryRaiseAt(year, 12);
+                marks.set(year * 100 + 12, { year: year, month: 12, base: raise ? salaryPackage(raise) : null, pct: null });
+            });
+            const points = Array.from(marks.entries()).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
+            let infl = points.length ? points[0].base : null;
+            let inflYear = points.length ? points[0].year : 0;
+            points.forEach((p, i) => {
+                p.avg = avgMap[p.year] ? avgMap[p.year].avg : null;
+                if (!i) {
+                    p.infl = infl;
                     return;
                 }
-                const bonus = salaryBonusOf(r) || 0;
-                const bonusNet = Math.max(0, bonus - (salaryOptNum(r.bonusTax) || 0));
-                slot.bonus += bonusNet;
-                slot.base += salaryEarned(r) - bonusNet;
-                slot.hasPay = true;
+                const next = salaryInflate(infl, inflYear, p.year);
+                p.infl = next.value;
+                if (next.value != null) {
+                    infl = next.value;
+                    inflYear = p.year;
+                }
             });
-            return Array.from(map.values()).sort((a, b) => (a.year * 100 + a.month) - (b.year * 100 + b.month)).map(slot => ({
-                label: salaryMonthText(slot.year, slot.month),
-                base: slot.hasPay ? slot.base : null,
-                bonus: slot.bonus > 0 ? slot.bonus : null
-            }));
+            return points;
+        }
+        function rocYearOfDate(dateStr) {
+            const m = String(dateStr || '').match(/(\d{4})/);
+            if (!m) return 0;
+            const y = parseInt(m[1], 10);
+            if (y >= 1911) return y - 1911;
+            if (y > 0 && y < 300) return y;
+            return 0;
+        }
+        function salaryInvestYear(rocYear) {
+            let buy = 0, sell = 0, div = 0, goldBuy = 0, goldSell = 0;
+            (stockRecs || []).forEach(r => {
+                if (rocYearOfDate(r.date) !== rocYear) return;
+                const kind = r.type || 'buy';
+                if (kind === 'buy') buy += num(r.cost);
+                else if (kind === 'dividend') buy += Math.max(0, num(r.cost) - num(r.dividend));
+                else if (kind === 'cash_div') div += num(r.dividend);
+            });
+            (stockSells || []).forEach(r => {
+                if (rocYearOfDate(r.date) !== rocYear) return;
+                sell += netSellProceeds(r);
+            });
+            (goldRecs || []).forEach(r => {
+                if (rocYearOfDate(r.date) !== rocYear) return;
+                goldBuy += num(r.cost);
+            });
+            (goldSells || []).forEach(r => {
+                if (rocYearOfDate(r.date) !== rocYear) return;
+                goldSell += goldSellProceeds(r);
+            });
+            return { buy: buy, sell: sell, div: div, goldBuy: goldBuy, goldSell: goldSell, net: buy + goldBuy - sell - goldSell - div };
+        }
+        function salaryInvestYears() {
+            const years = {};
+            const mark = (dateStr) => {
+                const y = rocYearOfDate(dateStr);
+                if (y) years[y] = true;
+            };
+            (stockRecs || []).forEach(r => mark(r.date));
+            (stockSells || []).forEach(r => mark(r.date));
+            (goldRecs || []).forEach(r => mark(r.date));
+            (goldSells || []).forEach(r => mark(r.date));
+            return years;
+        }
+        function salaryFlowTone(ink, tone) {
+            if (tone === 'perf') return ink.perf;
+            if (tone === 'bonus') return ink.bonus;
+            if (tone === 'other') return ink.other;
+            if (tone === 'travel') return ink.travel;
+            if (tone === 'down') return ink.down;
+            if (tone === 'total') return ink.line;
+            return ink.fixed;
+        }
+        function salaryFlowSteps(g) {
+            const steps = [];
+            SAL_FLOW_EARN.forEach(row => {
+                const value = salarySumRecKey(g.recs, row[0]);
+                if (Math.abs(value) < 0.5) return;
+                steps.push({ label: row[2], full: row[1], value: value, tone: row[3], kind: value >= 0 ? 'up' : 'down' });
+            });
+            SAL_FLOW_DEDUCT.forEach(row => {
+                const value = salarySumRecKey(g.recs, row[0]);
+                if (Math.abs(value) < 0.5) return;
+                steps.push({ label: row[2], full: row[1], value: -Math.abs(value), tone: 'down', kind: 'down' });
+            });
+            const money = salaryGroupMoney(g);
+            steps.push({ label: '帳面', full: '帳面入帳', value: money.paid, tone: 'total', kind: 'total' });
+            if (Math.abs(money.travel) >= 0.5) steps.push({ label: '扣差旅', full: '扣差旅', value: -Math.abs(money.travel), tone: 'travel', kind: 'down' });
+            if (Math.abs(money.advance) >= 0.5) steps.push({ label: '扣先墊', full: '扣先墊', value: -Math.abs(money.advance), tone: 'down', kind: 'down' });
+            steps.push({ label: '真實淨額', full: '真實薪資淨額', value: money.trueNet, tone: 'total', kind: 'total' });
+            return steps;
+        }
+        function salaryWaterfall(steps) {
+            let cursor = 0;
+            const base = [], up = [], down = [], total = [], upColor = [], downColor = [], totalColor = [];
+            const ink = salaryChartInk();
+            steps.forEach(step => {
+                const color = salaryFlowTone(ink, step.tone);
+                if (step.kind === 'total') {
+                    base.push(0);
+                    up.push(null);
+                    down.push(null);
+                    total.push(step.value);
+                    cursor = step.value;
+                } else if (step.value >= 0) {
+                    base.push(cursor);
+                    up.push(step.value);
+                    down.push(null);
+                    total.push(null);
+                    cursor += step.value;
+                } else {
+                    cursor += step.value;
+                    base.push(cursor);
+                    up.push(null);
+                    down.push(-step.value);
+                    total.push(null);
+                }
+                upColor.push(step.kind === 'up' ? color : 'rgba(0,0,0,0)');
+                downColor.push(step.kind === 'down' ? color : 'rgba(0,0,0,0)');
+                totalColor.push(step.kind === 'total' ? color : 'rgba(0,0,0,0)');
+            });
+            return { base: base, up: up, down: down, total: total, upColor: upColor, downColor: downColor, totalColor: totalColor };
+        }
+        function salaryScopedPays(pays) {
+            const scope = salaryActiveScope(pays);
+            const rows = scope === 'all' ? pays : pays.filter(r => String(parseInt(r.year, 10)) === scope);
+            return { scope: scope, rows: rows };
+        }
+        function salaryResolveFlow(groups) {
+            if (salaryFlowYm && groups.some(g => g.ym === salaryFlowYm)) return salaryFlowYm;
+            return groups.length ? groups[groups.length - 1].ym : 0;
+        }
+        function selectSalaryFlow(ym) {
+            salaryFlowYm = parseInt(ym, 10) || 0;
+            renderSalary();
+        }
+        function stepSalaryFlow(dir) {
+            const packed = salaryScopedPays(salaryPayList());
+            const groups = salaryGroupMonths(packed.rows);
+            if (!groups.length) return;
+            const cur = salaryResolveFlow(groups);
+            let idx = groups.findIndex(g => g.ym === cur);
+            if (idx < 0) idx = groups.length - 1;
+            const next = groups[Math.max(0, Math.min(groups.length - 1, idx + dir))];
+            if (!next || next.ym === cur) return;
+            salaryFlowYm = next.ym;
+            renderSalary();
+        }
+        function paintSalaryPeaks(pays, scope) {
+            const host = document.getElementById('sp-peaks');
+            if (!host) return;
+            const years = salaryYearRows(pays).filter(s => s.months);
+            if (!years.length) {
+                host.innerHTML = '';
+                return;
+            }
+            const focus = scope === 'all' ? 0 : parseInt(scope, 10);
+            host.innerHTML = years.map(s => {
+                const hi12 = s.m12 != null && (s.m5 == null || s.m12 >= s.m5);
+                const hi5 = s.m5 != null && (s.m12 == null || s.m5 > s.m12);
+                let tag = '1–2 月或 5 月還沒記';
+                if (s.m12 != null && s.m5 != null) {
+                    if (Math.abs(s.m12 - s.m5) < 1) tag = '兩段差不多';
+                    else tag = (s.m12 > s.m5 ? '高峰在 1–2 月' : '高峰在 5 月');
+                } else if (s.m12 != null) tag = '5 月還沒記';
+                else if (s.m5 != null) tag = '1–2 月還沒記';
+                return '<article class="sal-peak' + (focus && focus === s.year ? ' is-on' : '') + '">'
+                    + '<div class="sal-peak-k">' + s.year + ' 年</div>'
+                    + '<div class="sal-peak-row' + (hi12 ? ' is-hi' : '') + '"><span>1–2 月</span><b>' + salaryMoneyText(s.m12) + '</b></div>'
+                    + '<div class="sal-peak-row' + (hi5 ? ' is-hi' : '') + '"><span>5 月</span><b>' + salaryMoneyText(s.m5) + '</b></div>'
+                    + '<span class="sal-peak-tag">' + tag + '</span>'
+                    + '</article>';
+            }).join('');
+        }
+        function paintSalaryInvest(pays, scope) {
+            const host = document.getElementById('sp-invest-body');
+            const sub = document.getElementById('sp-invest-sub');
+            if (!host) return;
+            const salaryYears = {};
+            salaryGroupMonths(pays).forEach(g => {
+                if (!salaryYears[g.year]) salaryYears[g.year] = 0;
+                salaryYears[g.year] += salaryGroupMoney(g).trueNet;
+            });
+            const assetYears = salaryInvestYears();
+            const yearList = Object.keys(Object.assign({}, salaryYears, assetYears)).map(y => parseInt(y, 10)).filter(Boolean).sort((a, b) => a - b);
+            const salaryList = Object.keys(salaryYears).map(y => parseInt(y, 10)).filter(Boolean).sort((a, b) => a - b);
+            const focus = scope === 'all'
+                ? (salaryList.length ? salaryList[salaryList.length - 1] : (yearList.length ? yearList[yearList.length - 1] : 0))
+                : parseInt(scope, 10);
+            if (!yearList.length && !(salaryYears[focus] > 0)) {
+                host.innerHTML = '<p class="sal-chart-empty">記入薪水，或登一筆股票、黃金，就會算出轉化率。</p>';
+                if (sub) sub.textContent = '真實薪資淨額有多少變成股票和黃金。';
+                return;
+            }
+            const drawYear = (year) => {
+                const income = salaryYears[year] || 0;
+                const inv = salaryInvestYear(year);
+                const rate = income > 0 ? inv.net / income * 100 : null;
+                return { year: year, income: income, inv: inv, rate: rate };
+            };
+            const line = (label, value) => '<li><span>' + label + '</span><b>' + salaryMoneyText(value) + '</b></li>';
+            const rateText = (rate) => {
+                if (rate == null || !isFinite(rate)) return '—';
+                if (isPrivacyMode) return '****';
+                return (Math.round(rate * 10) / 10).toFixed(1) + '%';
+            };
+            const gauge = (rate) => {
+                const width = (!isPrivacyMode && rate != null && rate > 0) ? Math.min(100, rate) : 0;
+                return '<div class="sal-gauge" aria-hidden="true"><i style="width:' + width + '%"></i></div>';
+            };
+            if (scope === 'all') {
+                const latest = drawYear(focus);
+                if (sub) sub.textContent = focus ? (focus + ' 年真實淨額對上股票與黃金的淨投入。上方年份改成單年可看明細。') : '真實薪資淨額有多少變成股票和黃金。';
+                host.innerHTML = '<div class="sal-invest"><div class="sal-invest-top"><div><div class="stat-label">最近一年轉化率</div><div class="sal-rate-num">' + rateText(latest.rate) + '</div>' + gauge(latest.rate) + '<p class="sal-chart-note">' + (focus ? (focus + ' 年賺 ' + salaryMoneyText(latest.income) + '，淨投入 ' + salaryMoneyText(latest.inv.net) + '。') : '') + '</p></div><div class="sal-invest-bits"><div class="sal-mini"><span>真實淨額</span><b>' + salaryMoneyText(latest.income) + '</b></div><div class="sal-mini"><span>淨投入</span><b>' + salaryMoneyText(latest.inv.net) + '</b></div></div></div><div class="sal-years">' + yearList.map(year => {
+                    const row = drawYear(year);
+                    return '<div class="sal-year-line"><b>' + year + '</b>' + gauge(row.rate) + '<span>' + rateText(row.rate) + '</span></div>';
+                }).join('') + '</div><p class="sal-chart-note">淨投入＝買進現金 − 賣出收回 − 現金股息。股利再投入只計另外掏出的現金。</p></div>';
+                return;
+            }
+            const row = drawYear(focus);
+            const inv = row.inv;
+            let sentence = focus + ' 年還沒有薪資月份。';
+            if (row.income > 0 && row.rate != null) sentence = focus + ' 年賺 ' + salaryMoneyText(row.income) + '，淨投入 ' + salaryMoneyText(inv.net) + '，轉化率 ' + rateText(row.rate) + '。';
+            else if (row.income > 0) sentence = focus + ' 年真實淨額 ' + salaryMoneyText(row.income) + '。';
+            if (inv.net < 0) sentence += ' 這年賣出和股息多於買進。';
+            else if (row.income > 0 && Math.abs(inv.net) < 0.5) sentence += ' 還沒把薪水轉進股票或黃金。';
+            if (sub) sub.textContent = '淨投入＝買進現金 − 賣出收回 − 現金股息。';
+            host.innerHTML = '<div class="sal-invest"><div class="sal-invest-top"><div><div class="stat-label">' + focus + ' 年轉化率</div><div class="sal-rate-num">' + rateText(row.rate) + '</div>' + gauge(row.rate) + '<p class="sal-chart-note">' + sentence + '</p></div><div class="sal-invest-bits"><div class="sal-mini"><span>真實淨額</span><b>' + salaryMoneyText(row.income) + '</b></div><div class="sal-mini"><span>淨投入</span><b>' + salaryMoneyText(inv.net) + '</b></div></div></div><div class="sal-split"><ul>'
+                + line('股票買進', inv.buy) + line('股票賣出收回', inv.sell) + line('現金股息', inv.div)
+                + '</ul><ul>' + line('黃金買進', inv.goldBuy) + line('黃金賣出收回', inv.goldSell) + '</ul></div></div>';
+        }
+        function paintSalaryFlow(rows) {
+            const groups = salaryGroupMonths(rows);
+            const when = document.getElementById('sp-flow-when');
+            const empty = document.getElementById('sp-flow-empty');
+            const body = document.getElementById('sp-flow-body');
+            const prev = document.getElementById('sp-flow-prev');
+            const next = document.getElementById('sp-flow-next');
+            const grid = document.getElementById('sp-flow-grid');
+            const foot = document.getElementById('sp-flow-foot');
+            if (!groups.length) {
+                if (when) when.textContent = '—';
+                if (empty) empty.classList.remove('hidden');
+                if (body) body.classList.add('hidden');
+                if (prev) prev.disabled = true;
+                if (next) next.disabled = true;
+                if (salaryFlowChart) { salaryFlowChart.destroy(); salaryFlowChart = null; }
+                salaryFlowChartSig = '';
+                return null;
+            }
+            if (empty) empty.classList.add('hidden');
+            if (body) body.classList.remove('hidden');
+            const ym = salaryResolveFlow(groups);
+            const idx = groups.findIndex(g => g.ym === ym);
+            const g = groups[idx];
+            if (when) when.textContent = salaryMonthText(g.year, g.month);
+            if (prev) prev.disabled = idx <= 0;
+            if (next) next.disabled = idx >= groups.length - 1;
+            const money = salaryGroupMoney(g);
+            const earn = SAL_FLOW_EARN.map(row => ({ label: row[1], value: salarySumRecKey(g.recs, row[0]) })).filter(row => Math.abs(row.value) >= 0.5);
+            const deduct = SAL_FLOW_DEDUCT.map(row => ({ label: row[1], value: salarySumRecKey(g.recs, row[0]) })).filter(row => Math.abs(row.value) >= 0.5);
+            const list = (items) => items.length ? items.map(row => '<li><span>' + row.label + '</span><b>' + salaryMoneyText(row.value) + '</b></li>').join('') : '<li><span>沒有金額</span><b>—</b></li>';
+            if (grid) {
+                grid.innerHTML = '<div class="sal-flow-col"><h4>應發</h4><ul>' + list(earn) + '</ul></div><div class="sal-flow-col"><h4>應扣</h4><ul>' + list(deduct) + '</ul></div>';
+            }
+            if (foot) {
+                foot.innerHTML = '<div><span>帳面入帳</span><em>含差旅</em><b>' + salaryMoneyText(money.paid) + '</b></div>'
+                    + '<div class="is-real"><span>真實薪資淨額</span><em>扣差旅、扣先墊</em><b>' + salaryMoneyText(money.trueNet) + '</b></div>';
+            }
+            return g;
         }
         function renderSalaryPayChart(retry) {
             if (salarySub !== 'pay') return;
@@ -11575,11 +12293,10 @@
             if (!canvas || !wrap) return;
             const pays = salaryPayList();
             const scope = salaryActiveScope(pays);
-            const rows = scope === 'all' ? pays : pays.filter(r => String(parseInt(r.year, 10)) === scope);
-            const months = salaryPayTrend(rows);
-            const hasBonus = months.some(m => m.bonus != null);
+            const years = salaryYearRows(pays);
             wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-            if (!months.length) {
+            paintSalaryPeaks(pays, scope);
+            if (!years.length) {
                 if (salaryPayChart) { salaryPayChart.destroy(); salaryPayChart = null; }
                 salaryPayChartSig = '';
                 wrap.classList.add('hidden');
@@ -11593,63 +12310,30 @@
                 return;
             }
             const ink = salaryChartInk();
-            const dense = months.length > 18;
-            const sig = JSON.stringify(months) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
+            const focus = scope === 'all' ? 0 : parseInt(scope, 10);
+            const tone = (hex, year) => (!focus || focus === year) ? hex : (hex + '66');
+            const sig = JSON.stringify(years) + '|' + scope + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
             if (sig === salaryPayChartSig && salaryPayChart) return;
             if (salaryPayChart) { salaryPayChart.destroy(); salaryPayChart = null; }
-            const datasets = [{
-                type: 'line',
-                label: '每月實拿',
-                yAxisID: 'y',
-                data: months.map(m => m.base),
-                borderColor: ink.line,
-                backgroundColor: ink.line,
-                fill: false,
-                tension: 0.28,
-                spanGaps: true,
-                borderWidth: 2.4,
-                pointRadius: dense ? 0 : 3.5,
-                pointHoverRadius: 5,
-                pointHitRadius: 14,
-                pointBackgroundColor: ink.point,
-                pointBorderColor: ink.line,
-                pointBorderWidth: 2
-            }];
-            if (hasBonus) {
-                datasets.push({
-                    type: 'line',
-                    label: '獎金',
-                    yAxisID: 'y1',
-                    data: months.map(m => m.bonus),
-                    borderColor: ink.paid,
-                    backgroundColor: ink.paid,
-                    borderWidth: 0,
-                    pointRadius: 0,
-                    pointHoverRadius: 0,
-                    spanGaps: false
-                });
-            }
-            const scales = {
-                x: {
-                    ticks: { color: ink.tick, maxRotation: 0, autoSkip: true, font: { size: 11, weight: '600' } },
-                    grid: { display: false },
-                    border: { display: false }
-                },
-                y: {
-                    position: 'left',
-                    grace: '16%',
-                    border: { display: false },
-                    grid: { color: ink.grid, drawTicks: false },
-                    ticks: { color: ink.line, font: { size: 11, weight: '600' }, callback: salaryAxisTick }
-                }
-            };
-            if (hasBonus) scales.y1 = { display: false };
+            const pack = (key, color, label) => ({
+                label: label,
+                data: years.map(s => s[key]),
+                backgroundColor: years.map(s => tone(color, s.year)),
+                stack: 'income',
+                borderWidth: 0,
+                maxBarThickness: 56
+            });
             try {
             salaryPayChart = new Chart(canvas, {
-                type: 'line',
+                type: 'bar',
                 data: {
-                    labels: months.map(m => m.label),
-                    datasets: datasets
+                    labels: years.map(s => String(s.year)),
+                    datasets: [
+                        pack('fixed', ink.fixed, '固定底薪＋伙食'),
+                        pack('perf', ink.perf, '常態績效'),
+                        pack('bonus', ink.bonus, '大獎金池'),
+                        pack('other', ink.other, '加班與其他')
+                    ]
                 },
                 options: {
                     responsive: true,
@@ -11660,7 +12344,21 @@
                         legend: { display: false },
                         tooltip: { enabled: false, external: salaryExternalTip }
                     },
-                    scales: scales
+                    scales: {
+                        x: {
+                            stacked: true,
+                            ticks: { color: ink.tick, maxRotation: 0, font: { size: 12, weight: '700' } },
+                            grid: { display: false },
+                            border: { display: false }
+                        },
+                        y: {
+                            stacked: true,
+                            grace: '12%',
+                            border: { display: false },
+                            grid: { color: ink.grid, drawTicks: false },
+                            ticks: { color: ink.tick, font: { size: 11, weight: '600' }, callback: salaryAxisTick }
+                        }
+                    }
                 }
             });
             salaryPayChartSig = sig;
@@ -11669,6 +12367,103 @@
                 salaryPayChartSig = '';
             }
         }
+        function renderSalaryFlowChart(retry) {
+            if (salarySub !== 'pay') return;
+            const canvas = document.getElementById('salary-flow-chart');
+            const wrap = document.getElementById('sp-flow-wrap');
+            if (!canvas || !wrap) return;
+            const packed = salaryScopedPays(salaryPayList());
+            const g = paintSalaryFlow(packed.rows);
+            wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
+            if (!g) return;
+            const steps = salaryFlowSteps(g);
+            if (!wrap.offsetWidth) {
+                if (!retry) requestAnimationFrame(() => renderSalaryFlowChart(true));
+                return;
+            }
+            wrap.style.height = Math.max(180, Math.min(440, steps.length * 28 + 28)) + 'px';
+            const kinds = g.recs.map(r => salaryKindOf(r));
+            const kindText = kinds.indexOf('bonus') >= 0 && kinds.indexOf('pay') >= 0 ? '薪水＋年終' : (kinds.indexOf('bonus') >= 0 ? '年終' : '薪水');
+            canvas._salFlowTitle = salaryMonthText(g.year, g.month) + ' ' + kindText;
+            const sig = JSON.stringify(steps.map(s => [s.label, s.value])) + '|' + canvas._salFlowTitle + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
+            if (sig === salaryFlowChartSig && salaryFlowChart) return;
+            if (salaryFlowChart) { salaryFlowChart.destroy(); salaryFlowChart = null; }
+            const bars = salaryWaterfall(steps);
+            const ink = salaryChartInk();
+            try {
+            salaryFlowChart = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: steps.map(s => s.label),
+                    datasets: [
+                        { label: '', salHidden: true, data: bars.base, backgroundColor: 'rgba(0,0,0,0)', stack: 'flow', borderWidth: 0 },
+                        { label: '增加', data: bars.up, backgroundColor: bars.upColor, stack: 'flow', borderWidth: 0, maxBarThickness: 18 },
+                        { label: '減少', data: bars.down, backgroundColor: bars.downColor, stack: 'flow', borderWidth: 0, maxBarThickness: 18 },
+                        { label: '結餘', data: bars.total, backgroundColor: bars.totalColor, stack: 'flow', borderWidth: 0, maxBarThickness: 18 }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    ...lineMotionOptions(640),
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false, external: salaryExternalTip }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            border: { display: false },
+                            grid: { color: ink.grid, drawTicks: false },
+                            ticks: { color: ink.tick, font: { size: 11, weight: '600' }, callback: salaryAxisTick }
+                        },
+                        y: {
+                            stacked: true,
+                            border: { display: false },
+                            grid: { display: false },
+                            ticks: { color: ink.tick, font: { size: 11, weight: '700' }, autoSkip: false }
+                        }
+                    }
+                }
+            });
+            salaryFlowChartSig = sig;
+            } catch (e) {
+                salaryFlowChart = null;
+                salaryFlowChartSig = '';
+            }
+        }
+        function paintSalaryRaiseNote(raises, avgMap) {
+            const el = document.getElementById('sr-chart-note');
+            if (!el) return;
+            if (!raises.length) {
+                el.textContent = '';
+                return;
+            }
+            const first = raises[0];
+            const last = raises[raises.length - 1];
+            const b0 = salaryPackage(first);
+            const b1 = salaryPackage(last);
+            const year = parseInt(last.year, 10);
+            const avg = avgMap[year];
+            const bits = [];
+            if (b1 != null && avg && avg.avg != null && b1 > 0) {
+                const mult = avg.avg / b1;
+                bits.push(year + ' 年核定底薪 ' + salaryMoneyText(b1) + '，月均實領 ' + salaryMoneyText(avg.avg) + '，是底薪的 ' + (isPrivacyMode ? '****' : mult.toFixed(2)) + ' 倍（' + avg.months + ' 個月份）。');
+            } else bits.push('記入各月薪水後，會疊上實際月均實領。');
+            if (b0 > 0 && b1 != null && parseInt(last.year, 10) > parseInt(first.year, 10)) {
+                const grow = (b1 / b0 - 1) * 100;
+                const inf = salaryInflate(b0, parseInt(first.year, 10), parseInt(last.year, 10));
+                if (inf.value != null) {
+                    const infPct = (inf.value / b0 - 1) * 100;
+                    const gap = grow - infPct;
+                    bits.push('底薪自 ' + first.year + ' 年累計 ' + salaryPctNum(grow) + '，同期通膨 ' + salaryPctNum(infPct) + '，' + (gap >= 0 ? '跑贏 ' : '落後 ') + (isPrivacyMode ? '****' : Math.abs(Math.round(gap * 10) / 10).toFixed(1)) + ' 個百分點。');
+                } else bits.push('這段有年份還沒有主計總處全年 CPI，通膨線先畫到有資料的地方。');
+            }
+            bits.push('通膨用主計總處 CPI 全年年增率（111 年 2.95%、112 年 2.49%、113 年 2.18%、114 年 1.66%；115 年全年尚未公布）。');
+            el.textContent = bits.join('');
+        }
         function renderSalaryRaiseChart(retry) {
             if (salarySub !== 'raise') return;
             if (salaryFoldClosed('sr-chart-body')) return;
@@ -11676,15 +12471,18 @@
             const wrap = document.getElementById('sr-chart-wrap');
             const empty = document.getElementById('sr-chart-empty');
             if (!canvas || !wrap) return;
-            const rows = salaryRaiseList().filter(r => salaryPackage(r) != null);
+            const raises = salaryRaiseList().filter(r => salaryPackage(r) != null);
+            const avgMap = salaryYearAvgMap(salaryPayList());
+            paintSalaryRaiseNote(raises, avgMap);
             wrap.classList.toggle('privacy-masked', !!isPrivacyMode);
-            if (!rows.length) {
+            if (!raises.length) {
                 if (salaryRaiseChart) { salaryRaiseChart.destroy(); salaryRaiseChart = null; }
                 salaryRaiseChartSig = '';
                 wrap.classList.add('hidden');
                 if (empty) empty.classList.remove('hidden');
                 return;
             }
+            const points = salaryTrackPoints(raises, avgMap);
             wrap.classList.remove('hidden');
             if (empty) empty.classList.add('hidden');
             if (!wrap.offsetWidth) {
@@ -11692,31 +12490,63 @@
                 return;
             }
             const ink = salaryChartInk();
-            const sig = JSON.stringify(rows.map(r => [salaryYmOf(r), salaryPackage(r)])) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
+            const sig = JSON.stringify(points.map(p => [p.year, p.month, p.base, p.avg, p.infl, p.pct])) + '|' + (document.documentElement.dataset.theme || '') + '|' + (isPrivacyMode ? 'p' : 'o');
             if (sig === salaryRaiseChartSig && salaryRaiseChart) return;
             if (salaryRaiseChart) { salaryRaiseChart.destroy(); salaryRaiseChart = null; }
+            canvas._stepLabels = points.map(p => (p.pct == null ? '' : salaryPctNum(p.pct)));
+            ensureSalaryChartPlugins();
             try {
             salaryRaiseChart = new Chart(canvas, {
                 type: 'line',
                 data: {
-                    labels: rows.map(r => salaryMonthText(r.year, r.month || 1)),
-                    datasets: [{
-                        label: '月薪',
-                        data: rows.map(r => salaryPackage(r)),
-                        borderColor: ink.line,
-                        backgroundColor: ink.line,
-                        tension: 0.38,
-                        borderWidth: 2.4,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: ink.point,
-                        pointBorderColor: ink.line,
-                        pointBorderWidth: 2
-                    }]
+                    labels: points.map(p => salaryMonthText(p.year, p.month)),
+                    datasets: [
+                        {
+                            label: '核定底薪',
+                            data: points.map(p => p.base),
+                            borderColor: ink.line,
+                            backgroundColor: ink.line,
+                            stepped: 'after',
+                            borderWidth: 2.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: ink.point,
+                            pointBorderColor: ink.line,
+                            pointBorderWidth: 2,
+                            spanGaps: true
+                        },
+                        {
+                            label: '實際月均總包',
+                            data: points.map(p => p.avg),
+                            borderColor: ink.pack,
+                            backgroundColor: ink.pack,
+                            tension: 0,
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: ink.point,
+                            pointBorderColor: ink.pack,
+                            pointBorderWidth: 2,
+                            spanGaps: true
+                        },
+                        {
+                            label: '只跟通膨',
+                            data: points.map(p => p.infl),
+                            borderColor: ink.cpi,
+                            backgroundColor: ink.cpi,
+                            borderDash: [5, 4],
+                            borderWidth: 1.6,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            spanGaps: false,
+                            tension: 0
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { top: 18 } },
                     interaction: { mode: 'index', intersect: false },
                     ...lineMotionOptions(720),
                     plugins: {
@@ -11730,7 +12560,7 @@
                             border: { display: false }
                         },
                         y: {
-                            grace: '12%',
+                            grace: '18%',
                             border: { display: false },
                             grid: { color: ink.grid, drawTicks: false },
                             ticks: { color: ink.line, font: { size: 11, weight: '600' }, callback: salaryAxisTick }
@@ -11746,7 +12576,10 @@
         }
         function paintSalaryCharts() {
             if (salarySub === 'raise') renderSalaryRaiseChart(false);
-            else renderSalaryPayChart(false);
+            else {
+                renderSalaryPayChart(false);
+                renderSalaryFlowChart(false);
+            }
         }
         function salaryActiveScope(pays) {
             if (!pays.length || salaryPayScope === 'all') return 'all';
@@ -11796,11 +12629,12 @@
                 subs.forEach(id => salaryPut(id, '尚無月份'));
                 return;
             }
-            let paid = 0, earned = 0, advance = 0, bonus = 0, anyBonus = false;
+            let paid = 0, earned = 0, advance = 0, travel = 0, bonus = 0, anyBonus = false;
             rows.forEach(r => {
                 paid += salaryPaid(r);
-                earned += salaryEarned(r);
+                earned += salaryTrueNet(r);
                 advance += salaryOptNum(r.advance) || 0;
+                travel += salaryOptNum(r.travel) || 0;
                 const b = salaryBonusOf(r);
                 if (b != null) { bonus += b; anyBonus = true; }
             });
@@ -11812,8 +12646,8 @@
             setText('sp-kpi-earned', salaryMoneyText(earned));
             setText('sp-kpi-advance', salaryMoneyText(advance));
             setText('sp-kpi-bonus', anyBonus ? salaryMoneyText(bonus) : '--');
-            salaryPut('sp-kpi-paid-sub', label);
-            salaryPut('sp-kpi-earned-sub', advance ? '已扣掉先墊' : '沒有先墊，與發薪相同');
+            salaryPut('sp-kpi-paid-sub', label + (travel ? ' · 含差旅' : ''));
+            salaryPut('sp-kpi-earned-sub', (travel || advance) ? '已扣差旅與先墊' : '沒有差旅或先墊');
             salaryPut('sp-kpi-advance-sub', label);
             salaryPut('sp-kpi-bonus-sub', legacy ? '不含尚未併入的舊年度獎金' : (anyBonus ? '年終、營運、春節、端午、中秋、績效、不休假、生日' : (scope === 'all' ? '還沒記獎金' : '這年還沒記獎金')));
         }
@@ -11828,7 +12662,7 @@
             const pkg = salaryPackage(latest);
             const prevPkg = prev ? salaryPackage(prev) : null;
             const diff = (pkg != null && prevPkg != null) ? pkg - prevPkg : null;
-            const pct = salaryRaisePct(diff, pkg);
+            const pct = salaryRaisePct(diff, prevPkg);
             setText('sr-kpi-pack', pkg == null ? '--' : salaryMoneyText(pkg));
             setText('sr-kpi-diff', diff == null ? '--' : salarySignedText(diff));
             setText('sr-kpi-pct', pct == null ? '--' : fmtSalaryPct(pct));
@@ -11838,7 +12672,7 @@
             const diffSub = document.getElementById('sr-kpi-diff-sub');
             if (diffSub) diffSub.textContent = prev ? ('相對於 ' + salaryMonthText(prev.year, prev.month || 1)) : '尚無上一筆';
             const pctSub = document.getElementById('sr-kpi-pct-sub');
-            if (pctSub) pctSub.textContent = '調薪 ÷ 調整後月薪';
+            if (pctSub) pctSub.textContent = '相對調整前月薪';
             const whenSub = document.getElementById('sr-kpi-when-sub');
             if (whenSub) whenSub.textContent = String((parseInt(latest.year, 10) || 0) + 1911);
             setSignedClass('sr-kpi-diff', diff);
@@ -11847,36 +12681,43 @@
         function paintSalaryPayTable(pays, scope) {
             const body = document.getElementById('sp-list');
             if (!body) return;
-            if (!pays.length) {
-                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + (scope === 'all' ? '還沒有月份紀錄。上方照薪資表填一個月，獎金跟當月一起記。' : '這一年還沒有紀錄。') + '</td></tr>';
+            const groups = salaryGroupMonths(pays);
+            if (!groups.length) {
+                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + (scope === 'all' ? '還沒有月份紀錄。年終另開一張單、用同一個月份，這裡會合併。' : '這一年還沒有紀錄。') + '</td></tr>';
                 return;
             }
+            const pick = salaryResolveFlow(groups);
             let html = '';
             let gross = 0, deduct = 0, paid = 0, travel = 0, advance = 0, earned = 0, bonus = 0, anyBonus = false;
-            pays.slice().reverse().forEach(rec => {
-                const g = salaryGross(rec);
-                const d = salaryDeduct(rec);
-                const p = g - d;
-                const t = salaryOptNum(rec.travel);
-                const a = salaryOptNum(rec.advance) || 0;
-                const e = p - a;
-                const b = salaryBonusOf(rec);
-                gross += g; deduct += d; paid += p; travel += t || 0; advance += a; earned += e;
-                if (b != null) { bonus += b; anyBonus = true; }
-                const idArg = salaryArg(rec.id);
-                html += '<tr>'
-                    + '<td class="sal-year-cell"><b>' + salaryMonthText(rec.year, rec.month) + '</b><span class="sal-ce">' + (parseInt(rec.year, 10) + 1911) + (salaryKindOf(rec) === 'bonus' ? ' · 年終' : '') + '</span></td>'
-                    + '<td>' + fmtSalaryMoney(g) + '</td>'
-                    + '<td>' + fmtSalaryMoney(d) + '</td>'
-                    + '<td>' + fmtSalaryMoney(p) + '</td>'
-                    + '<td>' + (t == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(t)) + '</td>'
-                    + '<td>' + (salaryOptNum(rec.advance) == null ? '<span class="text-faint">—</span>' : fmtSalaryMoney(a)) + '</td>'
-                    + '<td>' + fmtSalaryMoney(e) + '</td>'
-                    + '<td>' + fmtSalaryMoney(b) + '</td>'
-                    + '<td><div class="sal-ops"><button type="button" onclick="editSalaryPay(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalaryPay(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
+            groups.slice().reverse().forEach(g => {
+                const money = salaryGroupMoney(g);
+                const travelKnown = g.recs.some(r => salaryOptNum(r.travel) != null);
+                const advanceKnown = g.recs.some(r => salaryOptNum(r.advance) != null);
+                gross += money.gross; deduct += money.deduct; paid += money.paid; travel += money.travel; advance += money.advance; earned += money.trueNet;
+                if (money.anyBonus) { bonus += money.bonus; anyBonus = true; }
+                const kinds = g.recs.map(r => salaryKindOf(r));
+                const tag = kinds.indexOf('bonus') >= 0 && kinds.indexOf('pay') >= 0 ? '薪水＋年終' : (kinds.indexOf('bonus') >= 0 ? '年終' : '');
+                let ops = '';
+                g.recs.forEach(rec => {
+                    const idArg = salaryArg(rec.id);
+                    const name = salaryKindOf(rec) === 'bonus' ? '年終' : '薪水';
+                    const editLabel = g.recs.length > 1 ? name : '✎';
+                    ops += '<button type="button" onclick="event.stopPropagation();editSalaryPay(\'' + idArg + '\')" aria-label="編輯' + name + '">' + editLabel + '</button>';
+                    ops += '<button type="button" onclick="event.stopPropagation();deleteSalaryPay(\'' + idArg + '\')" aria-label="刪除' + name + '">✕</button>';
+                });
+                html += '<tr class="' + (g.ym === pick ? 'is-pick' : '') + '" onclick="selectSalaryFlow(' + g.ym + ')">'
+                    + '<td class="sal-year-cell"><b>' + salaryMonthText(g.year, g.month) + '</b><span class="sal-ce">' + (g.year + 1911) + (tag ? ' · ' + tag : '') + '</span></td>'
+                    + '<td>' + fmtSalaryMoney(money.gross) + '</td>'
+                    + '<td>' + fmtSalaryMoney(money.deduct) + '</td>'
+                    + '<td>' + fmtSalaryMoney(money.paid) + '</td>'
+                    + '<td>' + (travelKnown ? fmtSalaryMoney(money.travel) : '<span class="text-faint">—</span>') + '</td>'
+                    + '<td>' + (advanceKnown ? fmtSalaryMoney(money.advance) : '<span class="text-faint">—</span>') + '</td>'
+                    + '<td>' + fmtSalaryMoney(money.trueNet) + '</td>'
+                    + '<td>' + (money.anyBonus ? fmtSalaryMoney(money.bonus) : '<span class="text-faint">—</span>') + '</td>'
+                    + '<td><div class="sal-ops">' + ops + '</div></td>'
                     + '</tr>';
             });
-            if (pays.length > 1) html += '<tr class="is-total"><td class="sal-year-cell">合計</td>'
+            if (groups.length > 1) html += '<tr class="is-total"><td class="sal-year-cell">合計</td>'
                 + '<td>' + fmtSalaryMoney(gross) + '</td>'
                 + '<td>' + fmtSalaryMoney(deduct) + '</td>'
                 + '<td>' + fmtSalaryMoney(paid) + '</td>'
@@ -11900,7 +12741,7 @@
                 const pkg = salaryPackage(rec);
                 const prevPkg = prev ? salaryPackage(prev) : null;
                 const diff = (pkg != null && prevPkg != null) ? pkg - prevPkg : null;
-                const pct = salaryRaisePct(diff, pkg);
+                const pct = salaryRaisePct(diff, prevPkg);
                 const idArg = salaryArg(rec.id);
                 html += '<tr>'
                     + '<td class="sal-year-cell"><b>' + salaryMonthText(rec.year, rec.month || 1) + '</b><span class="sal-ce">' + (parseInt(rec.year, 10) + 1911) + '</span></td>'
@@ -11956,6 +12797,7 @@
             paintSalaryPayTable(scoped, scope);
             paintSalaryRaiseTable(raises);
             paintSalaryLegacy();
+            paintSalaryInvest(pays, scope);
             paintSalaryCharts();
             refreshSalaryPayPreview();
             refreshSalaryRaisePreview();
@@ -11976,6 +12818,7 @@
             if (scopeWrap) scopeWrap.classList.toggle('hidden', salarySub !== 'pay');
             salaryPayChartSig = '';
             salaryRaiseChartSig = '';
+            salaryFlowChartSig = '';
             renderSalary();
             if (typeof playSurfaceMotion === 'function') playSurfaceMotion(document.getElementById(salarySub === 'pay' ? 'sal-panel-pay' : 'sal-panel-raise'));
         }
@@ -12116,6 +12959,7 @@
             if (t === 'salary') {
                 salaryPayChartSig = '';
                 salaryRaiseChartSig = '';
+                salaryFlowChartSig = '';
                 renderSalary();
             }
             if (t === 'overview') {
