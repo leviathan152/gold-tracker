@@ -1667,7 +1667,8 @@
         }
         body[data-view="settings"] .app-shell,
         body[data-view="backtest"] .app-shell,
-        body[data-view="salary"] .app-shell {
+        body[data-view="salary"] .app-shell,
+        body[data-view="help"] .app-shell {
             overflow: auto;
         }
         #view-salary:not(.hidden) {
@@ -3392,9 +3393,81 @@
         #view-settings.hidden,
         #view-backtest.hidden,
         #view-salary.hidden,
+        #view-help.hidden,
         #section-stock.hidden,
         #section-gold.hidden {
             display: none !important;
+        }
+        #view-help { width: 100%; padding-bottom: 1.25rem; }
+        #view-help .help-lead {
+            margin: 0 0 0.7rem;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: var(--muted);
+        }
+        #view-help .help-note {
+            margin: 0 0 0.7rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: var(--ink);
+            background: color-mix(in srgb, var(--sage) 16%, transparent);
+        }
+        #view-help .help-group { margin-bottom: 0.95rem; }
+        #view-help .help-group > h2 {
+            margin: 0.1rem 0 0.45rem;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+        }
+        #view-help .help-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.45rem;
+        }
+        @media (min-width: 960px) {
+            #view-help .help-grid {
+                grid-template-columns: 1fr 1fr;
+                align-items: start;
+            }
+        }
+        #view-help .help-card { padding: 0.85rem 0.95rem; }
+        #view-help .help-card h3 {
+            margin: 0;
+            font-size: 0.92rem;
+            font-weight: 750;
+        }
+        #view-help .help-eq {
+            margin: 0.35rem 0 0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.45;
+            color: var(--ink);
+        }
+        #view-help .help-body p {
+            margin: 0.35rem 0 0;
+            color: var(--muted);
+            font-size: 0.75rem;
+            line-height: 1.6;
+        }
+        #view-help .help-body strong { color: var(--ink); font-weight: 700; }
+        #view-help .help-try {
+            margin: 0.55rem 0 0;
+            padding: 0.5rem 0.65rem;
+            border-radius: 0.65rem;
+            background: color-mix(in srgb, var(--sage) 14%, transparent);
+            color: var(--ink);
+            font-size: 0.75rem;
+            line-height: 1.55;
+        }
+        #view-help .help-try b {
+            display: block;
+            margin-bottom: 0.15rem;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--muted);
         }
         #view-overview:not(.hidden) {
             flex: 1;
@@ -5450,7 +5523,7 @@
                 <span class="div-alert-dot" aria-hidden="true"></span>
                 <span id="div-alert-open-label">本月除息</span>
             </button>
-            <button type="button" id="formula-open" class="app-nav-btn" aria-label="說明" title="計算說明">
+            <button type="button" class="app-nav-btn" data-view="help" onclick="switchView('help')" aria-label="說明" title="計算說明">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.6 9.5a2.45 2.45 0 0 1 4.55 1.25c0 1.65-2.45 1.85-2.45 3.35"/><circle cx="12" cy="17.15" r="0.85" fill="currentColor" stroke="none"/></svg>
                 說明
             </button>
@@ -6201,6 +6274,11 @@
             </div>
             </div>
         </div>
+        <div id="view-help" class="hidden">
+            <p class="help-lead">每一則都是畫面上的算法。試算用你現在的持倉、報價，以及已經查過的股利。</p>
+            <p class="help-note" id="help-privacy-note" hidden>持倉金額目前隱藏。到設定解開之後，試算會改用你的金額。股利頁查到的殖利率仍會顯示。</p>
+            <div id="help-list"></div>
+        </div>
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
                 <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開設定</p>
@@ -6457,14 +6535,6 @@
                 <button type="button" onclick="submitClearDataPassword()" class="flex-1 py-3 rounded-xl font-bold text-sm text-white" style="background: var(--loss)">確認清除</button>
             </div>
         </div>
-    </div>
-
-        <div id="formula-pop" class="formula-pop hidden" role="dialog" aria-modal="false" aria-labelledby="formula-pop-title">
-        <div class="formula-pop-head">
-            <div id="formula-pop-title" class="formula-pop-title">計算說明</div>
-            <button type="button" class="formula-pop-x" id="formula-pop-close" aria-label="關閉">×</button>
-        </div>
-        <div id="formula-pop-body" class="formula-pop-body formula-sheet-body"></div>
     </div>
 
     <script>
@@ -8309,6 +8379,7 @@
             if (currentView === 'backtest' && btPack) paintBacktest(btPack);
             refreshCodeSelects();
             if (typeof syncDivAlerts === 'function') syncDivAlerts();
+            if (currentView === 'help' && typeof renderHelp === 'function') renderHelp();
             pushMacStatus();
         }
 
@@ -12827,7 +12898,7 @@
         }
         const surfaceTimers = new WeakMap();
         function motionTargets(root) {
-            const sel = '.kpi-card, .ov-charts > .card, .ov-stats > .card, .asset-subnav, .entry-card, .record-table, .bt-board, .settings-fold';
+            const sel = '.kpi-card, .ov-charts > .card, .ov-stats > .card, .asset-subnav, .entry-card, .record-table, .bt-board, .settings-fold, .help-card';
             const seen = new Set();
             const out = [];
             root.querySelectorAll(sel).forEach((el) => {
@@ -12913,7 +12984,7 @@
             if (t === 'coll') t = 'stock';
             if (t === 'gold' && !assetEnabled('gold')) t = 'overview';
             if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
-            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings' && t !== 'backtest' && t !== 'salary') t = 'overview';
+            if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings' && t !== 'backtest' && t !== 'salary' && t !== 'help') t = 'overview';
             currentView = t;
             document.body.dataset.view = t;
             const ov = document.getElementById('view-overview');
@@ -12924,6 +12995,8 @@
             if (salary) salary.classList.toggle('hidden', t !== 'salary');
             const settings = document.getElementById('view-settings');
             if (settings) settings.classList.toggle('hidden', t !== 'settings');
+            const help = document.getElementById('view-help');
+            if (help) help.classList.toggle('hidden', t !== 'help');
             const stock = document.getElementById('section-stock');
             const gold = document.getElementById('section-gold');
             if (stock) stock.classList.toggle('hidden', t !== 'stock');
@@ -12937,7 +13010,8 @@
                 salary: ['薪資', ''],
                 stock: ['股票', ''],
                 gold: ['黃金', ''],
-                settings: ['設定', '']
+                settings: ['設定', ''],
+                help: ['說明', '']
             };
             const pair = titles[t] || ['資產管理', ''];
             const titleEl = document.getElementById('page-title');
@@ -12948,6 +13022,7 @@
             else closeSettingsModal();
             closeSidebar();
             requestAnimationFrame(() => placeNavGlide());
+            if (t === 'help') renderHelp();
             if (t !== prevView) {
                 const roots = {
                     overview: 'view-overview',
@@ -12955,7 +13030,8 @@
                     salary: 'view-salary',
                     settings: 'view-settings',
                     stock: 'section-stock',
-                    gold: 'section-gold'
+                    gold: 'section-gold',
+                    help: 'view-help'
                 };
                 playSurfaceMotion(document.getElementById(roots[t]));
             }
@@ -14066,8 +14142,6 @@
                 body: '<p>只平均有除息前價的那些期。股票股利不計入現金。填息天數是除息後股價第一次回到除息前價的交易日數，最多看 250 天。</p>'
             }
         };
-        const FORMULA_BULB_SVG = '';
-        let formulaAnchor = null;
         function chartInk() {
             const mac = document.documentElement.classList.contains('mac-shell');
             const light = document.documentElement.dataset.theme === 'light';
@@ -14089,66 +14163,345 @@
             if (mac) return 'rgba(255,255,255,0.06)';
             return 'rgba(150, 180, 255, 0.12)';
         }
-        function closeFormula() {
-            const pop = document.getElementById('formula-pop');
-            if (pop) pop.classList.add('hidden');
-            if (formulaAnchor) formulaAnchor.classList.remove('is-on');
-            formulaAnchor = null;
+        const HELP_GROUPS = [
+            ['總覽', ['worth', 'dividend', 'total-cost', 'total-perf', 'unreal', 'xirr', 'trend', 'alloc']],
+            ['股票', ['stock-worth', 'stock-cost', 'stock-unreal', 'stock-perf', 'stock-xirr', 'stock-shares', 'stock-realized', 'stock-row', 'sum-perf']],
+            ['賣出', ['sell-profit', 'sell-rate']],
+            ['黃金', ['gold-worth', 'gold-cost', 'gold-unreal', 'gold-perf', 'gold-price', 'gold-weight', 'gold-realized', 'gold-labor', 'gold-row']],
+            ['股利', ['div-expect', 'div-yield']]
+        ];
+        function helpMoney(n) { return fNum(Number(n) || 0); }
+        function helpPct(n) {
+            if (!isFinite(Number(n))) return '—';
+            return fNum(Number(n), false);
         }
-        function placeFormula(btn) {
-            const pop = document.getElementById('formula-pop');
-            if (!pop || !btn) return;
-            const r = btn.getBoundingClientRect();
-            const w = pop.offsetWidth;
-            const h = pop.offsetHeight;
-            let left = r.right + 10;
-            let top = r.top;
-            if (left + w > window.innerWidth - 12) left = Math.max(12, r.left - w - 10);
-            if (top + h > window.innerHeight - 12) top = Math.max(12, window.innerHeight - h - 12);
-            if (top < 12) top = 12;
-            pop.style.left = left + 'px';
-            pop.style.top = top + 'px';
+        function helpShares(n) {
+            if (isPrivacyMode) return '****';
+            return Number(n || 0).toLocaleString('zh-TW') + ' 股';
         }
-        function renderFormulaSheet() {
-            const body = document.getElementById('formula-pop-body');
-            if (!body) return;
-            body.innerHTML = Object.keys(FORMULAS).map((id) => {
-                const spec = FORMULAS[id];
-                return '<section class="formula-item"><h4>' + escapeHtml(spec.title) + '</h4><div class="formula-pop-eq">' + escapeHtml(spec.eq) + '</div>' + spec.body + '</section>';
-            }).join('');
+        function helpGrams(n) {
+            if (isPrivacyMode) return '****';
+            return (Number(n) || 0).toLocaleString('zh-TW', { maximumFractionDigits: 2 }) + ' 公克';
         }
-        function openFormula(btn) {
-            const pop = document.getElementById('formula-pop');
-            if (!pop || !btn) return;
-            if (formulaAnchor === btn && !pop.classList.contains('hidden')) {
-                closeFormula();
-                return;
+        function helpPx(n) {
+            if (isPrivacyMode) return '****';
+            if (!(Number(n) > 0)) return '沒有價格';
+            return 'NT$' + Number(n).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function helpEmpty() { return '還沒有持倉，記入之後會用你的數字算一次。'; }
+        function helpFlowCount(cfs) {
+            return (cfs || []).filter(c => c && isFinite(c.amount) && Math.abs(c.amount) > 1e-9).length;
+        }
+        function stockQuote(r) { return marketPrices[r.code] || r.buyPrice || 0; }
+        function helpTopStock() {
+            let best = null;
+            stockRecs.forEach(r => {
+                const sh = num(r.shares);
+                if (!(sh > 0)) return;
+                const px = stockQuote(r);
+                const val = px * sh;
+                if (!best || val > best.val) best = { r, sh, px, val };
+            });
+            return best;
+        }
+        function helpLatest(rows) {
+            if (!rows || !rows.length) return null;
+            return rows.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
+        }
+        function helpSellHead(r) {
+            const name = String(r.code || r.name || '').trim();
+            if (name && r.date) return name + ' ' + r.date;
+            return name || r.date || '這一筆';
+        }
+        function helpSellWho(r) { return String(r.code || r.name || '').trim() || '這一筆'; }
+        function formulaBook() {
+            const inc = activeInc();
+            const goldG = currentGoldTwdPerGram();
+            let sV = 0, sD = 0, sShares = 0;
+            stockRecs.forEach(r => {
+                const sh = num(r.shares);
+                sV += stockQuote(r) * sh;
+                sD += num(r.dividend);
+                sShares += sh;
+            });
+            const sHoldNet = stockRecs.reduce((a, r) => a + netHoldingCashCost(r), 0);
+            const sSellSum = sumSellProfit(stockSells);
+            const sSoldCost = sumSellBuyCost(stockSells);
+            let gV = 0, gC = 0, gW = 0;
+            goldRecs.forEach(r => {
+                const grams = goldToGrams(r.weight, r.unit);
+                gV += grams * goldG;
+                gC += num(r.cost);
+                gW += grams;
+            });
+            const gSellSum = sumSellProfit(goldSells);
+            const gSoldCost = sumSellBuyCost(goldSells);
+            const tV = (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0);
+            let tHold = 0, tReal = 0, tSold = 0;
+            if (inc.stockPerf) { tHold += sHoldNet; tReal += sSellSum; tSold += sSoldCost; }
+            if (inc.goldPerf) { tHold += gC; tReal += gSellSum; tSold += gSoldCost; }
+            let tUnreal = 0;
+            if (inc.stockWorth) tUnreal += sV - sHoldNet;
+            if (inc.goldWorth) tUnreal += gV - gC;
+            const sFlows = buildStockCashflows(sV);
+            const tFlows = buildTotalCashflows(sV, gV, 0, inc);
+            return {
+                inc, goldG, sV, sD, sShares, sHoldNet, sSellSum, sSoldCost,
+                gV, gC, gW, gSellSum, gSoldCost, tV, tHold, tReal, tSold, tUnreal,
+                sPerf: totalPerfPct(sV, sHoldNet, sSellSum, sSoldCost),
+                gPerf: totalPerfPct(gV, gC, gSellSum, gSoldCost),
+                tPerf: totalPerfPct(tV, tHold, tReal, tSold),
+                sXirr: xirr(sFlows),
+                tXirr: xirr(tFlows),
+                sFlowN: helpFlowCount(sFlows),
+                tFlowN: helpFlowCount(tFlows)
+            };
+        }
+        function formulaTry(id, book) {
+            const drip = stockRecs.find(isDripRec);
+            switch (id) {
+                case 'worth': {
+                    if (!stockRecs.length && !goldRecs.length) return helpEmpty();
+                    const parts = [];
+                    if (book.inc.stockWorth) parts.push('股票 ' + helpMoney(book.sV));
+                    if (book.inc.goldWorth) parts.push('黃金 ' + helpMoney(book.gV));
+                    if (!parts.length) return '股票和黃金都沒打開計入現值，總覽這格是 ' + helpMoney(0) + '。';
+                    let line = parts.join(' ＋ ') + ' ＝ ' + helpMoney(book.tV) + '。';
+                    const off = [];
+                    if (stockRecs.length && !book.inc.stockWorth) off.push('股票');
+                    if (goldRecs.length && !book.inc.goldWorth) off.push('黃金');
+                    if (off.length) line += off.join('、') + '沒打開計入現值，所以沒加進去。';
+                    return line;
+                }
+                case 'dividend': {
+                    if (!stockRecs.length) return helpEmpty();
+                    let line = '股利欄位相加是 ' + helpMoney(book.sD) + '。';
+                    if (!book.inc.stockPerf) line += ' 總覽沒把股票計入成本與報酬，畫面上的累計股利會是 ' + helpMoney(0) + '。';
+                    return line;
+                }
+                case 'total-cost': {
+                    if (!stockRecs.length && !goldRecs.length) return helpEmpty();
+                    const parts = [];
+                    if (book.inc.stockPerf) parts.push('股票 ' + helpMoney(book.sHoldNet));
+                    if (book.inc.goldPerf) parts.push('黃金 ' + helpMoney(book.gC));
+                    let line = parts.length
+                        ? parts.join(' ＋ ') + ' ＝ ' + helpMoney(book.tHold) + '。'
+                        : '成本與報酬都沒計入，總覽這格是 ' + helpMoney(0) + '。';
+                    if (drip) line += ' 一筆再投入：成本 ' + helpMoney(num(drip.cost)) + ' − 股利 ' + helpMoney(num(drip.dividend)) + ' ＝ ' + helpMoney(netHoldingCashCost(drip)) + '。';
+                    return line;
+                }
+                case 'total-perf': {
+                    if (!stockRecs.length && !goldRecs.length && !stockSells.length && !goldSells.length) return helpEmpty();
+                    return '（' + helpMoney(book.tV) + ' ＋ ' + helpMoney(book.tReal) + ' − ' + helpMoney(book.tHold) + '）÷（' + helpMoney(book.tHold) + ' ＋ ' + helpMoney(book.tSold) + '）＝ ' + helpPct(book.tPerf) + '。';
+                }
+                case 'unreal': {
+                    if (!stockRecs.length && !goldRecs.length) return helpEmpty();
+                    const parts = [];
+                    if (book.inc.stockWorth) parts.push('股票 ' + helpMoney(book.sV) + ' − ' + helpMoney(book.sHoldNet));
+                    if (book.inc.goldWorth) parts.push('黃金 ' + helpMoney(book.gV) + ' − ' + helpMoney(book.gC));
+                    if (!parts.length) return '現值都沒計入，未實現是 ' + helpMoney(0) + '。';
+                    return parts.join('，') + '，合計 ' + helpMoney(book.tUnreal) + '。';
+                }
+                case 'xirr': {
+                    if (!book.tFlowN) return '還沒有現金流可算年化。';
+                    if (!book.tXirr) return '目前 ' + book.tFlowN + ' 筆現金流，還湊不齊投入和回收，年化顯示 --。';
+                    return '把 ' + book.tFlowN + ' 筆現金流折現到加總為 0，年化是 ' + fXirr(book.tXirr) + '。';
+                }
+                case 'trend': {
+                    if (!stockRecs.length && !goldRecs.length) return helpEmpty();
+                    return '今天計入後的現值是 ' + helpMoney(book.tV) + '，持倉成本是 ' + helpMoney(book.tHold) + '。圖上過去每一天的現值，都是用今天的價格乘當時還在的數量。';
+                }
+                case 'alloc': {
+                    const base = (book.inc.stockWorth ? book.sV : 0) + (book.inc.goldWorth ? book.gV : 0);
+                    if (!(base > 0)) return '還沒有計入的現值，圓環是空的。';
+                    const bits = [];
+                    if (book.inc.stockWorth && book.sV > 0) bits.push('股票 ' + helpPct(book.sV / base * 100) + '（' + helpMoney(book.sV) + ' ÷ ' + helpMoney(base) + '）');
+                    if (book.inc.goldWorth && book.gV > 0) bits.push('黃金 ' + helpPct(book.gV / base * 100) + '（' + helpMoney(book.gV) + ' ÷ ' + helpMoney(base) + '）');
+                    return bits.join('，') + '。';
+                }
+                case 'stock-worth': {
+                    if (!stockRecs.length) return helpEmpty();
+                    const top = helpTopStock();
+                    let line = '加總 ' + helpMoney(book.sV) + '。';
+                    if (top) line += ' 最大的一筆 ' + top.r.code + '：' + helpPx(top.px) + ' × ' + helpShares(top.sh) + ' ＝ ' + helpMoney(top.val) + '。';
+                    return line;
+                }
+                case 'stock-cost': {
+                    if (!stockRecs.length) return helpEmpty();
+                    let line = '還在手上的口袋成本是 ' + helpMoney(book.sHoldNet) + '。';
+                    if (drip) line += ' 一筆再投入：成本 ' + helpMoney(num(drip.cost)) + ' − 股利 ' + helpMoney(num(drip.dividend)) + ' ＝ ' + helpMoney(netHoldingCashCost(drip)) + '。';
+                    return line;
+                }
+                case 'stock-unreal': {
+                    if (!stockRecs.length) return helpEmpty();
+                    let line = helpMoney(book.sV) + ' − ' + helpMoney(book.sHoldNet) + ' ＝ ' + helpMoney(book.sV - book.sHoldNet) + '。';
+                    if (drip && num(drip.shares) > 0) {
+                        const val = stockQuote(drip) * num(drip.shares);
+                        line += ' 再投入那一列小字是 ' + helpMoney(val - num(drip.cost)) + '（現值 − 整筆成本），用口袋成本則是 ' + helpMoney(val - netHoldingCashCost(drip)) + '。';
+                    }
+                    return line;
+                }
+                case 'stock-perf': {
+                    if (!stockRecs.length && !stockSells.length) return helpEmpty();
+                    return '（' + helpMoney(book.sV) + ' ＋ ' + helpMoney(book.sSellSum) + ' − ' + helpMoney(book.sHoldNet) + '）÷（' + helpMoney(book.sHoldNet) + ' ＋ ' + helpMoney(book.sSoldCost) + '）＝ ' + helpPct(book.sPerf) + '。';
+                }
+                case 'stock-xirr': {
+                    if (!book.sFlowN) return '還沒有股票現金流可算年化。';
+                    if (!book.sXirr) return '目前 ' + book.sFlowN + ' 筆現金流，還湊不齊投入和回收，年化顯示 --。';
+                    return '把 ' + book.sFlowN + ' 筆股票現金流折現到加總為 0，年化是 ' + fXirr(book.sXirr) + '。';
+                }
+                case 'stock-shares': {
+                    if (!stockRecs.length) return helpEmpty();
+                    return '還在手上的股數加總 ' + helpShares(book.sShares) + '。';
+                }
+                case 'stock-realized': {
+                    if (!stockSells.length) return '還沒有股票賣出，已實現是 ' + helpMoney(0) + '。';
+                    const r = helpLatest(stockSells);
+                    return '各筆加總 ' + helpMoney(book.sSellSum) + '。最近一筆 ' + helpSellHead(r) + '：' + helpMoney(netSellProceeds(r)) + ' − ' + helpMoney(num(r.buyCost)) + ' ＝ ' + helpMoney(sellProfit(r)) + '。';
+                }
+                case 'stock-row': {
+                    const top = helpTopStock();
+                    if (!top) return helpEmpty();
+                    return top.r.code + '：' + helpPx(top.px) + ' × ' + helpShares(top.sh) + ' ＝ ' + helpMoney(top.val) + '，減去這筆成本 ' + helpMoney(num(top.r.cost)) + ' 是 ' + helpMoney(top.val - num(top.r.cost)) + '。';
+                }
+                case 'sum-perf': {
+                    const rows = aggregateByCode().filter(r => r.shares > 0 || r.netCost > 0 || r.soldCost > 0);
+                    if (!rows.length) return helpEmpty();
+                    const row = rows.slice().sort((a, b) => b.shares - a.shares)[0];
+                    const nowP = marketPrices[row.code] || 0;
+                    const worth = nowP * row.shares;
+                    const perf = totalPerfPct(worth, row.netCost, row.realized, row.soldCost);
+                    let line = row.code + '：（' + helpMoney(worth) + ' ＋ ' + helpMoney(row.realized) + ' − ' + helpMoney(row.netCost) + '）÷（' + helpMoney(row.netCost) + ' ＋ ' + helpMoney(row.soldCost) + '）＝ ' + helpPct(perf) + '。';
+                    if (!(nowP > 0) && row.shares > 0) line += ' 還沒有市價，這一欄現值用 0。';
+                    return line;
+                }
+                case 'sell-profit': {
+                    const r = helpLatest(stockSells.concat(goldSells));
+                    if (!r) return '還沒有賣出。';
+                    return helpSellHead(r) + '：賣出 ' + helpMoney(netSellProceeds(r)) + ' − 成本 ' + helpMoney(num(r.buyCost)) + ' ＝ ' + helpMoney(sellProfit(r)) + '。';
+                }
+                case 'sell-rate': {
+                    const r = helpLatest(stockSells.concat(goldSells));
+                    if (!r) return '還沒有賣出。';
+                    if (!(num(r.buyCost) > 0)) return helpSellWho(r) + ' 的買入成本是 0，報酬率顯示 0%。';
+                    return helpSellHead(r) + '：獲利 ' + helpMoney(sellProfit(r)) + ' ÷ 成本 ' + helpMoney(num(r.buyCost)) + ' ＝ ' + helpPct(sellRatePct(r)) + '。';
+                }
+                case 'gold-worth': {
+                    if (!goldRecs.length) return '還沒有黃金持倉。';
+                    if (!(book.goldG > 0)) return '還沒抓到金價或匯率，現值先是 ' + helpMoney(0) + '。';
+                    return helpGrams(book.gW) + ' × 每公克 ' + helpPx(book.goldG) + ' ＝ ' + helpMoney(book.gV) + '。';
+                }
+                case 'gold-cost': {
+                    if (!goldRecs.length) return '還沒有黃金持倉。';
+                    return '還在手上的購入成本加總 ' + helpMoney(book.gC) + '。';
+                }
+                case 'gold-unreal': {
+                    if (!goldRecs.length) return '還沒有黃金持倉。';
+                    return helpMoney(book.gV) + ' − ' + helpMoney(book.gC) + ' ＝ ' + helpMoney(book.gV - book.gC) + '。';
+                }
+                case 'gold-perf': {
+                    if (!goldRecs.length && !goldSells.length) return '還沒有黃金持倉。';
+                    return '（' + helpMoney(book.gV) + ' ＋ ' + helpMoney(book.gSellSum) + ' − ' + helpMoney(book.gC) + '）÷（' + helpMoney(book.gC) + ' ＋ ' + helpMoney(book.gSoldCost) + '）＝ ' + helpPct(book.gPerf) + '。';
+                }
+                case 'gold-price': {
+                    if (!(book.goldG > 0)) return '還沒抓到金價或匯率。';
+                    return '每公克 ' + helpPx(book.goldG) + '，一台錢 ' + helpPx(book.goldG * 3.75) + '。';
+                }
+                case 'gold-weight': {
+                    if (!goldRecs.length) return '還沒有黃金持倉。';
+                    let line = '換成公克後加總 ' + helpGrams(book.gW) + '。';
+                    const ts = goldRecs.find(r => r.unit === 'ts' && num(r.weight) > 0);
+                    if (ts) line += isPrivacyMode
+                        ? ' 有一筆是台錢，先乘 3.75 換成公克。'
+                        : ' 其中 ' + num(ts.weight).toLocaleString('zh-TW') + ' 台錢 × 3.75 ＝ ' + (num(ts.weight) * 3.75).toLocaleString('zh-TW', { maximumFractionDigits: 2 }) + ' 公克。';
+                    return line;
+                }
+                case 'gold-realized': {
+                    if (!goldSells.length) return '還沒有黃金賣出，已實現是 ' + helpMoney(0) + '。';
+                    const r = helpLatest(goldSells);
+                    return '各筆加總 ' + helpMoney(book.gSellSum) + '。最近一筆 ' + helpSellHead(r) + '：' + helpMoney(netSellProceeds(r)) + ' − ' + helpMoney(num(r.buyCost)) + ' ＝ ' + helpMoney(sellProfit(r)) + '。';
+                }
+                case 'gold-labor': {
+                    if (!goldRecs.length) return '還沒有黃金持倉。';
+                    const row = goldRecs.find(r => goldLaborCost(r) != null);
+                    if (!row) return '有持倉，但還沒填購入金價，工費先顯示 —。';
+                    const grams = goldToGrams(row.weight, row.unit);
+                    return (row.name || '這一筆') + '：成本 ' + helpMoney(num(row.cost)) + ' − ' + helpGrams(grams) + ' × ' + helpPx(num(row.buyPriceG)) + ' ＝ 工費 ' + helpMoney(goldLaborCost(row)) + '。';
+                }
+                case 'gold-row': {
+                    const row = goldRecs.find(r => goldToGrams(r.weight, r.unit) > 0);
+                    if (!row) return '還沒有黃金持倉。';
+                    const grams = goldToGrams(row.weight, row.unit);
+                    const worth = grams * book.goldG;
+                    const metal = goldMetalCost(row);
+                    return (row.name || '這一筆') + '：' + helpGrams(grams) + ' × 每公克 ' + helpPx(book.goldG) + ' ＝ ' + helpMoney(worth) + '，減去金料成本 ' + helpMoney(metal) + ' 是 ' + helpMoney(worth - metal) + '。';
+                }
+                case 'div-expect': {
+                    const holdings = getHoldingSharesByCode();
+                    if (!holdings.length) return helpEmpty();
+                    const ready = [];
+                    let missing = 0;
+                    holdings.forEach(h => {
+                        if (!divHistoryCache[h.code]) { missing++; return; }
+                        const pick = pickCurrentCashDiv(flattenDivEvents(divHistoryCache[h.code]));
+                        if (!pick) return;
+                        ready.push({ code: h.code, shares: h.shares, pick, amount: h.shares * pick.cash });
+                    });
+                    if (!ready.length) return '還沒有股利快取。到股票的股利頁查一次之後，這裡會用你的股數乘當期每股現金。';
+                    const h = ready.slice().sort((a, b) => b.amount - a.amount)[0];
+                    const cashTxt = isPrivacyMode ? '****' : Number(h.pick.cash).toFixed(4);
+                    let line = h.code + '：' + helpShares(h.shares) + ' × 每股 ' + cashTxt + '（' + (h.pick.reason || '當期') + '）＝ ' + helpMoney(h.amount) + '。';
+                    if (ready.length > 1) line += ' ' + ready.length + ' 檔合計 ' + helpMoney(ready.reduce((s, r) => s + r.amount, 0)) + '。';
+                    if (missing) line += ' 還有 ' + missing + ' 檔還沒查過股利。';
+                    return line;
+                }
+                case 'div-yield': {
+                    const codes = Object.keys(divHistoryCache || {});
+                    for (let i = 0; i < codes.length; i++) {
+                        const groups = divHistoryCache[codes[i]];
+                        if (!Array.isArray(groups)) continue;
+                        const g = groups.find(x => x && x.yieldPct != null && x.annualCash > 0);
+                        if (!g) continue;
+                        const befores = (g.rows || []).map(r => r.beforeCash).filter(v => v != null && v > 0);
+                        const avg = befores.length ? befores.reduce((a, b) => a + b, 0) / befores.length : 0;
+                        return codes[i] + ' ' + g.year + '：現金股利 ' + g.annualCash.toFixed(2) + ' ÷ ' + befores.length + ' 期除息前價平均 ' + avg.toFixed(2) + ' ＝ ' + g.yieldPct.toFixed(2) + '%。';
+                    }
+                    return '還沒有股利快取。到股票的股利頁查一次之後，這裡會用那一年的現金股利和除息前價算給你看。';
+                }
+                default:
+                    return '';
             }
-            if (formulaAnchor) formulaAnchor.classList.remove('is-on');
-            formulaAnchor = btn;
-            btn.classList.add('is-on');
-            renderFormulaSheet();
-            pop.classList.remove('hidden');
-            placeFormula(btn);
         }
-        document.addEventListener('click', (e) => {
-            const btn = e.target.closest && e.target.closest('#formula-open');
-            if (btn) {
-                e.preventDefault();
-                e.stopPropagation();
-                openFormula(btn);
-                return;
+        function renderHelp() {
+            const host = document.getElementById('help-list');
+            if (!host) return;
+            if (!host.childElementCount) {
+                const used = new Set();
+                HELP_GROUPS.forEach(g => g[1].forEach(id => used.add(id)));
+                const extra = Object.keys(FORMULAS).filter(id => !used.has(id));
+                const groups = HELP_GROUPS.map(g => [g[0], g[1].slice()]);
+                if (extra.length) groups[0][1] = groups[0][1].concat(extra);
+                host.innerHTML = groups.map(([title, ids]) => {
+                    const cards = ids.map(id => {
+                        const spec = FORMULAS[id];
+                        if (!spec) return '';
+                        return '<article class="card help-card">'
+                            + '<h3>' + escapeHtml(spec.title) + '</h3>'
+                            + '<p class="help-eq">' + escapeHtml(spec.eq) + '</p>'
+                            + '<div class="help-body">' + spec.body + '</div>'
+                            + '<p class="help-try"><b>用目前資料</b><span data-help-try="' + id + '"></span></p>'
+                            + '</article>';
+                    }).join('');
+                    return '<section class="help-group"><h2 class="stat-label">' + escapeHtml(title) + '</h2><div class="help-grid">' + cards + '</div></section>';
+                }).join('');
             }
-            if (e.target.closest && e.target.closest('#formula-pop')) return;
-            closeFormula();
-        });
-        document.getElementById('formula-pop-close').addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeFormula();
-        });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFormula(); });
-        window.addEventListener('resize', () => { if (formulaAnchor) placeFormula(formulaAnchor); });
-        window.addEventListener('scroll', () => { if (formulaAnchor) placeFormula(formulaAnchor); }, true);
+            const book = formulaBook();
+            host.querySelectorAll('[data-help-try]').forEach(el => {
+                el.textContent = formulaTry(el.getAttribute('data-help-try'), book);
+            });
+            const note = document.getElementById('help-privacy-note');
+            if (note) note.hidden = !isPrivacyMode;
+        }
         function applyAppearance(mode, persist) {
             const dark = mode !== 'light';
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
