@@ -4,8 +4,8 @@ contextBridge.exposeInMainWorld('macShell', {
     setStatus(status) {
         ipcRenderer.send('mac-status', status || {});
     },
-    setTheme(theme) {
-        ipcRenderer.send('mac-theme', theme === 'light' ? 'light' : 'dark');
+    setTheme() {
+        ipcRenderer.send('mac-theme', 'light');
     },
     onOpenAlerts(callback) {
         ipcRenderer.on('open-alerts', () => {

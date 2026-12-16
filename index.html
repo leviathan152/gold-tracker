@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-TW" data-theme="dark">
+<html lang="zh-TW" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <script>
         try {
             var macApp = navigator.userAgent.indexOf('Electron') !== -1 || location.hash === '#mac';
-            var savedMode = localStorage.getItem('WV20_MODE');
             if (macApp) document.documentElement.classList.add('mac-shell');
-            var useLight = macApp ? savedMode !== 'dark' : savedMode === 'light';
-            if (useLight) document.documentElement.dataset.theme = 'light';
+            document.documentElement.dataset.theme = 'light';
+            localStorage.setItem('WV20_MODE', 'light');
         } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>資產管理</title>
     <link rel="icon" type="image/png" href="app-icon.png">
     <link rel="apple-touch-icon" href="app-icon.png">
-    <meta name="theme-color" content="#070b18">
+    <meta name="theme-color" content="#f4f7fb">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
@@ -3647,14 +3646,30 @@
             flex-shrink: 0;
         }
         #view-overview .alloc-legend-row {
-            padding: 0.28rem 0.42rem;
-            gap: 0.18rem;
+            padding: 0.32rem 0.42rem;
+            column-gap: 0.45rem;
+            row-gap: 0.1rem;
+            grid-template-columns: 12px minmax(0, 1fr) auto;
+        }
+        #view-overview .alloc-legend-name {
+            font-size: 1rem;
+        }
+        #view-overview .alloc-legend-pct {
+            font-size: 1.15rem;
         }
         #view-overview .alloc-legend-foot {
-            font-size: 0.52rem;
+            font-size: 1rem;
+            margin-top: 0.12rem;
         }
         #view-overview .alloc-legend-amt {
-            font-size: 0.58rem;
+            font-size: 0.88rem;
+        }
+        #view-overview .alloc-legend-swatch {
+            width: 12px;
+            height: 12px;
+        }
+        #view-overview .alloc-center-sub {
+            font-size: 1.05rem;
         }
         #view-overview .stat-card {
             display: flex;
@@ -4284,6 +4299,7 @@
             color: #d7e3fb;
         }
         html[data-theme="light"] {
+            color-scheme: light;
             --ink: #1c2433;
             --ink-soft: #2a364c;
             --muted: #3d4d68;
@@ -6283,12 +6299,6 @@
             <div class="card settings-page-panel w-full p-4 sm:p-5">
                 <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開設定</p>
                 <div class="settings-accordion">
-                <label class="setting-switch theme-switch">
-                    <input type="checkbox" id="theme-toggle" checked onchange="saveAppearance()">
-                    <span class="setting-switch-ui" aria-hidden="true"></span>
-                    <span class="setting-switch-label">深色模式</span>
-                    <span class="setting-switch-state" id="theme-toggle-state">深色</span>
-                </label>
                 <details class="settings-fold">
                     <summary>
                         <div class="settings-fold-title">
@@ -8530,7 +8540,7 @@
                 }
             };
             fit(v, 1.45, 0.9);
-            fit(s, 0.62, 0.48);
+            fit(s, 1.05, 0.9);
         }
         function setAllocCenter(label, valueHtml, sub) {
             const l = document.getElementById('alloc-center-label');
@@ -14474,29 +14484,18 @@
             const note = document.getElementById('help-privacy-note');
             if (note) note.hidden = !isPrivacyMode;
         }
-        function applyAppearance(mode, persist) {
-            const dark = mode !== 'light';
-            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        function applyAppearance() {
+            document.documentElement.dataset.theme = 'light';
             const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', dark ? '#070b18' : '#f4f7fb');
-            const input = document.getElementById('theme-toggle');
-            const state = document.getElementById('theme-toggle-state');
-            if (input) input.checked = dark;
-            if (state) state.textContent = dark ? '深色' : '淺色';
-            if (persist !== false) {
-                try { localStorage.setItem('WV20_MODE', dark ? 'dark' : 'light'); } catch (e) {}
-            }
+            if (meta) meta.setAttribute('content', '#f4f7fb');
+            try { localStorage.setItem('WV20_MODE', 'light'); } catch (e) {}
             if (window.macShell && typeof window.macShell.setTheme === 'function') {
-                window.macShell.setTheme(dark ? 'dark' : 'light');
+                window.macShell.setTheme('light');
             }
             if (typeof lastChartSig !== 'undefined') lastChartSig = '';
             if (typeof updateUI === 'function') updateUI();
         }
-        function saveAppearance() {
-            const input = document.getElementById('theme-toggle');
-            applyAppearance(input && input.checked ? 'dark' : 'light');
-        }
-        applyAppearance(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
+        applyAppearance();
         if (btChartMode === 'worth') setBacktestChart('worth');
         syncIncludeToUI();
         syncAllocToUI();

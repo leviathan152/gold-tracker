@@ -53,9 +53,9 @@ function openAlerts() {
     if (win && win.webContents) win.webContents.send('open-alerts');
 }
 
-function applyTheme(theme) {
+function applyTheme() {
     if (!win) return;
-    win.setBackgroundColor(theme === 'light' ? '#ffffff' : '#1c1c1e');
+    win.setBackgroundColor('#ffffff');
 }
 
 function destroyTrays() {
