@@ -2870,6 +2870,77 @@
             min-height: 0;
             overflow: auto;
         }
+        .record-find {
+            display: flex;
+            justify-content: flex-end;
+            margin: 0 0 0.45rem;
+        }
+        .record-find input {
+            width: min(100%, 16rem);
+            border-radius: 999px;
+            padding: 0.45rem 0.8rem;
+            font-size: 0.75rem;
+        }
+        .backup-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin: 0 0 0.7rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 14px;
+            background: #fff7e8;
+            border: 1px solid rgba(180, 120, 20, 0.22);
+            color: #6b4a12;
+            font-size: 0.78rem;
+            font-weight: 650;
+        }
+        .backup-banner.hidden { display: none; }
+        .backup-banner-actions { display: flex; gap: 0.4rem; flex: none; }
+        .backup-banner button,
+        .undo-toast button {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.35rem 0.75rem;
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 750;
+            cursor: pointer;
+            background: #1c1c1e;
+            color: #fff;
+        }
+        .backup-banner button.is-quiet,
+        .undo-toast button.is-quiet {
+            background: transparent;
+            color: inherit;
+        }
+        .undo-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            z-index: 240;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateX(-50%);
+            padding: 0.65rem 0.7rem 0.65rem 0.95rem;
+            border-radius: 999px;
+            background: #1c1c1e;
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+            font-size: 0.8rem;
+            font-weight: 650;
+        }
+        .undo-toast.hidden { display: none; }
+        .undo-toast button { background: #fff; color: #1c1c1e; }
+        .backup-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.75rem; }
+        .backup-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+        }
         .record-table {
             flex: 1 1 0;
             min-height: 12rem;
@@ -5601,6 +5672,13 @@
             </button>
             <input type="file" id="import-file" onchange="importData(event)" accept=".json,.JSON,.txt,.jason,application/json,text/plain">
         </header>
+        <div id="backup-banner" class="backup-banner hidden" role="status">
+            <span id="backup-banner-text">還沒有自動備份。</span>
+            <span class="backup-banner-actions">
+                <button type="button" onclick="backupNow()">立刻備份</button>
+                <button type="button" class="is-quiet" onclick="dismissBackupBanner()">稍後</button>
+            </span>
+        </div>
 
         <div id="view-overview">
         <section class="ov-kpis" aria-label="關鍵指標">
@@ -5769,6 +5847,7 @@
                 </div>
                 <p class="entry-hint">成本空白＝單價×股數。整股／零股可按＋分開。</p>
             </div>
+            <div class="record-find"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[820px]">
@@ -5807,6 +5886,7 @@
                     </div>
                     </div>
                 </div>
+                <div class="record-find"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -5819,6 +5899,7 @@
                 </div>
             </div>
             <div id="stock-panel-sum" class="hidden">
+                <div class="record-find"><input type="search" id="find-stock-sum" placeholder="搜尋代號" autocomplete="off" oninput="setRecordFind('stockSum', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[900px]">
@@ -5932,6 +6013,7 @@
                 </div>
                 <p class="entry-hint">工費＝購入成本 −（公克 × 金價）。未填金價時顯示 —。</p>
             </div>
+            <div class="record-find"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[900px]">
@@ -5971,6 +6053,7 @@
                     </div>
                     </div>
                 </div>
+                <div class="record-find"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -6210,6 +6293,7 @@
                         </span>
                     </button>
                     <div class="sal-fold-body" id="sp-list-body" hidden>
+                    <div class="record-find"><input type="search" id="find-salary" placeholder="搜尋年月" autocomplete="off" oninput="setRecordFind('salary', this.value)"></div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-pay">
                             <thead>
@@ -6322,6 +6406,7 @@
                     <div class="sal-head">
                         <h3 class="stat-label mb-0">調薪紀錄</h3>
                     </div>
+                    <div class="record-find"><input type="search" id="find-raise" placeholder="搜尋生效月份" autocomplete="off" oninput="setRecordFind('raise', this.value)"></div>
                     <div class="sal-table-wrap">
                         <table class="sal-table is-raise">
                             <thead>
@@ -6362,6 +6447,14 @@
                         <div class="flex flex-col sm:flex-row gap-3">
                             <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
                             <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
+                        </div>
+                        <div class="mt-4 pt-4" style="border-top: 1px solid var(--line)">
+                            <p class="text-xs text-muted mb-3" id="backup-status">自動備份會在資料變動後寫入。</p>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <button type="button" onclick="backupNow()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">立刻備份</button>
+                                <button type="button" id="backup-open" onclick="openBackupFolder()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">打開備份資料夾</button>
+                            </div>
+                            <div class="backup-list" id="backup-list"></div>
                         </div>
                         <details class="settings-fold mt-3" style="background: rgba(44,38,30),0.02)">
                             <summary>
@@ -6584,6 +6677,10 @@
                 <button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="closeDivAlertModal()">知道了</button>
             </div>
         </div>
+    </div>
+    <div id="undo-toast" class="undo-toast hidden" role="status">
+        <span id="undo-toast-text">已刪除</span>
+        <button type="button" onclick="undoLast()">復原</button>
     </div>
     <div id="clear-data-modal" class="fixed inset-0 z-[103] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="clear-data-modal-title" onclick="if(event.target===this)closeClearDataModal()">
         <div class="card max-w-sm w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
@@ -7473,6 +7570,9 @@
                     if (codesToFetch().length) await fetchStockPricesOnly(true);
                 } catch (e) { console.error(e); }
                 try {
+                    if (typeof ensureTrendHistory === 'function') ensureTrendHistory();
+                } catch (e) { console.error(e); }
+                try {
                     const divEl = document.getElementById('div-code');
                     const divCode = stripTwStockCode((divEl && divEl.value) || lastDivCode);
                     if (divCode && looksLikeTwStock(divCode) && typeof loadDividendHistory === 'function') {
@@ -7845,6 +7945,7 @@
             syncAllocToUI();
             syncAssetToUI();
             initSettingsAccordion();
+            refreshBackupPanel();
         }
         function closeSettingsModal() {
             ['pwd-current', 'pwd-new', 'pwd-new2'].forEach(id => {
@@ -8207,6 +8308,26 @@
 
         let allocLegendSnapshot = { labels: [], values: [], total: 0 };
 
+        const recordFind = { stock: '', stockSell: '', stockSum: '', gold: '', goldSell: '', salary: '', raise: '' };
+        function setRecordFind(key, value) {
+            if (!Object.prototype.hasOwnProperty.call(recordFind, key)) return;
+            recordFind[key] = value;
+            if (key === 'salary' || key === 'raise') {
+                if (typeof renderSalary === 'function') renderSalary();
+                return;
+            }
+            updateUI();
+        }
+        function recordHit(query, parts) {
+            const needle = String(query || '').trim().toLowerCase();
+            if (!needle) return true;
+            return parts.join(' ').toLowerCase().indexOf(needle) >= 0;
+        }
+        function recordEmptyRow(cols, hasRows, query, fallback) {
+            const text = hasRows && String(query || '').trim() ? '沒有符合的紀錄' : fallback;
+            return '<tr><td colspan="' + cols + '" class="p-10 text-center text-faint">' + text + '</td></tr>';
+        }
+
         function updateUI() {
             const goldTWD_g = curGoldUSD > 0 ? (curGoldUSD / 31.1035) * rateUSD : 0;
             const inc = activeInc();
@@ -8234,6 +8355,7 @@
                     return 'NT$' + n.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 };
                 const unitPx = num(r.buyPrice) > 0 ? num(r.buyPrice) : (sh > 1e-9 ? num(r.cost) / sh : 0);
+                if (!recordHit(recordFind.stock, [r.code, r.date, stockTypeLabel(r.type)])) return;
                 let shareCell = isPrivacyMode ? '***' : sh.toLocaleString();
                 let unitCell = pxText(unitPx);
                 let costCell = fNum(num(r.cost));
@@ -8259,7 +8381,7 @@
                 </tr>`;
             });
             const stockListEl = document.getElementById('stock-list');
-            if (stockListEl) stockListEl.innerHTML = sH || '<tr><td colspan="9" class="p-10 text-center text-faint">' + t('empty.data') + '</td></tr>';
+            if (stockListEl) stockListEl.innerHTML = sH || recordEmptyRow(9, stockRecs.length, recordFind.stock, t('empty.data'));
 
             let ssH = '', sSellSum = 0;
             stockSells.map((r, i) => ({...r, ori: i})).sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r => {
@@ -8268,6 +8390,7 @@
                 const rate = sellRatePct(r);
                 const sh = stockQtyToShares(r.qty, r.qtyUnit || 'share');
                 const uLab = r.qtyUnit === 'lot' ? ' 張' : ' 股';
+                if (!recordHit(recordFind.stockSell, [r.code, r.date])) return;
                 ssH += `<tr class="row-hover">
                     <td class="p-4 font-bold c-stock td-title" data-label="標的">${r.code}</td>
                     <td class="p-4 text-muted" data-label="賣出日">${r.date}</td>
@@ -8279,7 +8402,7 @@
                     <td class="p-4 text-center td-ops" data-label=""><button onclick="editStockSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('ss',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
-            document.getElementById('stock-sell-list').innerHTML = ssH || '<tr><td colspan="8" class="p-8 text-center text-faint">' + t('empty.sell') + '</td></tr>';
+            document.getElementById('stock-sell-list').innerHTML = ssH || recordEmptyRow(8, stockSells.length, recordFind.stockSell, t('empty.sell'));
 
             let sumH = '';
             aggregateByCode().forEach(row => {
@@ -8290,6 +8413,7 @@
                     ? buildStockSumSparkCell(row.code)
                     : '<td class="p-4 text-center text-faint" data-label="近況">—</td>';
                 if (sparkCell && sparkCell.indexOf('data-label') < 0) sparkCell = sparkCell.replace('<td', '<td data-label="近況"');
+                if (!recordHit(recordFind.stockSum, [row.code])) return;
                 sumH += `<tr class="row-hover">
                     <td class="p-4 font-bold c-stock td-title" data-label="標的">${row.code}</td>
                     ${sparkCell}
@@ -8302,7 +8426,7 @@
                 </tr>`;
             });
             const sumEl = document.getElementById('stock-sum-list');
-            if (sumEl) sumEl.innerHTML = sumH || '<tr><td colspan="8" class="p-8 text-center text-faint">' + t('empty.data') + '</td></tr>';
+            if (sumEl) sumEl.innerHTML = sumH || recordEmptyRow(8, aggregateByCode().length, recordFind.stockSum, t('empty.data'));
 
             let gH = '';
             goldRecs.map((r, i) => ({...r, ori: i})).sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r => {
@@ -8318,6 +8442,7 @@
                 const laborCell = labor == null
                     ? '<span class="text-faint">—</span>'
                     : (isPrivacyMode ? '****' : fNum(labor));
+                if (!recordHit(recordFind.gold, [r.name, r.date])) return;
                 gH += `<tr class="row-hover">
                     <td class="p-5 font-bold c-gold td-title" data-label="名稱">${r.name}</td>
                     <td class="p-5 text-muted" data-label="購買日期">${r.date || '---'}</td>
@@ -8329,7 +8454,7 @@
                     <td class="p-5 text-center td-ops" data-label=""><button onclick="editGold(${r.ori})" class="c-gold mr-4 hover:scale-125 transition">✎</button><button onclick="del('gold',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
-            document.getElementById('gold-list').innerHTML = gH || '<tr><td colspan="8" class="p-10 text-center text-faint">' + t('empty.data') + '</td></tr>';
+            document.getElementById('gold-list').innerHTML = gH || recordEmptyRow(8, goldRecs.length, recordFind.gold, t('empty.data'));
 
             let gsH = '', gSellSum = 0;
             goldSells.map((r, i) => ({...r, ori: i})).sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r => {
@@ -8337,6 +8462,7 @@
                 gSellSum += prof;
                 const rate = goldSellRatePct(r);
                 const wlab = r.weight + (r.unit === 'g' ? ' ' + t('unit.g') : ' ' + t('unit.ts'));
+                if (!recordHit(recordFind.goldSell, [r.name, r.date])) return;
                 gsH += `<tr class="row-hover">
                     <td class="p-4 c-gold td-title" data-label="備註">${r.name || '—'}</td>
                     <td class="p-4 text-muted" data-label="賣出日">${r.date}</td>
@@ -8348,7 +8474,7 @@
                     <td class="p-4 text-center td-ops" data-label=""><button onclick="editGoldSell(${r.ori})" class="c-sell mr-3">✎</button><button onclick="del('gs',${r.ori})" class="text-faint hover:text-[var(--loss)]">✕</button></td>
                 </tr>`;
             });
-            document.getElementById('gold-sell-list').innerHTML = gsH || '<tr><td colspan="8" class="p-8 text-center text-faint">' + t('empty.sell') + '</td></tr>';
+            document.getElementById('gold-sell-list').innerHTML = gsH || recordEmptyRow(8, goldSells.length, recordFind.goldSell, t('empty.sell'));
 
             // 收藏已移除介面：不計入也不渲染
             let cSellSum = 0;
@@ -8505,6 +8631,10 @@
         let allocStockView = 'total';
         let lastChartArgs = null;
         let lastChartSig = '';
+        let trendHistoryReady = false;
+        let trendHistTried = false;
+        let trendHistBusy = false;
+        let trendHistKey = '';
         let allocFocusIndex = null;
         let allocCenterDefault = { label: '淨值', value: '--', sub: '' };
 
@@ -8974,7 +9104,10 @@
             if (readout) readout.classList.toggle('hidden', !!each);
             if (minis) minis.classList.toggle('hidden', !each);
             if (card) card.classList.toggle('is-minis', !!each);
-            if (sub) sub.textContent = '';
+            if (sub) {
+                if (!(stockRecs.length || goldRecs.length)) sub.textContent = '';
+                else sub.textContent = trendHistoryReady ? '當時收盤價，今天用目前報價' : '歷史價還沒到，暫用今天的價格';
+            }
         }
         function trendMoneyText(n) {
             if (isPrivacyMode) return '****';
@@ -9245,6 +9378,218 @@
             Chart.unregister(Chart.registry.plugins.get('allocAura'));
         }
         if (typeof Chart !== 'undefined' && !Chart.registry.plugins.get('allocSliceLabels')) Chart.register(allocSliceLabelPlugin);
+        function trendHistoryNeedKey() {
+            return JSON.stringify({
+                s: stockRecs.map(r => [r.date, r.code, r.shares, r.type, r.cost]),
+                g: goldRecs.map(r => [r.date, r.weight, r.unit, r.cost]),
+                ss: stockSells.map(r => [r.date, r.code, r.qty, r.qtyUnit, r.deductSnap ? 1 : 0]),
+                gs: goldSells.map(r => [r.date, r.weight, r.unit, r.deductSnap ? 1 : 0]),
+                inc: activeInc()
+            });
+        }
+        function trendSampleDays(start, today, events) {
+            const all = btEachDay(start, today);
+            if (!all.length) return today ? [today] : [];
+            const span = Math.abs(daysBetweenKeys(start, today));
+            if (span <= 900) return all;
+            const keep = new Set((events || []).filter(Boolean));
+            keep.add(start);
+            keep.add(today);
+            all.forEach(d => {
+                const dt = new Date(d + 'T12:00:00');
+                if (dt.getDay() === 5) keep.add(d);
+            });
+            return all.filter(d => keep.has(d));
+        }
+        function trendLiveMaps(inc) {
+            const stockCodes = inc.stockWorth ? heldStockCodes() : [];
+            const codeWorth = {};
+            const codeCost = {};
+            stockCodes.forEach(code => { codeWorth[code] = 0; codeCost[code] = 0; });
+            let sW = 0, sC = 0, gW = 0, gC = 0;
+            if (inc.stockWorth) {
+                stockRecs.forEach(r => {
+                    if ((r.type || 'buy') === 'cash_div') return;
+                    const sh = num(r.shares);
+                    if (!(sh > 1e-9)) return;
+                    const code = String(r.code || '').toUpperCase();
+                    const px = num(marketPrices[r.code] || marketPrices[code] || r.buyPrice);
+                    const cost = (r.type || 'buy') === 'dividend' ? netHoldingCashCost(r) : num(r.cost);
+                    const worth = px > 0 ? sh * px : cost;
+                    sW += worth;
+                    sC += cost;
+                    if (codeWorth[code] != null) {
+                        codeWorth[code] += worth;
+                        codeCost[code] += cost;
+                    }
+                });
+            }
+            const goldTWD_g = currentGoldTwdPerGram();
+            if (inc.goldWorth) {
+                goldRecs.forEach(r => {
+                    const grams = goldToGrams(r.weight, r.unit);
+                    if (!(grams > 1e-9)) return;
+                    gW += goldTWD_g > 0 ? grams * goldTWD_g : num(r.cost);
+                    gC += num(r.cost);
+                });
+            }
+            return { stockCodes, codeWorth, codeCost, sW, sC, gW, gC, goldTWD_g };
+        }
+        function buildTrendSeries(inc) {
+            const incS = !!inc.stockWorth, incG = !!inc.goldWorth;
+            const live = trendLiveMaps(inc);
+            const stock = incS ? btStockModel() : { lots: [], sells: [] };
+            const gold = incG ? btGoldModel() : { lots: [], sells: [] };
+            const today = localTodayISO();
+            const events = [];
+            stock.lots.forEach(l => events.push(l.date));
+            gold.lots.forEach(l => events.push(l.date));
+            stock.sells.forEach(s => events.push(s.date));
+            gold.sells.forEach(s => events.push(s.date));
+            const start = events.filter(Boolean).sort()[0] || '';
+            const labels = start ? trendSampleDays(start, today, events) : [];
+            const stockCodes = live.stockCodes;
+            const codeWorthSeries = {};
+            const codeCostSeries = {};
+            stockCodes.forEach(code => {
+                codeWorthSeries[code] = [];
+                codeCostSeries[code] = [];
+            });
+            const sData = [], gData = [], tData = [], worthData = [], sWorthData = [], gWorthData = [];
+            const displayOf = {};
+            stockCodes.forEach(code => { displayOf[stripTwStockCode(code) || code] = code; });
+            const codes = [...new Set(stock.lots.map(l => l.code).concat(stock.sells.map(s => s.code)))].filter(Boolean);
+            const notes = [];
+            const composed = (trendHistoryReady && start)
+                ? btComposePrices(start, today, codes, incG && !!(gold.lots.length || gold.sells.length), notes)
+                : { stockPx: {}, goldG: {} };
+            const openS = [];
+            const openG = [];
+            let si = 0, ssi = 0, gi = 0, gsi = 0;
+            labels.forEach(day => {
+                while (si < stock.lots.length && stock.lots[si].date <= day) openS.push({ ...stock.lots[si++] });
+                while (ssi < stock.sells.length && stock.sells[ssi].date <= day) {
+                    const ev = stock.sells[ssi++];
+                    if (ev.replay) btFifoTake(openS, ev.code, ev.shares, 'shares');
+                }
+                while (gi < gold.lots.length && gold.lots[gi].date <= day) openG.push({ ...gold.lots[gi++] });
+                while (gsi < gold.sells.length && gold.sells[gsi].date <= day) {
+                    const ev = gold.sells[gsi++];
+                    if (ev.replay) btFifoTake(openG, '', ev.grams, 'grams');
+                }
+                const wByCode = {};
+                const cByCode = {};
+                stockCodes.forEach(code => { wByCode[code] = 0; cByCode[code] = 0; });
+                let sW = 0, sC = 0, gW = 0, gC = 0;
+                openS.forEach(lot => {
+                    if (!(lot.shares > 1e-6)) return;
+                    const hist = composed.stockPx[lot.code] && composed.stockPx[lot.code][day];
+                    const display = displayOf[lot.code];
+                    const livePx = num(marketPrices[lot.code] || (display && marketPrices[display]) || 0);
+                    const px = trendHistoryReady && hist > 0 ? hist : livePx;
+                    const worth = px > 0 ? lot.shares * px : lot.cost;
+                    sW += worth;
+                    sC += lot.cost;
+                    if (display && wByCode[display] != null) {
+                        wByCode[display] += worth;
+                        cByCode[display] += lot.cost;
+                    }
+                });
+                openG.forEach(lot => {
+                    if (!(lot.grams > 1e-6)) return;
+                    const hist = composed.goldG[day];
+                    const px = trendHistoryReady && hist > 0 ? hist : live.goldTWD_g;
+                    const worth = px > 0 ? lot.grams * px : lot.cost;
+                    gW += worth;
+                    gC += lot.cost;
+                });
+                if (day === today) {
+                    sW = live.sW;
+                    sC = live.sC;
+                    gW = live.gW;
+                    gC = live.gC;
+                    stockCodes.forEach(code => {
+                        wByCode[code] = live.codeWorth[code] || 0;
+                        cByCode[code] = live.codeCost[code] || 0;
+                    });
+                }
+                sWorthData.push(sW);
+                gWorthData.push(gW);
+                worthData.push(sW + gW);
+                sData.push(sC);
+                gData.push(gC);
+                tData.push(sC + gC);
+                stockCodes.forEach(code => {
+                    codeWorthSeries[code].push(wByCode[code]);
+                    codeCostSeries[code].push(cByCode[code]);
+                });
+            });
+            return { labels, sData, gData, tData, worthData, sWorthData, gWorthData, codeWorthSeries, codeCostSeries, stockCodes, goldTWD_g: live.goldTWD_g };
+        }
+        async function ensureTrendHistory() {
+            const key = trendHistoryNeedKey();
+            if (key !== trendHistKey) {
+                trendHistKey = key;
+                trendHistTried = false;
+            }
+            if (trendHistBusy) return;
+            const inc = activeInc();
+            const stock = inc.stockWorth ? btStockModel() : { lots: [], sells: [] };
+            const gold = inc.goldWorth ? btGoldModel() : { lots: [], sells: [] };
+            const events = [];
+            stock.lots.forEach(l => events.push(l.date));
+            gold.lots.forEach(l => events.push(l.date));
+            const start = events.filter(Boolean).sort()[0];
+            if (!start) {
+                if (trendHistoryReady) {
+                    trendHistoryReady = false;
+                    lastChartSig = '';
+                    if (lastChartArgs) renderCharts(lastChartArgs.gV, lastChartArgs.sV, lastChartArgs.cV, lastChartArgs.inc);
+                }
+                return;
+            }
+            const today = localTodayISO();
+            const codes = [...new Set(stock.lots.map(l => l.code).concat(stock.sells.map(s => s.code)))].filter(Boolean);
+            const wantGold = !!(gold.lots.length || gold.sells.length);
+            const hasCache = codes.every(code => btMapBounds(btPriceCache['stk:' + code] && btPriceCache['stk:' + code].map).first)
+                && (!wantGold || (btMapBounds(btPriceCache.paxg && btPriceCache.paxg.map).first && btMapBounds(btPriceCache.fx && btPriceCache.fx.map).first));
+            const fresh = codes.every(code => btSeriesFresh('stk:' + code, start)) && (!wantGold || (btSeriesFresh('paxg', start) && btSeriesFresh('fx', start)));
+            if (hasCache && !trendHistoryReady) {
+                trendHistoryReady = true;
+                lastChartSig = '';
+                if (lastChartArgs) renderCharts(lastChartArgs.gV, lastChartArgs.sV, lastChartArgs.cV, lastChartArgs.inc);
+            }
+            if (fresh) {
+                if (!trendHistoryReady) {
+                    trendHistoryReady = true;
+                    lastChartSig = '';
+                    if (lastChartArgs) renderCharts(lastChartArgs.gV, lastChartArgs.sV, lastChartArgs.cV, lastChartArgs.inc);
+                }
+                trendHistTried = true;
+                return;
+            }
+            if (trendHistTried) return;
+            trendHistBusy = true;
+            try {
+                await Promise.all(codes.map(async code => {
+                    try { await btLoadStockCloses(code, start, false); } catch (e) {}
+                }));
+                if (wantGold) {
+                    try {
+                        await btLoadGoldUsd(start, false);
+                        try { await btLoadFx(start, today, false); } catch (e) {}
+                    } catch (e) {}
+                }
+                const readyNow = codes.some(code => btMapBounds(btPriceCache['stk:' + code] && btPriceCache['stk:' + code].map).first)
+                    || (wantGold && btMapBounds(btPriceCache.paxg && btPriceCache.paxg.map).first);
+                trendHistoryReady = !!readyNow || hasCache;
+            } finally {
+                trendHistBusy = false;
+                trendHistTried = true;
+                lastChartSig = '';
+                if (lastChartArgs) renderCharts(lastChartArgs.gV, lastChartArgs.sV, lastChartArgs.cV, lastChartArgs.inc);
+            }
+        }
         function renderCharts(gV, sV, cV, inc) {
             const sig = JSON.stringify({
                 gV, sV, cV, inc, p: !!isPrivacyMode,
@@ -9252,12 +9597,17 @@
                 gold: curGoldUSD, rate: rateUSD, px: marketPrices,
                 split: trendStockView,
                 alloc: allocStockView,
+                hist: !!trendHistoryReady,
+                histAt: Object.keys(btPriceCache).sort().map(k => k + ':' + ((btPriceCache[k] && btPriceCache[k].at) || 0)),
                 s: stockRecs.map((r) => [r.date, r.code, r.cost, r.shares, r.type, r.buyPrice]),
-                g: goldRecs.map((r) => [r.date, r.weight, r.unit, r.cost])
+                g: goldRecs.map((r) => [r.date, r.weight, r.unit, r.cost]),
+                ss: stockSells.map((r) => [r.date, r.code, r.qty, r.qtyUnit]),
+                gs: goldSells.map((r) => [r.date, r.weight, r.unit])
             });
             if (sig === lastChartSig && allocChartObj && trendPainted) {
                 setTrendLayout(trendEachLayout);
                 renderAllocTargets(sV, gV, cV, inc);
+                setTimeout(() => { ensureTrendHistory(); }, 0);
                 return;
             }
             trendPainted = false;
@@ -9406,80 +9756,18 @@
 
             renderAllocTargets(sV, gV, cV, inc);
 
-            const timeline = [
-                ...stockRecs.map(r => ({ date: r.date, type: 's', rec: r })),
-                ...goldRecs.map(r => ({ date: r.date, type: 'g', rec: r })),
-                ...collRecs.map(r => ({ date: r.date, type: 'c', rec: r }))
-            ].sort((a,b) => new Date(a.date) - new Date(b.date));
-
-            const labels = [], sData = [], gData = [], cData = [], tData = [], worthData = [];
-            const sWorthData = [], gWorthData = [];
-            let curS = 0, curG = 0, curC = 0;
-            const incS = !!inc.stockWorth, incG = !!inc.goldWorth, incC = !!inc.collWorth;
-            const stockCodes = incS ? heldStockCodes() : [];
-            const codeCost = {};
-            const codeWorthSeries = {};
-            const codeCostSeries = {};
-            stockCodes.forEach((code) => {
-                codeCost[code] = 0;
-                codeWorthSeries[code] = [];
-                codeCostSeries[code] = [];
-            });
-            const goldTWD_g = curGoldUSD > 0 ? (curGoldUSD / 31.1035) * rateUSD : 0;
-            const heldS = [], heldG = [], heldC = [];
-            timeline.forEach(h => {
-                labels.push(h.date);
-                if (h.type === 's') {
-                    if (incS) {
-                        const kind = h.rec.type || 'buy';
-                        const code = String(h.rec.code || '').toUpperCase();
-                        if (kind === 'buy') {
-                            curS += num(h.rec.cost);
-                            if (codeCost[code] != null) codeCost[code] += num(h.rec.cost);
-                        } else if (kind === 'dividend') {
-                            const net = netHoldingCashCost(h.rec);
-                            curS += net;
-                            if (codeCost[code] != null) codeCost[code] += net;
-                        }
-                        heldS.push(h.rec);
-                    }
-                } else if (h.type === 'g') {
-                    if (incG) { curG += num(h.rec.cost); heldG.push(h.rec); }
-                } else {
-                    if (incC) { curC += num(h.rec.cost); heldC.push(h.rec); }
-                }
-                sData.push(curS); gData.push(curG); cData.push(curC);
-                tData.push(curS + curG + curC);
-                let wS = 0, wG = 0, wC = 0;
-                const wByCode = {};
-                stockCodes.forEach((code) => { wByCode[code] = 0; });
-                if (incS) {
-                    heldS.forEach(r => {
-                        const nowP = marketPrices[r.code] || r.buyPrice || 0;
-                        const w = num(nowP) * num(r.shares);
-                        wS += w;
-                        const code = String(r.code || '').toUpperCase();
-                        if (wByCode[code] != null) wByCode[code] += w;
-                    });
-                }
-                if (incG) {
-                    heldG.forEach(r => { wG += goldToGrams(r.weight, r.unit) * goldTWD_g; });
-                }
-                if (incC) {
-                    heldC.forEach(r => {
-                        const ev = (r.estValue != null && r.estValue !== '' && !isNaN(parseFloat(r.estValue)) && parseFloat(r.estValue) > 0)
-                            ? parseFloat(r.estValue) : num(r.cost);
-                        wC += ev;
-                    });
-                }
-                sWorthData.push(wS);
-                gWorthData.push(wG);
-                worthData.push(wS + wG + wC);
-                stockCodes.forEach((code) => {
-                    codeWorthSeries[code].push(wByCode[code]);
-                    codeCostSeries[code].push(codeCost[code]);
-                });
-            });
+            const series = buildTrendSeries(inc);
+            const labels = series.labels;
+            const sData = series.sData;
+            const gData = series.gData;
+            const tData = series.tData;
+            const worthData = series.worthData;
+            const sWorthData = series.sWorthData;
+            const gWorthData = series.gWorthData;
+            const stockCodes = series.stockCodes;
+            const codeWorthSeries = series.codeWorthSeries;
+            const codeCostSeries = series.codeCostSeries;
+            const goldTWD_g = series.goldTWD_g;
 
             const pxByCode = {};
             stockHoldingStats().forEach((x) => {
@@ -9500,7 +9788,7 @@
                     unitKind: 'stock'
                 });
             });
-            if (incG && (gWorthData.some((v) => v > 0) || gData.some((v) => v > 0))) {
+            if (inc.goldWorth && (gWorthData.some((v) => v > 0) || gData.some((v) => v > 0))) {
                 miniItems.push({
                     name: '黃金',
                     worth: gWorthData,
@@ -9518,6 +9806,7 @@
                 if (trendChartObj) { trendChartObj.destroy(); trendChartObj = null; }
                 renderTrendMinis(labels, miniItems, fmtTickDate, chartMotion);
                 trendPainted = true;
+                setTimeout(() => { ensureTrendHistory(); }, 0);
                 return;
             }
             destroyTrendMinis();
@@ -9654,6 +9943,7 @@
             renderTrendLegend(trendChartObj);
             if (trendChartObj) trendChartObj.resize();
             trendPainted = true;
+            setTimeout(() => { ensureTrendHistory(); }, 0);
         }
 
         function lotListEl(prefix) {
@@ -10113,6 +10403,203 @@
             a.click();
         }
 
+        let backupTimer = null;
+        let backupLastAt = 0;
+        let backupSig = '';
+        let backupDirLabel = '';
+        function hasBackupPayload() {
+            return !!(stockRecs.length || goldRecs.length || stockSells.length || goldSells.length || salaryPays.length || salaryRaises.length);
+        }
+        function backupContentSig(payload) {
+            const copy = Object.assign({}, payload);
+            delete copy.prices;
+            delete copy.priceMeta;
+            delete copy.backtestPrices;
+            return JSON.stringify(copy);
+        }
+        function idbOpen() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('wv20-backup', 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'name' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function idbPutBackup(name, json) {
+            const db = await idbOpen();
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readwrite');
+                tx.objectStore('files').put({ name, json, at: Date.now() });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+            db.close();
+        }
+        async function idbListBackup() {
+            const db = await idbOpen();
+            const rows = await new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readonly');
+                const req = tx.objectStore('files').getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+            db.close();
+            return rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+        }
+        async function idbReadBackup(name) {
+            const db = await idbOpen();
+            const row = await new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readonly');
+                const req = tx.objectStore('files').get(name);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+            db.close();
+            return row && row.json;
+        }
+        async function idbPruneBackup() {
+            const rows = (await idbListBackup()).filter(r => r.name !== '資產管理_最新.json');
+            const extra = rows.slice(30);
+            if (!extra.length) return;
+            const db = await idbOpen();
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readwrite');
+                extra.forEach(r => tx.objectStore('files').delete(r.name));
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+            db.close();
+        }
+        function backupDayName() {
+            const d = new Date();
+            return '資產管理_自動備份_' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+        }
+        function scheduleAutoBackup() {
+            clearTimeout(backupTimer);
+            backupTimer = setTimeout(() => { runAutoBackup(false); }, 1200);
+        }
+        async function runAutoBackup(force) {
+            if (!hasBackupPayload()) {
+                refreshBackupBanner();
+                refreshBackupPanel();
+                return;
+            }
+            const payload = buildExportPayload();
+            const sig = backupContentSig(payload);
+            if (!force && sig === backupSig && backupLastAt) {
+                refreshBackupBanner();
+                return;
+            }
+            const json = JSON.stringify(payload);
+            try {
+                if (window.macShell && typeof window.macShell.backupWrite === 'function') {
+                    const info = await window.macShell.backupWrite(json);
+                    backupLastAt = (info && info.at) || Date.now();
+                    backupDirLabel = (info && info.dir) || backupDirLabel;
+                } else {
+                    const name = backupDayName();
+                    await idbPutBackup(name, json);
+                    await idbPutBackup('資產管理_最新.json', json);
+                    await idbPruneBackup();
+                    backupLastAt = Date.now();
+                }
+                backupSig = sig;
+                try { localStorage.setItem('WV20_BACKUP_AT', String(backupLastAt)); } catch (e) {}
+            } catch (e) {
+                console.warn('自動備份失敗', e);
+            }
+            refreshBackupBanner();
+            refreshBackupPanel();
+        }
+        function backupNow() {
+            runAutoBackup(true);
+        }
+        function dismissBackupBanner() {
+            try { localStorage.setItem('WV20_BACKUP_SNOOZE', String(Date.now() + 86400000)); } catch (e) {}
+            refreshBackupBanner();
+        }
+        function backupAgeDays() {
+            if (!backupLastAt) return null;
+            return Math.floor((Date.now() - backupLastAt) / 86400000);
+        }
+        function refreshBackupBanner() {
+            const banner = document.getElementById('backup-banner');
+            const text = document.getElementById('backup-banner-text');
+            if (!banner || !text) return;
+            let snooze = 0;
+            try { snooze = Number(localStorage.getItem('WV20_BACKUP_SNOOZE') || 0); } catch (e) {}
+            const days = backupAgeDays();
+            const stale = days == null || days >= 7;
+            const show = hasBackupPayload() && stale && Date.now() > snooze;
+            banner.classList.toggle('hidden', !show);
+            if (!show) return;
+            text.textContent = days == null
+                ? '還沒有自動備份。資料只在這台電腦，建議先存一份。'
+                : ('上次自動備份是 ' + days + ' 天前。');
+        }
+        async function refreshBackupStatus() {
+            try {
+                if (window.macShell && typeof window.macShell.backupStatus === 'function') {
+                    const st = await window.macShell.backupStatus();
+                    backupLastAt = (st && st.at) || 0;
+                    backupDirLabel = (st && st.dir) || '';
+                } else {
+                    const rows = await idbListBackup();
+                    backupLastAt = rows.length ? (rows[0].at || 0) : Number(localStorage.getItem('WV20_BACKUP_AT') || 0);
+                }
+            } catch (e) {
+                backupLastAt = Number(localStorage.getItem('WV20_BACKUP_AT') || 0);
+            }
+            refreshBackupBanner();
+            refreshBackupPanel();
+        }
+        async function refreshBackupPanel() {
+            const status = document.getElementById('backup-status');
+            const list = document.getElementById('backup-list');
+            const openBtn = document.getElementById('backup-open');
+            const canOpen = !!(window.macShell && typeof window.macShell.backupOpen === 'function');
+            if (openBtn) openBtn.classList.toggle('hidden', !canOpen);
+            if (status) {
+                const days = backupAgeDays();
+                const where = canOpen
+                    ? ('存在「文件／資產管理備份」' + (backupDirLabel ? '。' : '。') + '每天留一份，最多 30 天。')
+                    : '瀏覽器版存在這個瀏覽器裡。換電腦仍要按「備份全部」。';
+                const when = days == null ? '還沒有自動備份。' : (days === 0 ? '今天已自動備份。' : ('上次自動備份是 ' + days + ' 天前。'));
+                status.textContent = when + ' ' + where;
+            }
+            if (!list) return;
+            let rows = [];
+            try {
+                if (window.macShell && typeof window.macShell.backupList === 'function') rows = await window.macShell.backupList();
+                else rows = (await idbListBackup()).filter(r => r.name !== '資產管理_最新.json').slice(0, 8);
+            } catch (e) { rows = []; }
+            list.innerHTML = rows.map(r => {
+                const when = r.at ? new Date(r.at).toLocaleString('zh-TW') : '';
+                const name = String(r.name || '').replace(/'/g, '');
+                return '<div class="backup-row"><span>' + name + (when ? ' · ' + when : '') + '</span><button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="restoreAutoBackup(\'' + name + '\')">還原</button></div>';
+            }).join('');
+        }
+        async function openBackupFolder() {
+            if (window.macShell && typeof window.macShell.backupOpen === 'function') {
+                try { await window.macShell.backupOpen(); } catch (e) { alert('打不開備份資料夾。'); }
+            }
+        }
+        async function restoreAutoBackup(name) {
+            if (!confirm('用這份自動備份蓋掉目前資料？')) return;
+            try {
+                let raw = '';
+                if (window.macShell && typeof window.macShell.backupRead === 'function') raw = await window.macShell.backupRead(name);
+                else raw = await idbReadBackup(name);
+                const data = JSON.parse(String(raw || '').replace(/^\uFEFF/, ''));
+                applyImportedData(data);
+            } catch (e) {
+                alert('這份自動備份讀不到。');
+            }
+        }
+
         function applyImportedData(data, silent) {
             if (!data || typeof data !== 'object' || Array.isArray(data)) {
                 alert('內容須為物件格式的備份資料（與本系統匯出檔相同結構）。');
@@ -10453,14 +10940,69 @@
         }
         function deletePrice(c) {
             if (!confirm(t('alert.delQ'))) return;
+            const snap = snapshotBooks();
             delete marketPrices[c];
             delete priceMeta[c];
             saveAll();
             updateUI();
+            armUndo('已刪除這筆股價', snap);
         }
 
+        let undoPack = null;
+        let undoTimer = null;
+        function snapshotBooks() {
+            return {
+                stockRecs: stockRecs.map(cloneRec),
+                goldRecs: goldRecs.map(cloneRec),
+                stockSells: stockSells.map(cloneRec),
+                goldSells: goldSells.map(cloneRec),
+                salaryPays: salaryPays.map(cloneRec),
+                salaryRaises: salaryRaises.map(cloneRec),
+                marketPrices: JSON.parse(JSON.stringify(marketPrices || {})),
+                priceMeta: JSON.parse(JSON.stringify(priceMeta || {}))
+            };
+        }
+        function restoreBooks(snap) {
+            stockRecs = (snap.stockRecs || []).map(cloneRec);
+            goldRecs = (snap.goldRecs || []).map(cloneRec);
+            stockSells = (snap.stockSells || []).map(cloneRec);
+            goldSells = (snap.goldSells || []).map(cloneRec);
+            salaryPays = (snap.salaryPays || []).map(cloneRec);
+            salaryRaises = (snap.salaryRaises || []).map(cloneRec);
+            marketPrices = JSON.parse(JSON.stringify(snap.marketPrices || {}));
+            priceMeta = JSON.parse(JSON.stringify(snap.priceMeta || {}));
+            salaryPayChartSig = '';
+            salaryRaiseChartSig = '';
+            salaryFlowChartSig = '';
+            lastChartSig = '';
+            saveAll();
+            updateUI();
+        }
+        function hideUndoToast() {
+            const el = document.getElementById('undo-toast');
+            if (el) el.classList.add('hidden');
+            if (undoTimer) clearTimeout(undoTimer);
+            undoTimer = null;
+        }
+        function armUndo(label, snap) {
+            undoPack = snap;
+            const el = document.getElementById('undo-toast');
+            const text = document.getElementById('undo-toast-text');
+            if (text) text.textContent = label || '已刪除';
+            if (el) el.classList.remove('hidden');
+            if (undoTimer) clearTimeout(undoTimer);
+            undoTimer = setTimeout(() => { undoPack = null; hideUndoToast(); }, 8000);
+        }
+        function undoLast() {
+            if (!undoPack) return;
+            const snap = undoPack;
+            undoPack = null;
+            hideUndoToast();
+            restoreBooks(snap);
+        }
         function del(kind, i) {
             if (!confirm(t('alert.delQ'))) return;
+            const snap = snapshotBooks();
             if (kind === 'stk') stockRecs.splice(i, 1);
             else if (kind === 'gold') goldRecs.splice(i, 1);
             else if (kind === 'coll') collRecs.splice(i, 1);
@@ -10479,6 +11021,7 @@
             }
             saveAll();
             updateUI();
+            armUndo('已刪除這筆紀錄', snap);
         }
 
         let currentView = 'overview';
@@ -11257,6 +11800,7 @@
         }
         function saveSalaryStore() {
             try { localStorage.setItem(K_SALARY, JSON.stringify(salaryPayload())); } catch (e) {}
+            if (typeof scheduleAutoBackup === 'function') scheduleAutoBackup();
         }
         function salaryAdopt(raw) {
             if (Array.isArray(raw)) {
@@ -11773,11 +12317,13 @@
             const rec = salaryById(salaryPays, id);
             if (!rec) return;
             if (!confirm('刪除 ' + salarySlipLabel(rec) + '？')) return;
+            const snap = snapshotBooks();
             salaryPays = salaryPays.filter(r => String(r.id) !== String(id));
             if (salaryPayEditId === String(id)) clearSalaryPayForm();
             salaryPayChartSig = '';
             saveSalaryStore();
             renderSalary();
+            armUndo('已刪除 ' + salarySlipLabel(rec), snap);
         }
         function saveSalaryRaise() {
             const rec = salaryRaiseFromForm();
@@ -11837,20 +12383,24 @@
             const rec = salaryById(salaryRaises, id);
             if (!rec) return;
             if (!confirm('刪除 ' + salaryMonthText(rec.year, rec.month || 1) + ' 的調薪？已記入月份的薪水不會刪。')) return;
+            const snap = snapshotBooks();
             salaryRaises = salaryRaises.filter(r => String(r.id) !== String(id));
             if (salaryRaiseEditId === String(id)) clearSalaryRaiseForm();
             salaryRaiseChartSig = '';
             saveSalaryStore();
             renderSalary();
+            armUndo('已刪除 ' + salaryMonthText(rec.year, rec.month || 1) + ' 的調薪', snap);
         }
         function clearSalaryLegacy(id) {
             const rec = salaryById(salaryRaises, id);
             if (!rec) return;
             if (!confirm('清掉 ' + rec.year + ' 年以前按年記的獎金？月份裡的薪水不會刪。')) return;
+            const snap = snapshotBooks();
             rec.yearBonus = null;
             rec.opsBonus = null;
             saveSalaryStore();
             renderSalary();
+            armUndo('已清掉舊年度獎金', snap);
         }
         function salaryAxisTick(value) {
             const n = Number(value);
@@ -12824,9 +13374,13 @@
         function paintSalaryPayTable(pays, scope) {
             const body = document.getElementById('sp-list');
             if (!body) return;
-            const groups = salaryGroupMonths(pays);
+            const groupsAll = salaryGroupMonths(pays);
+            const groups = groupsAll.filter(g => recordHit(recordFind.salary, [salaryMonthText(g.year, g.month), String((parseInt(g.year, 10) || 0) + 1911)]));
             if (!groups.length) {
-                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + (scope === 'all' ? '還沒有月份紀錄。年終另開一張單、用同一個月份，這裡會合併。' : '這一年還沒有紀錄。') + '</td></tr>';
+                const empty = groupsAll.length && String(recordFind.salary || '').trim()
+                    ? '沒有符合的月份。'
+                    : (scope === 'all' ? '還沒有月份紀錄。年終另開一張單、用同一個月份，這裡會合併。' : '這一年還沒有紀錄。');
+                body.innerHTML = '<tr><td colspan="9" class="text-center text-faint" style="text-align:center">' + empty + '</td></tr>';
                 return;
             }
             const pick = salaryResolveFlow(groups);
@@ -12878,7 +13432,12 @@
                 return;
             }
             let html = '';
-            rows.slice().reverse().forEach(rec => {
+            const shown = rows.filter(rec => recordHit(recordFind.raise, [salaryMonthText(rec.year, rec.month || 1), String((parseInt(rec.year, 10) || 0) + 1911)]));
+            if (!shown.length) {
+                body.innerHTML = '<tr><td colspan="5" class="text-center text-faint" style="text-align:center">沒有符合的調薪。</td></tr>';
+                return;
+            }
+            shown.slice().reverse().forEach(rec => {
                 const index = rows.indexOf(rec);
                 const prev = index > 0 ? rows[index - 1] : null;
                 const pkg = salaryPackage(rec);
@@ -13239,6 +13798,7 @@
             try { localStorage.setItem(K_DIV_CACHE, JSON.stringify(divHistoryCache)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_DIV_META, JSON.stringify(divFetchAt)); } catch (e) { /* quota */ }
             try { saveSalaryStore(); } catch (e) { /* quota */ }
+            if (typeof scheduleAutoBackup === 'function') scheduleAutoBackup();
         }
         async function fetchViaProxy(url) {
             const proxies = [
@@ -14132,8 +14692,8 @@
             },
             trend: {
                 title: '資產成長趨勢',
-                eq: '沿交易日累計還在帳上的成本；現值用今天的價格',
-                body: '<p>現值＝今天的市價 × 那個時間點還留著的股數或公克，不是當時的真實市值。</p><p>賣出會改寫原始庫存。圖上的投入是剩餘部位的成本，不會在賣出日把已賣掉的成本降下來。</p>'
+                eq: '沿日期累計還在帳上的成本；現值用當時收盤價',
+                body: '<p>過去每一天的現值＝那個時間點還留著的股數或公克 × 當時收盤價。今天改用目前報價。</p><p>賣出依先進先出扣庫存，成本也會在賣出日降下來。還沒抓到歷史價時，暫用今天的價格。</p>'
             },
             alloc: {
                 title: '資產配置',
@@ -14418,7 +14978,7 @@
                 }
                 case 'trend': {
                     if (!stockRecs.length && !goldRecs.length) return helpEmpty();
-                    return '今天計入後的現值是 ' + helpMoney(book.tV) + '，持倉成本是 ' + helpMoney(book.tHold) + '。圖上過去每一天的現值，都是用今天的價格乘當時還在的數量。';
+                    return '今天計入後的現值是 ' + helpMoney(book.tV) + '，持倉成本是 ' + helpMoney(book.tHold) + '。圖上過去每一天的現值，用當時收盤價乘當時還在的數量；今天用目前報價。';
                 }
                 case 'alloc': {
                     const base = (book.inc.stockWorth ? book.sV : 0) + (book.inc.goldWorth ? book.gV : 0);
@@ -14643,6 +15203,15 @@
         restoreNav();
         placeNavGlide();
         if (currentView === 'overview') playSurfaceMotion(document.getElementById('view-overview'));
+        refreshBackupStatus().then(() => scheduleAutoBackup());
+        document.addEventListener('keydown', (e) => {
+            if (!(e.metaKey || e.ctrlKey) || e.shiftKey || String(e.key || '').toLowerCase() !== 'z') return;
+            const tag = document.activeElement && document.activeElement.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (!undoPack) return;
+            e.preventDefault();
+            undoLast();
+        });
         fetchAllPrices();
         if (typeof initExtras === 'function') initExtras();
         if (window.macShell) {

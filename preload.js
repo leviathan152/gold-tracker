@@ -14,5 +14,20 @@ contextBridge.exposeInMainWorld('macShell', {
     },
     quote(code) {
         return ipcRenderer.invoke('quote', code);
+    },
+    backupWrite(json) {
+        return ipcRenderer.invoke('backup-write', json);
+    },
+    backupStatus() {
+        return ipcRenderer.invoke('backup-status');
+    },
+    backupList() {
+        return ipcRenderer.invoke('backup-list');
+    },
+    backupRead(name) {
+        return ipcRenderer.invoke('backup-read', name);
+    },
+    backupOpen() {
+        return ipcRenderer.invoke('backup-open');
     }
 });

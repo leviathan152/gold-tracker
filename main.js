@@ -1,4 +1,5 @@
-const { app, BrowserWindow, Menu, Tray, nativeImage, ipcMain, Notification } = require('electron');
+const { app, BrowserWindow, Menu, Tray, nativeImage, ipcMain, Notification, shell } = require('electron');
+const fs = require('fs');
 const path = require('path');
 
 let win = null;
@@ -312,3 +313,66 @@ async function fetchTwLiveQuote(code) {
 }
 
 ipcMain.handle('quote', (_event, code) => fetchTwLiveQuote(code));
+
+function backupDir() {
+    const dir = path.join(app.getPath('documents'), '資產管理備份');
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+}
+
+function backupNameOk(name) {
+    return /^資產管理_(自動備份_\d{4}-\d{2}-\d{2}|最新)\.json$/.test(String(name || ''));
+}
+
+function backupStamp() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function listBackupFiles() {
+    const dir = backupDir();
+    return fs.readdirSync(dir)
+        .filter((name) => backupNameOk(name))
+        .map((name) => {
+            const full = path.join(dir, name);
+            const st = fs.statSync(full);
+            return { name, at: st.mtimeMs, bytes: st.size };
+        })
+        .sort((a, b) => b.at - a.at);
+}
+
+ipcMain.handle('backup-write', (_event, json) => {
+    if (typeof json !== 'string' || json.length < 2 || json.length > 20000000) {
+        throw new Error('備份內容無效');
+    }
+    JSON.parse(json);
+    const dir = backupDir();
+    const day = path.join(dir, '資產管理_自動備份_' + backupStamp() + '.json');
+    const latest = path.join(dir, '資產管理_最新.json');
+    [day, latest].forEach((file) => {
+        const tmp = file + '.tmp';
+        fs.writeFileSync(tmp, json, 'utf8');
+        fs.renameSync(tmp, file);
+    });
+    const dated = fs.readdirSync(dir).filter((name) => /^資產管理_自動備份_\d{4}-\d{2}-\d{2}\.json$/.test(name)).sort();
+    while (dated.length > 30) fs.unlinkSync(path.join(dir, dated.shift()));
+    const st = fs.statSync(day);
+    return { ok: true, dir, at: st.mtimeMs, count: dated.length };
+});
+
+ipcMain.handle('backup-status', () => {
+    const dir = backupDir();
+    const files = listBackupFiles();
+    const latest = files[0] || null;
+    return { dir, at: latest ? latest.at : 0, count: files.filter((f) => f.name !== '資產管理_最新.json').length };
+});
+
+ipcMain.handle('backup-list', () => listBackupFiles().filter((f) => f.name !== '資產管理_最新.json').slice(0, 8));
+
+ipcMain.handle('backup-read', (_event, name) => {
+    const base = path.basename(String(name || ''));
+    if (!backupNameOk(base)) throw new Error('備份檔名不對');
+    return fs.readFileSync(path.join(backupDir(), base), 'utf8');
+});
+
+ipcMain.handle('backup-open', () => shell.openPath(backupDir()));
