@@ -5033,10 +5033,7 @@
         html.mac-shell .kpi-v { color: #f5f5f7; font-weight: 650; }
         html.mac-shell .kpi-s { color: #8e8e93; }
         html.mac-shell #view-overview .ov-charts > .card.is-minis {
-            background: transparent !important;
-            border: 0 !important;
-            box-shadow: none !important;
-            padding: 0 !important;
+            padding: 14px 14px 10px;
         }
         html.mac-shell #view-overview .trend-minis {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -5153,10 +5150,6 @@
             background: #ffffff !important;
             border: 1px solid rgba(0, 0, 0, 0.05) !important;
             color: #1c1c1e;
-        }
-        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card.is-minis {
-            background: transparent !important;
-            border: 0 !important;
         }
         html.mac-shell[data-theme="light"] .kpi-k,
         html.mac-shell[data-theme="light"] .kpi-s,
@@ -5443,12 +5436,6 @@
             color: #1c2822 !important;
             backdrop-filter: blur(16px) saturate(1.12);
             -webkit-backdrop-filter: blur(16px) saturate(1.12);
-        }
-        html[data-theme="light"] #view-overview .ov-charts > .card.is-minis,
-        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card.is-minis {
-            background: transparent !important;
-            border: 0 !important;
-            box-shadow: none !important;
         }
         html[data-theme="light"] .kpi-k,
         html.mac-shell[data-theme="light"] .kpi-k,
@@ -9323,10 +9310,7 @@
             if (readout) readout.classList.toggle('hidden', !!each);
             if (minis) minis.classList.toggle('hidden', !each);
             if (card) card.classList.toggle('is-minis', !!each);
-            if (sub) {
-                if (!(stockRecs.length || goldRecs.length)) sub.textContent = '';
-                else sub.textContent = trendHistoryReady ? '當時收盤價，今天用目前報價' : '歷史價還沒到，暫用今天的價格';
-            }
+            if (sub) sub.textContent = '';
         }
         function trendMoneyText(n) {
             if (isPrivacyMode) return '****';
