@@ -5005,16 +5005,16 @@
             color: #f5f5f7;
         }
         html.mac-shell .header-btn:hover { background: #3a3a3c; }
-        html.mac-shell .card,
-        html.mac-shell .kpi-card,
-        html.mac-shell .stat-card.stock,
-        html.mac-shell .stat-card.gold,
-        html.mac-shell .stat-card.coll,
-        html.mac-shell .stat-card.overview,
-        html.mac-shell .panel-soft,
-        html.mac-shell .price-row,
-        html.mac-shell .rebalance-card,
-        html.mac-shell .trend-mini {
+        html.mac-shell:not([data-theme="light"]) .card,
+        html.mac-shell:not([data-theme="light"]) .kpi-card,
+        html.mac-shell:not([data-theme="light"]) .stat-card.stock,
+        html.mac-shell:not([data-theme="light"]) .stat-card.gold,
+        html.mac-shell:not([data-theme="light"]) .stat-card.coll,
+        html.mac-shell:not([data-theme="light"]) .stat-card.overview,
+        html.mac-shell:not([data-theme="light"]) .panel-soft,
+        html.mac-shell:not([data-theme="light"]) .price-row,
+        html.mac-shell:not([data-theme="light"]) .rebalance-card,
+        html.mac-shell:not([data-theme="light"]) .trend-mini {
             background: #2c2c2e !important;
             border: 1px solid rgba(255, 255, 255, 0.05) !important;
             box-shadow: none !important;
@@ -5022,9 +5022,9 @@
             -webkit-backdrop-filter: none !important;
             border-radius: 16px !important;
         }
-        html.mac-shell .card:hover,
-        html.mac-shell .kpi-card:hover,
-        html.mac-shell .stat-card:hover { background: #2c2c2e !important; transform: none; }
+        html.mac-shell:not([data-theme="light"]) .card:hover,
+        html.mac-shell:not([data-theme="light"]) .kpi-card:hover,
+        html.mac-shell:not([data-theme="light"]) .stat-card:hover { background: #2c2c2e !important; transform: none; }
         html.mac-shell .stat-card::before,
         html.mac-shell .stat-card::after { display: none !important; }
         html.mac-shell .kpi-k,
@@ -5149,10 +5149,7 @@
         html.mac-shell[data-theme="light"] .panel-soft,
         html.mac-shell[data-theme="light"] .price-row,
         html.mac-shell[data-theme="light"] .rebalance-card,
-        html.mac-shell[data-theme="light"] .trend-mini,
-        html.mac-shell[data-theme="light"] .card:hover,
-        html.mac-shell[data-theme="light"] .kpi-card:hover,
-        html.mac-shell[data-theme="light"] .stat-card:hover {
+        html.mac-shell[data-theme="light"] .trend-mini {
             background: #ffffff !important;
             border: 1px solid rgba(0, 0, 0, 0.05) !important;
             color: #1c1c1e;
@@ -5392,9 +5389,11 @@
         }
         html[data-theme="light"] .app-sidebar,
         html.mac-shell[data-theme="light"] .app-sidebar {
-            background: transparent !important;
-            border-right: 0 !important;
+            background: rgba(255, 250, 242, 0.78) !important;
+            border-right: 1px solid rgba(168, 132, 78, 0.14) !important;
             box-shadow: none !important;
+            backdrop-filter: blur(18px) saturate(1.15);
+            -webkit-backdrop-filter: blur(18px) saturate(1.15);
         }
         html[data-theme="light"] .sidebar-kicker,
         html.mac-shell[data-theme="light"] .sidebar-kicker {
@@ -5433,16 +5432,17 @@
         html.mac-shell[data-theme="light"] .stat-card.stock,
         html.mac-shell[data-theme="light"] .stat-card.gold,
         html[data-theme="light"] .panel-soft,
-        html.mac-shell[data-theme="light"] .panel-soft,
-        html[data-theme="light"] .card:hover,
-        html.mac-shell[data-theme="light"] .card:hover,
-        html[data-theme="light"] .kpi-card:hover,
-        html.mac-shell[data-theme="light"] .kpi-card:hover {
-            background: #ffffff !important;
-            border: 1px solid rgba(120, 150, 130, 0.1) !important;
+        html.mac-shell[data-theme="light"] .panel-soft {
+            background: rgba(255, 252, 247, 0.86) !important;
+            border: 1px solid rgba(168, 132, 78, 0.14) !important;
             border-radius: 22px !important;
-            box-shadow: 0 14px 36px rgba(60, 90, 70, 0.06) !important;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.82) inset,
+                0 10px 24px rgba(92, 68, 32, 0.06),
+                0 2px 6px rgba(92, 68, 32, 0.04) !important;
             color: #1c2822 !important;
+            backdrop-filter: blur(16px) saturate(1.12);
+            -webkit-backdrop-filter: blur(16px) saturate(1.12);
         }
         html[data-theme="light"] #view-overview .ov-charts > .card.is-minis,
         html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card.is-minis {
@@ -5603,7 +5603,23 @@
 
         button, .btn-primary, .btn-surface, .btn-ghost, .btn-gold, .btn-sell, .app-nav-btn, .header-btn {
             position: relative;
+        }
+        .btn-ripple-host {
+            position: absolute;
+            inset: 0;
             overflow: hidden;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 0;
+        }
+        button > :not(.btn-ripple-host),
+        .btn-primary > :not(.btn-ripple-host),
+        .btn-surface > :not(.btn-ripple-host),
+        .btn-ghost > :not(.btn-ripple-host),
+        .app-nav-btn > :not(.btn-ripple-host),
+        .header-btn > :not(.btn-ripple-host) {
+            position: relative;
+            z-index: 1;
         }
         button:focus-visible, .btn-primary:focus-visible, .btn-surface:focus-visible, .app-nav-btn:focus-visible, .header-btn:focus-visible {
             outline: none;
@@ -5638,35 +5654,16 @@
                 radial-gradient(ellipse 36% 28% at 96% 4%, rgba(232, 196, 132, 0.16), transparent 58%),
                 linear-gradient(180deg, #fbf6ee 0%, #f6f0e6 52%, #f3ece1 100%) !important;
         }
-        html[data-theme="light"] .app-sidebar,
-        html.mac-shell[data-theme="light"] .app-sidebar {
-            background: rgba(255, 250, 242, 0.78) !important;
-            border-right: 1px solid rgba(168, 132, 78, 0.14) !important;
-            backdrop-filter: blur(18px) saturate(1.15);
-            -webkit-backdrop-filter: blur(18px) saturate(1.15);
-        }
-        html[data-theme="light"] .card,
-        html.mac-shell[data-theme="light"] .card,
-        html[data-theme="light"] .kpi-card,
-        html.mac-shell[data-theme="light"] .kpi-card,
-        html[data-theme="light"] .trend-mini,
-        html.mac-shell[data-theme="light"] .trend-mini,
-        html[data-theme="light"] .stat-card.stock,
-        html[data-theme="light"] .stat-card.gold,
-        html.mac-shell[data-theme="light"] .stat-card.stock,
-        html.mac-shell[data-theme="light"] .stat-card.gold,
-        html[data-theme="light"] .panel-soft,
-        html.mac-shell[data-theme="light"] .panel-soft,
         html[data-theme="light"] .help-card,
         html[data-theme="light"] .settings-fold {
-            background: rgba(255, 252, 247, 0.86) !important;
-            border: 1px solid rgba(168, 132, 78, 0.14) !important;
+            background: rgba(255, 252, 247, 0.86);
+            border: 1px solid rgba(168, 132, 78, 0.14);
             box-shadow:
                 0 1px 0 rgba(255, 255, 255, 0.82) inset,
                 0 10px 24px rgba(92, 68, 32, 0.06),
-                0 2px 6px rgba(92, 68, 32, 0.04) !important;
-            backdrop-filter: blur(16px) saturate(1.12) !important;
-            -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+                0 2px 6px rgba(92, 68, 32, 0.04);
+            backdrop-filter: blur(16px) saturate(1.12);
+            -webkit-backdrop-filter: blur(16px) saturate(1.12);
         }
         html[data-theme="light"] .card,
         html.mac-shell[data-theme="light"] .card,
@@ -5698,9 +5695,24 @@
                 0 4px 10px rgba(92, 68, 32, 0.05) !important;
         }
         html[data-theme="light"] #view-overview .ov-charts > .card:hover,
-        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:hover {
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:hover,
+        html:not(.mac-shell) .ov-charts > .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(168, 112, 42, 0.28) !important;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.9) inset,
+                0 16px 32px rgba(92, 68, 32, 0.1),
+                0 4px 10px rgba(92, 68, 32, 0.05) !important;
+        }
+        html[data-theme="light"] #view-overview .ov-charts > .card:has(.chart-container:hover),
+        html[data-theme="light"] #view-overview .ov-charts > .card:has(canvas:hover),
+        html[data-theme="light"] #view-overview .ov-charts > .card:has(.trend-minis:hover),
+        html[data-theme="light"] #view-overview .ov-charts > .card:has(.alloc-stage:hover),
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:has(.chart-container:hover),
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:has(canvas:hover),
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:has(.trend-minis:hover),
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:has(.alloc-stage:hover) {
             transform: none;
-            border-color: rgba(168, 112, 42, 0.24) !important;
         }
         html[data-theme="light"] .btn-surface,
         html.mac-shell[data-theme="light"] .btn-surface,
@@ -5795,6 +5807,7 @@
             html[data-theme="light"] .card:hover,
             html.mac-shell[data-theme="light"] .card:hover,
             html[data-theme="light"] .trend-mini:hover,
+            html[data-theme="light"] #view-overview .ov-charts > .card:hover,
             .btn-primary:active, .btn-surface:active, .app-nav-btn:active {
                 transform: none !important;
             }
@@ -13554,6 +13567,13 @@
         }
         function spawnBtnRipple(btn, ev) {
             if (!btn || motionOff()) return;
+            let host = btn.querySelector(':scope > .btn-ripple-host');
+            if (!host) {
+                host = document.createElement('span');
+                host.className = 'btn-ripple-host';
+                host.setAttribute('aria-hidden', 'true');
+                btn.insertBefore(host, btn.firstChild);
+            }
             const rect = btn.getBoundingClientRect();
             const size = Math.max(rect.width, rect.height);
             const ripple = document.createElement('span');
@@ -13561,7 +13581,7 @@
             ripple.style.width = ripple.style.height = size + 'px';
             ripple.style.left = ((ev.clientX || rect.left + rect.width / 2) - rect.left - size / 2) + 'px';
             ripple.style.top = ((ev.clientY || rect.top + rect.height / 2) - rect.top - size / 2) + 'px';
-            btn.appendChild(ripple);
+            host.appendChild(ripple);
             window.setTimeout(() => { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 560);
         }
         function installBtnRipple() {

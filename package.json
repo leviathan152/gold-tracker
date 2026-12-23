@@ -28,6 +28,7 @@
       "main.js",
       "preload.js",
       "index.html",
+      "app-extras.js",
       "app-icon.png",
       "icons/*.png",
       "package.json",
