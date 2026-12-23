@@ -21,7 +21,7 @@
     <title>資產管理</title>
     <link rel="icon" type="image/png" href="app-icon.png">
     <link rel="apple-touch-icon" href="app-icon.png">
-    <meta name="theme-color" content="#f4f7fb">
+    <meta name="theme-color" content="#eef5f0">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
@@ -5373,7 +5373,7 @@
             --sage-deep: #2f6246;
             --gain: #e11d48;
             --drop: #3d8f6e;
-            --body-base: #f3f6f4;
+            --body-base: #eef5f0;
             --shadow: 0 14px 36px rgba(60, 90, 70, 0.06);
         }
         html[data-theme="light"] body,
@@ -5384,13 +5384,13 @@
         html.mac-shell[data-theme="light"] .app-main,
         html[data-theme="light"] .app-shell,
         html.mac-shell[data-theme="light"] .app-shell {
-            background: #f3f6f4 !important;
+            background: #eef5f0 !important;
             color: #1c2822 !important;
         }
         html[data-theme="light"] .app-sidebar,
         html.mac-shell[data-theme="light"] .app-sidebar {
-            background: rgba(255, 250, 242, 0.78) !important;
-            border-right: 1px solid rgba(168, 132, 78, 0.14) !important;
+            background: rgba(244, 250, 246, 0.82) !important;
+            border-right: 1px solid rgba(63, 122, 88, 0.16) !important;
             box-shadow: none !important;
             backdrop-filter: blur(18px) saturate(1.15);
             -webkit-backdrop-filter: blur(18px) saturate(1.15);
@@ -5433,13 +5433,13 @@
         html.mac-shell[data-theme="light"] .stat-card.gold,
         html[data-theme="light"] .panel-soft,
         html.mac-shell[data-theme="light"] .panel-soft {
-            background: rgba(255, 252, 247, 0.86) !important;
-            border: 1px solid rgba(168, 132, 78, 0.14) !important;
+            background: rgba(248, 252, 249, 0.88) !important;
+            border: 1px solid rgba(63, 122, 88, 0.16) !important;
             border-radius: 22px !important;
             box-shadow:
                 0 1px 0 rgba(255, 255, 255, 0.82) inset,
-                0 10px 24px rgba(92, 68, 32, 0.06),
-                0 2px 6px rgba(92, 68, 32, 0.04) !important;
+                0 10px 24px rgba(36, 78, 56, 0.07),
+                0 2px 6px rgba(36, 78, 56, 0.04) !important;
             color: #1c2822 !important;
             backdrop-filter: blur(16px) saturate(1.12);
             -webkit-backdrop-filter: blur(16px) saturate(1.12);
@@ -5561,16 +5561,16 @@
         }
 
         html { scroll-behavior: smooth; }
-        * { scrollbar-width: thin; scrollbar-color: rgba(150, 118, 72, 0.42) transparent; }
+        * { scrollbar-width: thin; scrollbar-color: rgba(61, 122, 90, 0.42) transparent; }
         *::-webkit-scrollbar { width: 9px; height: 9px; }
         *::-webkit-scrollbar-track { background: transparent; }
         *::-webkit-scrollbar-thumb {
-            background: rgba(150, 118, 72, 0.38);
+            background: rgba(61, 122, 90, 0.38);
             border-radius: 999px;
             border: 2px solid transparent;
             background-clip: padding-box;
         }
-        *::-webkit-scrollbar-thumb:hover { background: rgba(132, 96, 48, 0.55); background-clip: padding-box; }
+        *::-webkit-scrollbar-thumb:hover { background: rgba(47, 98, 70, 0.55); background-clip: padding-box; }
 
         .kpi-v, .kpi-s, .kpi-k,
         td, th,
@@ -5588,7 +5588,7 @@
         }
 
         :focus-visible {
-            outline: 2px solid rgba(168, 112, 42, 0.72);
+            outline: 2px solid rgba(47, 110, 78, 0.72);
             outline-offset: 2px;
         }
         input, select, textarea, .code-pick-btn, .date-pick-btn {
@@ -5597,8 +5597,8 @@
         input:focus-visible, select:focus-visible, textarea:focus-visible,
         .code-pick-btn:focus-visible, .date-pick-btn:focus-visible {
             outline: none;
-            border-color: rgba(168, 112, 42, 0.7) !important;
-            box-shadow: 0 0 0 3px rgba(196, 148, 72, 0.22);
+            border-color: rgba(47, 110, 78, 0.7) !important;
+            box-shadow: 0 0 0 3px rgba(63, 138, 98, 0.22);
         }
 
         button, .btn-primary, .btn-surface, .btn-ghost, .btn-gold, .btn-sell, .app-nav-btn, .header-btn {
@@ -5623,7 +5623,7 @@
         }
         button:focus-visible, .btn-primary:focus-visible, .btn-surface:focus-visible, .app-nav-btn:focus-visible, .header-btn:focus-visible {
             outline: none;
-            box-shadow: 0 0 0 3px rgba(196, 148, 72, 0.28);
+            box-shadow: 0 0 0 3px rgba(63, 138, 98, 0.28);
         }
         .btn-ripple {
             position: absolute;
@@ -5644,24 +5644,24 @@
             transition: background-color 0.18s var(--ease-out);
         }
         tbody tr:hover, .row-hover:hover, .sal-table tbody tr:hover, .bt-table tbody tr:hover {
-            background: rgba(196, 148, 72, 0.08);
+            background: rgba(63, 138, 98, 0.08);
         }
 
         html[data-theme="light"] body,
         html.mac-shell[data-theme="light"] body {
             background:
-                radial-gradient(ellipse 48% 34% at 8% -6%, rgba(214, 168, 86, 0.18), transparent 62%),
-                radial-gradient(ellipse 36% 28% at 96% 4%, rgba(232, 196, 132, 0.16), transparent 58%),
-                linear-gradient(180deg, #fbf6ee 0%, #f6f0e6 52%, #f3ece1 100%) !important;
+                radial-gradient(ellipse 48% 34% at 8% -6%, rgba(90, 160, 118, 0.22), transparent 62%),
+                radial-gradient(ellipse 36% 28% at 96% 4%, rgba(126, 186, 148, 0.18), transparent 58%),
+                linear-gradient(180deg, #f4faf6 0%, #eef6f1 52%, #e7f1eb 100%) !important;
         }
         html[data-theme="light"] .help-card,
         html[data-theme="light"] .settings-fold {
-            background: rgba(255, 252, 247, 0.86);
-            border: 1px solid rgba(168, 132, 78, 0.14);
+            background: rgba(248, 252, 249, 0.88);
+            border: 1px solid rgba(63, 122, 88, 0.16);
             box-shadow:
                 0 1px 0 rgba(255, 255, 255, 0.82) inset,
-                0 10px 24px rgba(92, 68, 32, 0.06),
-                0 2px 6px rgba(92, 68, 32, 0.04);
+                0 10px 24px rgba(36, 78, 56, 0.07),
+                0 2px 6px rgba(36, 78, 56, 0.04);
             backdrop-filter: blur(16px) saturate(1.12);
             -webkit-backdrop-filter: blur(16px) saturate(1.12);
         }
@@ -5688,21 +5688,21 @@
         html[data-theme="light"] #view-settings .card:hover,
         html[data-theme="light"] #view-help .card:hover {
             transform: translateY(-2px);
-            border-color: rgba(168, 112, 42, 0.28) !important;
+            border-color: rgba(47, 110, 78, 0.32) !important;
             box-shadow:
                 0 1px 0 rgba(255, 255, 255, 0.9) inset,
-                0 16px 32px rgba(92, 68, 32, 0.1),
-                0 4px 10px rgba(92, 68, 32, 0.05) !important;
+                0 16px 32px rgba(36, 78, 56, 0.1),
+                0 4px 10px rgba(36, 78, 56, 0.05) !important;
         }
         html[data-theme="light"] #view-overview .ov-charts > .card:hover,
         html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:hover,
         html:not(.mac-shell) .ov-charts > .card:hover {
             transform: translateY(-2px);
-            border-color: rgba(168, 112, 42, 0.28) !important;
+            border-color: rgba(47, 110, 78, 0.32) !important;
             box-shadow:
                 0 1px 0 rgba(255, 255, 255, 0.9) inset,
-                0 16px 32px rgba(92, 68, 32, 0.1),
-                0 4px 10px rgba(92, 68, 32, 0.05) !important;
+                0 16px 32px rgba(36, 78, 56, 0.1),
+                0 4px 10px rgba(36, 78, 56, 0.05) !important;
         }
         html[data-theme="light"] #view-overview .ov-charts > .card:has(.chart-container:hover),
         html[data-theme="light"] #view-overview .ov-charts > .card:has(canvas:hover),
@@ -5718,8 +5718,8 @@
         html.mac-shell[data-theme="light"] .btn-surface,
         html[data-theme="light"] .btn-ghost,
         html.mac-shell[data-theme="light"] .btn-ghost {
-            background: rgba(255, 252, 247, 0.92) !important;
-            border-color: rgba(168, 132, 78, 0.18) !important;
+            background: rgba(248, 252, 249, 0.94) !important;
+            border-color: rgba(63, 122, 88, 0.18) !important;
         }
         html[data-theme="light"] input,
         html.mac-shell[data-theme="light"] input,
@@ -5729,8 +5729,8 @@
         html.mac-shell[data-theme="light"] textarea,
         html.mac-shell[data-theme="light"] .code-pick-btn,
         html.mac-shell[data-theme="light"] .date-pick-btn {
-            background: rgba(255, 252, 247, 0.96) !important;
-            border-color: rgba(168, 132, 78, 0.2) !important;
+            background: rgba(248, 252, 249, 0.96) !important;
+            border-color: rgba(63, 122, 88, 0.2) !important;
         }
         html[data-theme="light"] .thead-bar,
         html.mac-shell[data-theme="light"] .thead-bar,
@@ -5739,8 +5739,8 @@
         html.mac-shell[data-theme="light"] .table-scroll thead.thead-bar th,
         html.mac-shell[data-theme="light"] #view-salary .sal-table th,
         html.mac-shell[data-theme="light"] #view-backtest .bt-table th {
-            background: #f7f0e4 !important;
-            color: #7a6a52 !important;
+            background: #e8f3ec !important;
+            color: #5d7568 !important;
         }
 
         #view-overview:not(.hidden) {
@@ -5821,7 +5821,7 @@
             html.mac-shell[data-theme="light"] .app-sidebar {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
-                background: #fffaf3 !important;
+                background: #f4faf6 !important;
             }
         }
     </style>
@@ -15223,7 +15223,7 @@
         function applyAppearance() {
             document.documentElement.dataset.theme = 'light';
             const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#f4f7fb');
+            if (meta) meta.setAttribute('content', '#eef5f0');
             try { localStorage.setItem('WV20_MODE', 'light'); } catch (e) {}
             if (window.macShell && typeof window.macShell.setTheme === 'function') {
                 window.macShell.setTheme('light');
