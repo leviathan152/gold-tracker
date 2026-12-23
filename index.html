@@ -1816,6 +1816,7 @@
         }
         .sal-lock-btn:hover { color: var(--ink); }
         #view-salary .sal-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #view-salary #sal-panel-raise .sal-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         #view-salary .sal-head { margin-bottom: 0.85rem; }
         #view-salary .sal-chart-head {
             display: flex;
@@ -2458,6 +2459,12 @@
         @media (max-width: 1100px) {
             #view-salary .sal-kpis,
             #view-salary .sal-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 1100px) {
+            #view-salary #sal-panel-raise .sal-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            #view-salary #sal-panel-raise .sal-kpis { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 640px) {
             #view-salary .sal-kpis,
@@ -6223,6 +6230,13 @@
                             <div class="kpi-k" title="最近一次調薪後的月薪">目前月薪</div>
                             <div id="sr-kpi-pack" class="kpi-v">--</div>
                             <div class="kpi-s" id="sr-kpi-pack-sub">最近一次調薪後</div>
+                        </div>
+                    </article>
+                    <article class="kpi-card">
+                        <div class="kpi-copy">
+                            <div class="kpi-k" title="目前月薪減第一筆核定月薪">總調薪</div>
+                            <div id="sr-kpi-total" class="kpi-v">--</div>
+                            <div class="kpi-s" id="sr-kpi-total-sub">第一筆到現在</div>
                         </div>
                     </article>
                     <article class="kpi-card">
@@ -11396,6 +11410,16 @@
             if (raise == null || !(base > 0)) return null;
             return raise / base * 100;
         }
+        function salaryRaiseTotal(rows) {
+            const known = (rows || []).filter(r => salaryPackage(r) != null);
+            if (known.length < 2) return { diff: null, pct: null, first: known[0] || null, latest: known[known.length - 1] || null };
+            const first = known[0];
+            const latest = known[known.length - 1];
+            const firstPkg = salaryPackage(first);
+            const latestPkg = salaryPackage(latest);
+            const diff = latestPkg - firstPkg;
+            return { diff: diff, pct: salaryRaisePct(diff, firstPkg), first: first, latest: latest };
+        }
         function salaryDeltaCls(n) {
             if (n == null || !isFinite(n) || n === 0) return '';
             return n > 0 ? 'c-gain' : 'c-drop';
@@ -12749,8 +12773,9 @@
         }
         function paintSalaryRaiseKpis(rows) {
             if (!rows.length) {
-                ['sr-kpi-pack', 'sr-kpi-diff', 'sr-kpi-pct', 'sr-kpi-when'].forEach(id => setText(id, '--'));
-                ['sr-kpi-pack-sub', 'sr-kpi-diff-sub', 'sr-kpi-pct-sub', 'sr-kpi-when-sub'].forEach(id => salaryPut(id, '尚無調薪'));
+                ['sr-kpi-pack', 'sr-kpi-total', 'sr-kpi-diff', 'sr-kpi-pct', 'sr-kpi-when'].forEach(id => setText(id, '--'));
+                ['sr-kpi-pack-sub', 'sr-kpi-total-sub', 'sr-kpi-diff-sub', 'sr-kpi-pct-sub', 'sr-kpi-when-sub'].forEach(id => salaryPut(id, '尚無調薪'));
+                setSignedClass('sr-kpi-total', null);
                 return;
             }
             const latest = rows[rows.length - 1];
@@ -12759,18 +12784,29 @@
             const prevPkg = prev ? salaryPackage(prev) : null;
             const diff = (pkg != null && prevPkg != null) ? pkg - prevPkg : null;
             const pct = salaryRaisePct(diff, prevPkg);
+            const total = salaryRaiseTotal(rows);
             setText('sr-kpi-pack', pkg == null ? '--' : salaryMoneyText(pkg));
+            setText('sr-kpi-total', total.diff == null ? '--' : salarySignedText(total.diff));
             setText('sr-kpi-diff', diff == null ? '--' : salarySignedText(diff));
             setText('sr-kpi-pct', pct == null ? '--' : fmtSalaryPct(pct));
             setText('sr-kpi-when', salaryMonthText(latest.year, latest.month || 1));
             const packSub = document.getElementById('sr-kpi-pack-sub');
             if (packSub) packSub.textContent = '最近一次調薪後的月薪';
+            const totalSub = document.getElementById('sr-kpi-total-sub');
+            if (totalSub) {
+                if (total.diff == null || !total.first) totalSub.textContent = '再記一筆才能算';
+                else {
+                    const from = salaryMonthText(total.first.year, total.first.month || 1);
+                    totalSub.textContent = total.pct == null ? ('相對 ' + from) : (fmtSalaryPct(total.pct) + ' · 相對 ' + from);
+                }
+            }
             const diffSub = document.getElementById('sr-kpi-diff-sub');
             if (diffSub) diffSub.textContent = prev ? ('相對於 ' + salaryMonthText(prev.year, prev.month || 1)) : '尚無上一筆';
             const pctSub = document.getElementById('sr-kpi-pct-sub');
             if (pctSub) pctSub.textContent = '相對調整前月薪';
             const whenSub = document.getElementById('sr-kpi-when-sub');
             if (whenSub) whenSub.textContent = String((parseInt(latest.year, 10) || 0) + 1911);
+            setSignedClass('sr-kpi-total', total.diff);
             setSignedClass('sr-kpi-diff', diff);
             setSignedClass('sr-kpi-pct', pct);
         }
@@ -12847,6 +12883,14 @@
                     + '<td><div class="sal-ops"><button type="button" onclick="editSalaryRaise(\'' + idArg + '\')" aria-label="編輯">✎</button><button type="button" onclick="deleteSalaryRaise(\'' + idArg + '\')" aria-label="刪除">✕</button></div></td>'
                     + '</tr>';
             });
+            const total = salaryRaiseTotal(rows);
+            if (total.diff != null) {
+                html += '<tr class="is-total"><td class="sal-year-cell">合計</td>'
+                    + '<td><span class="text-faint">—</span></td>'
+                    + '<td class="' + salaryDeltaCls(total.diff) + '">' + salarySignedText(total.diff) + '</td>'
+                    + '<td class="' + salaryDeltaCls(total.pct) + '">' + fmtSalaryPct(total.pct) + '</td>'
+                    + '<td></td></tr>';
+            }
             body.innerHTML = html;
         }
         function paintSalaryLegacy() {
