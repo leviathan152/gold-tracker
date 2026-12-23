@@ -2881,23 +2881,6 @@
             padding: 0.45rem 0.8rem;
             font-size: 0.75rem;
         }
-        .backup-banner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin: 0 0 0.7rem;
-            padding: 0.7rem 0.85rem;
-            border-radius: 14px;
-            background: #fff7e8;
-            border: 1px solid rgba(180, 120, 20, 0.22);
-            color: #6b4a12;
-            font-size: 0.78rem;
-            font-weight: 650;
-        }
-        .backup-banner.hidden { display: none; }
-        .backup-banner-actions { display: flex; gap: 0.4rem; flex: none; }
-        .backup-banner button,
         .undo-toast button {
             border: 0;
             border-radius: 999px;
@@ -2909,7 +2892,6 @@
             background: #1c1c1e;
             color: #fff;
         }
-        .backup-banner button.is-quiet,
         .undo-toast button.is-quiet {
             background: transparent;
             color: inherit;
@@ -2933,14 +2915,6 @@
         }
         .undo-toast.hidden { display: none; }
         .undo-toast button { background: #fff; color: #1c1c1e; }
-        .backup-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.75rem; }
-        .backup-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.6rem;
-            font-size: 0.75rem;
-        }
         .record-table {
             flex: 1 1 0;
             min-height: 12rem;
@@ -5672,13 +5646,6 @@
             </button>
             <input type="file" id="import-file" onchange="importData(event)" accept=".json,.JSON,.txt,.jason,application/json,text/plain">
         </header>
-        <div id="backup-banner" class="backup-banner hidden" role="status">
-            <span id="backup-banner-text">還沒有自動備份。</span>
-            <span class="backup-banner-actions">
-                <button type="button" onclick="backupNow()">立刻備份</button>
-                <button type="button" class="is-quiet" onclick="dismissBackupBanner()">稍後</button>
-            </span>
-        </div>
 
         <div id="view-overview">
         <section class="ov-kpis" aria-label="關鍵指標">
@@ -6447,14 +6414,6 @@
                         <div class="flex flex-col sm:flex-row gap-3">
                             <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
                             <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
-                        </div>
-                        <div class="mt-4 pt-4" style="border-top: 1px solid var(--line)">
-                            <p class="text-xs text-muted mb-3" id="backup-status">自動備份會在資料變動後寫入。</p>
-                            <div class="flex flex-col sm:flex-row gap-3">
-                                <button type="button" onclick="backupNow()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">立刻備份</button>
-                                <button type="button" id="backup-open" onclick="openBackupFolder()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">打開備份資料夾</button>
-                            </div>
-                            <div class="backup-list" id="backup-list"></div>
                         </div>
                         <details class="settings-fold mt-3" style="background: rgba(44,38,30),0.02)">
                             <summary>
@@ -7945,7 +7904,6 @@
             syncAllocToUI();
             syncAssetToUI();
             initSettingsAccordion();
-            refreshBackupPanel();
         }
         function closeSettingsModal() {
             ['pwd-current', 'pwd-new', 'pwd-new2'].forEach(id => {
@@ -10403,203 +10361,6 @@
             a.click();
         }
 
-        let backupTimer = null;
-        let backupLastAt = 0;
-        let backupSig = '';
-        let backupDirLabel = '';
-        function hasBackupPayload() {
-            return !!(stockRecs.length || goldRecs.length || stockSells.length || goldSells.length || salaryPays.length || salaryRaises.length);
-        }
-        function backupContentSig(payload) {
-            const copy = Object.assign({}, payload);
-            delete copy.prices;
-            delete copy.priceMeta;
-            delete copy.backtestPrices;
-            return JSON.stringify(copy);
-        }
-        function idbOpen() {
-            return new Promise((resolve, reject) => {
-                const req = indexedDB.open('wv20-backup', 1);
-                req.onupgradeneeded = () => {
-                    const db = req.result;
-                    if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'name' });
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-        }
-        async function idbPutBackup(name, json) {
-            const db = await idbOpen();
-            await new Promise((resolve, reject) => {
-                const tx = db.transaction('files', 'readwrite');
-                tx.objectStore('files').put({ name, json, at: Date.now() });
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
-            db.close();
-        }
-        async function idbListBackup() {
-            const db = await idbOpen();
-            const rows = await new Promise((resolve, reject) => {
-                const tx = db.transaction('files', 'readonly');
-                const req = tx.objectStore('files').getAll();
-                req.onsuccess = () => resolve(req.result || []);
-                req.onerror = () => reject(req.error);
-            });
-            db.close();
-            return rows.sort((a, b) => (b.at || 0) - (a.at || 0));
-        }
-        async function idbReadBackup(name) {
-            const db = await idbOpen();
-            const row = await new Promise((resolve, reject) => {
-                const tx = db.transaction('files', 'readonly');
-                const req = tx.objectStore('files').get(name);
-                req.onsuccess = () => resolve(req.result || null);
-                req.onerror = () => reject(req.error);
-            });
-            db.close();
-            return row && row.json;
-        }
-        async function idbPruneBackup() {
-            const rows = (await idbListBackup()).filter(r => r.name !== '資產管理_最新.json');
-            const extra = rows.slice(30);
-            if (!extra.length) return;
-            const db = await idbOpen();
-            await new Promise((resolve, reject) => {
-                const tx = db.transaction('files', 'readwrite');
-                extra.forEach(r => tx.objectStore('files').delete(r.name));
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
-            db.close();
-        }
-        function backupDayName() {
-            const d = new Date();
-            return '資產管理_自動備份_' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
-        }
-        function scheduleAutoBackup() {
-            clearTimeout(backupTimer);
-            backupTimer = setTimeout(() => { runAutoBackup(false); }, 1200);
-        }
-        async function runAutoBackup(force) {
-            if (!hasBackupPayload()) {
-                refreshBackupBanner();
-                refreshBackupPanel();
-                return;
-            }
-            const payload = buildExportPayload();
-            const sig = backupContentSig(payload);
-            if (!force && sig === backupSig && backupLastAt) {
-                refreshBackupBanner();
-                return;
-            }
-            const json = JSON.stringify(payload);
-            try {
-                if (window.macShell && typeof window.macShell.backupWrite === 'function') {
-                    const info = await window.macShell.backupWrite(json);
-                    backupLastAt = (info && info.at) || Date.now();
-                    backupDirLabel = (info && info.dir) || backupDirLabel;
-                } else {
-                    const name = backupDayName();
-                    await idbPutBackup(name, json);
-                    await idbPutBackup('資產管理_最新.json', json);
-                    await idbPruneBackup();
-                    backupLastAt = Date.now();
-                }
-                backupSig = sig;
-                try { localStorage.setItem('WV20_BACKUP_AT', String(backupLastAt)); } catch (e) {}
-            } catch (e) {
-                console.warn('自動備份失敗', e);
-            }
-            refreshBackupBanner();
-            refreshBackupPanel();
-        }
-        function backupNow() {
-            runAutoBackup(true);
-        }
-        function dismissBackupBanner() {
-            try { localStorage.setItem('WV20_BACKUP_SNOOZE', String(Date.now() + 86400000)); } catch (e) {}
-            refreshBackupBanner();
-        }
-        function backupAgeDays() {
-            if (!backupLastAt) return null;
-            return Math.floor((Date.now() - backupLastAt) / 86400000);
-        }
-        function refreshBackupBanner() {
-            const banner = document.getElementById('backup-banner');
-            const text = document.getElementById('backup-banner-text');
-            if (!banner || !text) return;
-            let snooze = 0;
-            try { snooze = Number(localStorage.getItem('WV20_BACKUP_SNOOZE') || 0); } catch (e) {}
-            const days = backupAgeDays();
-            const stale = days == null || days >= 7;
-            const show = hasBackupPayload() && stale && Date.now() > snooze;
-            banner.classList.toggle('hidden', !show);
-            if (!show) return;
-            text.textContent = days == null
-                ? '還沒有自動備份。資料只在這台電腦，建議先存一份。'
-                : ('上次自動備份是 ' + days + ' 天前。');
-        }
-        async function refreshBackupStatus() {
-            try {
-                if (window.macShell && typeof window.macShell.backupStatus === 'function') {
-                    const st = await window.macShell.backupStatus();
-                    backupLastAt = (st && st.at) || 0;
-                    backupDirLabel = (st && st.dir) || '';
-                } else {
-                    const rows = await idbListBackup();
-                    backupLastAt = rows.length ? (rows[0].at || 0) : Number(localStorage.getItem('WV20_BACKUP_AT') || 0);
-                }
-            } catch (e) {
-                backupLastAt = Number(localStorage.getItem('WV20_BACKUP_AT') || 0);
-            }
-            refreshBackupBanner();
-            refreshBackupPanel();
-        }
-        async function refreshBackupPanel() {
-            const status = document.getElementById('backup-status');
-            const list = document.getElementById('backup-list');
-            const openBtn = document.getElementById('backup-open');
-            const canOpen = !!(window.macShell && typeof window.macShell.backupOpen === 'function');
-            if (openBtn) openBtn.classList.toggle('hidden', !canOpen);
-            if (status) {
-                const days = backupAgeDays();
-                const where = canOpen
-                    ? ('存在「文件／資產管理備份」' + (backupDirLabel ? '。' : '。') + '每天留一份，最多 30 天。')
-                    : '瀏覽器版存在這個瀏覽器裡。換電腦仍要按「備份全部」。';
-                const when = days == null ? '還沒有自動備份。' : (days === 0 ? '今天已自動備份。' : ('上次自動備份是 ' + days + ' 天前。'));
-                status.textContent = when + ' ' + where;
-            }
-            if (!list) return;
-            let rows = [];
-            try {
-                if (window.macShell && typeof window.macShell.backupList === 'function') rows = await window.macShell.backupList();
-                else rows = (await idbListBackup()).filter(r => r.name !== '資產管理_最新.json').slice(0, 8);
-            } catch (e) { rows = []; }
-            list.innerHTML = rows.map(r => {
-                const when = r.at ? new Date(r.at).toLocaleString('zh-TW') : '';
-                const name = String(r.name || '').replace(/'/g, '');
-                return '<div class="backup-row"><span>' + name + (when ? ' · ' + when : '') + '</span><button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="restoreAutoBackup(\'' + name + '\')">還原</button></div>';
-            }).join('');
-        }
-        async function openBackupFolder() {
-            if (window.macShell && typeof window.macShell.backupOpen === 'function') {
-                try { await window.macShell.backupOpen(); } catch (e) { alert('打不開備份資料夾。'); }
-            }
-        }
-        async function restoreAutoBackup(name) {
-            if (!confirm('用這份自動備份蓋掉目前資料？')) return;
-            try {
-                let raw = '';
-                if (window.macShell && typeof window.macShell.backupRead === 'function') raw = await window.macShell.backupRead(name);
-                else raw = await idbReadBackup(name);
-                const data = JSON.parse(String(raw || '').replace(/^\uFEFF/, ''));
-                applyImportedData(data);
-            } catch (e) {
-                alert('這份自動備份讀不到。');
-            }
-        }
-
         function applyImportedData(data, silent) {
             if (!data || typeof data !== 'object' || Array.isArray(data)) {
                 alert('內容須為物件格式的備份資料（與本系統匯出檔相同結構）。');
@@ -11800,7 +11561,6 @@
         }
         function saveSalaryStore() {
             try { localStorage.setItem(K_SALARY, JSON.stringify(salaryPayload())); } catch (e) {}
-            if (typeof scheduleAutoBackup === 'function') scheduleAutoBackup();
         }
         function salaryAdopt(raw) {
             if (Array.isArray(raw)) {
@@ -13798,7 +13558,6 @@
             try { localStorage.setItem(K_DIV_CACHE, JSON.stringify(divHistoryCache)); } catch (e) { /* quota */ }
             try { localStorage.setItem(K_DIV_META, JSON.stringify(divFetchAt)); } catch (e) { /* quota */ }
             try { saveSalaryStore(); } catch (e) { /* quota */ }
-            if (typeof scheduleAutoBackup === 'function') scheduleAutoBackup();
         }
         async function fetchViaProxy(url) {
             const proxies = [
@@ -15203,7 +14962,6 @@
         restoreNav();
         placeNavGlide();
         if (currentView === 'overview') playSurfaceMotion(document.getElementById('view-overview'));
-        refreshBackupStatus().then(() => scheduleAutoBackup());
         document.addEventListener('keydown', (e) => {
             if (!(e.metaKey || e.ctrlKey) || e.shiftKey || String(e.key || '').toLowerCase() !== 'z') return;
             const tag = document.activeElement && document.activeElement.tagName;
