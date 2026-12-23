@@ -4128,11 +4128,19 @@
         .kpi-badge.is-violet .glyph { stroke: #e0c4ff; }
         #view-overview .ov-charts {
             display: grid !important;
-            grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+            grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
             gap: 0.42rem;
             flex: none !important;
             min-height: 0;
             align-items: stretch;
+        }
+        #view-overview .ov-charts > .card:first-child {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        #view-overview .ov-charts > .alloc-panel {
+            grid-column: 2;
+            grid-row: 1;
         }
         #view-overview .ov-stats {
             display: grid !important;
