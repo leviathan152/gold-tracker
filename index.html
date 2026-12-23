@@ -8,6 +8,13 @@
             if (macApp) document.documentElement.classList.add('mac-shell');
             document.documentElement.dataset.theme = 'light';
             localStorage.setItem('WV20_MODE', 'light');
+            try {
+                var bootNav = JSON.parse(localStorage.getItem('WV20_VIEW') || 'null');
+                var bootView = bootNav && bootNav.view;
+                if (bootView === 'backtest' || bootView === 'salary' || bootView === 'stock' || bootView === 'gold' || bootView === 'settings' || bootView === 'help') {
+                    document.documentElement.setAttribute('data-boot-view', bootView);
+                }
+            } catch (e) {}
         } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1815,6 +1822,7 @@
             flex: none;
         }
         .sal-lock-btn:hover { color: var(--ink); }
+        html[data-boot-view]:not([data-boot-view="overview"]) #view-overview { visibility: hidden; }
         #view-salary .sal-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         #view-salary #sal-panel-raise .sal-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         #view-salary .sal-head { margin-bottom: 0.85rem; }
@@ -6597,6 +6605,7 @@
         const DIV_STALE_MS = 12 * 60 * 60 * 1000;
         const K_WORTH_SNAP = 'WV20_WORTH_SNAP';
         const K_GREET_PX = 'WV20_GREET_PX';
+        const K_VIEW = 'WV20_VIEW';
         const I18N = {
                 'app.title': '資產管理',
                 'header.kicker': 'Portfolio',
@@ -6716,6 +6725,8 @@
         let salaryPayEditId = '';
         let salaryRaiseEditId = '';
         let salarySub = 'pay';
+        let stockSub = 'hold';
+        let goldSub = 'hold';
         let salaryPayScope = 'latest';
         let salaryPayChart = null;
         let salaryRaiseChart = null;
@@ -12941,8 +12952,9 @@
             refreshSalaryPayPreview();
             refreshSalaryRaisePreview();
         }
-        function switchSalarySub(mode) {
+        function switchSalarySub(mode, quiet) {
             salarySub = mode === 'raise' ? 'raise' : 'pay';
+            persistNav();
             const pay = document.getElementById('sal-panel-pay');
             const raise = document.getElementById('sal-panel-raise');
             if (pay) pay.classList.toggle('hidden', salarySub !== 'pay');
@@ -12959,7 +12971,7 @@
             salaryRaiseChartSig = '';
             salaryFlowChartSig = '';
             renderSalary();
-            if (typeof playSurfaceMotion === 'function') playSurfaceMotion(document.getElementById(salarySub === 'pay' ? 'sal-panel-pay' : 'sal-panel-raise'));
+            if (!quiet && typeof playSurfaceMotion === 'function') playSurfaceMotion(document.getElementById(salarySub === 'pay' ? 'sal-panel-pay' : 'sal-panel-raise'));
         }
         const surfaceTimers = new WeakMap();
         function motionTargets(root) {
@@ -13044,6 +13056,29 @@
             }
             apply();
         }
+        function persistNav() {
+            try {
+                localStorage.setItem(K_VIEW, JSON.stringify({
+                    view: currentView,
+                    salary: salarySub,
+                    stock: stockSub,
+                    gold: goldSub
+                }));
+            } catch (e) {}
+        }
+        function restoreNav() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(K_VIEW) || 'null'); } catch (e) {}
+            if (saved && typeof saved === 'object') {
+                if (saved.salary === 'raise' || saved.salary === 'pay') salarySub = saved.salary;
+                if (saved.stock === 'hold' || saved.stock === 'sell' || saved.stock === 'sum' || saved.stock === 'div') stockSub = saved.stock;
+                if (saved.gold === 'hold' || saved.gold === 'sell') goldSub = saved.gold;
+                if (saved.view) switchView(saved.view);
+            }
+            document.documentElement.removeAttribute('data-boot-view');
+            const ov = document.getElementById('view-overview');
+            if (ov) ov.style.visibility = '';
+        }
         function switchView(t) {
             const prevView = currentView;
             if (t === 'coll') t = 'stock';
@@ -13051,6 +13086,7 @@
             if (t === 'stock' && !assetEnabled('stock')) t = 'overview';
             if (t !== 'overview' && t !== 'stock' && t !== 'gold' && t !== 'settings' && t !== 'backtest' && t !== 'salary' && t !== 'help') t = 'overview';
             currentView = t;
+            persistNav();
             document.body.dataset.view = t;
             const ov = document.getElementById('view-overview');
             if (ov) ov.classList.toggle('hidden', t !== 'overview');
@@ -13104,8 +13140,10 @@
                 salaryPayChartSig = '';
                 salaryRaiseChartSig = '';
                 salaryFlowChartSig = '';
-                renderSalary();
+                switchSalarySub(salarySub, true);
             }
+            if (t === 'stock') switchStockSub(stockSub, true);
+            if (t === 'gold') switchGoldSub(goldSub, true);
             if (t === 'overview') {
                 setTimeout(() => {
                     resizeOverviewCharts();
@@ -13115,7 +13153,10 @@
             if (t === 'backtest') runBacktest(false);
         }
         function switchTab(t) { switchView(t); }
-        function switchStockSub(mode) {
+        function switchStockSub(mode, quiet) {
+            if (mode !== 'hold' && mode !== 'sell' && mode !== 'sum' && mode !== 'div') mode = 'hold';
+            stockSub = mode;
+            persistNav();
             document.getElementById('stock-panel-hold').classList.toggle('hidden', mode !== 'hold');
             document.getElementById('stock-panel-sell').classList.toggle('hidden', mode !== 'sell');
             document.getElementById('stock-panel-sum').classList.toggle('hidden', mode !== 'sum');
@@ -13142,16 +13183,19 @@
                 renderHoldingPeriodDividendsFromCache();
             }
             if (mode === 'sum' && typeof refreshSparklines === 'function') setTimeout(refreshSparklines, 40);
-            playSurfaceMotion(document.getElementById('stock-panel-' + mode));
+            if (!quiet) playSurfaceMotion(document.getElementById('stock-panel-' + mode));
         }
-        function switchGoldSub(mode) {
+        function switchGoldSub(mode, quiet) {
+            if (mode !== 'hold' && mode !== 'sell') mode = 'hold';
+            goldSub = mode;
+            persistNav();
             document.getElementById('gold-panel-hold').classList.toggle('hidden', mode !== 'hold');
             document.getElementById('gold-panel-sell').classList.toggle('hidden', mode !== 'sell');
             const on = 'px-3 py-1.5 rounded-xl text-xs font-bold sub-on-gold';
             const off = 'px-3 py-1.5 rounded-xl text-xs font-bold sub-off';
             document.getElementById('sub-gold-hold').className = mode === 'hold' ? on : off;
             document.getElementById('sub-gold-sell').className = mode === 'sell' ? on : off;
-            playSurfaceMotion(document.getElementById('gold-panel-' + mode));
+            if (!quiet) playSurfaceMotion(document.getElementById('gold-panel-' + mode));
         }
         function switchCollSub(mode) {
             document.getElementById('coll-panel-hold').classList.toggle('hidden', mode !== 'hold');
@@ -14596,8 +14640,9 @@
         updateUI();
         enhanceAllSelects();
         enhanceAllDateInputs();
+        restoreNav();
         placeNavGlide();
-        playSurfaceMotion(document.getElementById('view-overview'));
+        if (currentView === 'overview') playSurfaceMotion(document.getElementById('view-overview'));
         fetchAllPrices();
         if (typeof initExtras === 'function') initExtras();
         if (window.macShell) {
