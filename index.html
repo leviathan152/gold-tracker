@@ -2693,7 +2693,6 @@
             -webkit-overflow-scrolling: touch;
             width: 100%;
             overscroll-behavior: contain;
-            scrollbar-gutter: stable;
         }
         .table-scroll-tall {
             max-height: min(74vh, 48rem);
@@ -4781,15 +4780,6 @@
                 overflow: auto;
                 align-content: start;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                scrollbar-width: thin;
-                scrollbar-color: rgba(120, 140, 180, 0.55) transparent;
-            }
-            #view-overview .ov-charts > .card.is-minis > .trend-minis::-webkit-scrollbar {
-                width: 8px;
-            }
-            #view-overview .ov-charts > .card.is-minis > .trend-minis::-webkit-scrollbar-thumb {
-                background: rgba(120, 140, 180, 0.55);
-                border-radius: 8px;
             }
         }
 
@@ -5548,16 +5538,8 @@
         }
 
         html { scroll-behavior: smooth; }
-        * { scrollbar-width: thin; scrollbar-color: rgba(61, 122, 90, 0.42) transparent; }
-        *::-webkit-scrollbar { width: 9px; height: 9px; }
-        *::-webkit-scrollbar-track { background: transparent; }
-        *::-webkit-scrollbar-thumb {
-            background: rgba(61, 122, 90, 0.38);
-            border-radius: 999px;
-            border: 2px solid transparent;
-            background-clip: padding-box;
-        }
-        *::-webkit-scrollbar-thumb:hover { background: rgba(47, 98, 70, 0.55); background-clip: padding-box; }
+        * { scrollbar-width: none; scrollbar-color: transparent transparent; }
+        *::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
         .kpi-v, .kpi-s, .kpi-k,
         td, th,
