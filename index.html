@@ -260,7 +260,7 @@
             transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
             user-select: none;
         }
-            .setting-switch:hover {
+        .setting-switch:hover {
             border-color: var(--line-strong);
         }
         .setting-switch:has(input:checked) {
@@ -290,7 +290,7 @@
             height: 1.1rem;
             border-radius: 50%;
             background: #fff;
-            box-shadow: 0 2px 6px rgba(44,38,30),0.2);
+            box-shadow: 0 2px 6px rgba(44,38,30,0.2);
             transition: transform 0.25s var(--ease-out);
         }
         .setting-switch:has(input:checked) .setting-switch-ui {
@@ -4052,15 +4052,6 @@
             .app-sidebar { box-shadow: 18px 0 40px rgba(2, 6, 20, 0.55); }
         }
 
-        body[data-view="overview"] .app-shell { overflow: auto !important; }
-        #view-overview:not(.hidden) {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 0.45rem;
-            overflow: visible !important;
-            height: auto !important;
-            flex: 1 1 auto;
-        }
         .ov-kpis {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4593,25 +4584,6 @@
             line-height: 1.6;
         }
         .formula-pop-body strong { color: #f4f7ff; font-weight: 700; }
-        @media (min-width: 861px) {
-            #view-overview:not(.hidden) {
-                display: flex !important;
-                overflow: visible !important;
-                height: auto !important;
-            }
-            #view-overview .ov-kpis,
-            #view-overview .ov-charts,
-            #view-overview .ov-stats { display: grid !important; }
-            #view-overview .ov-charts > .card:first-child,
-            #view-overview .alloc-panel,
-            #view-overview .stat-card.stock,
-            #view-overview .stat-card.gold {
-                grid-column: auto !important;
-                grid-row: auto !important;
-                height: auto !important;
-                overflow: visible;
-            }
-        }
         body.asset-off-gold:not(.asset-off-stock) #view-overview .stat-card.stock,
         body.asset-off-stock:not(.asset-off-gold) #view-overview .stat-card.gold {
             grid-column: 1 / span 3 !important;
@@ -5579,6 +5551,258 @@
                 padding: 16px 18px 20px 6px !important;
             }
         }
+
+        html { scroll-behavior: smooth; }
+        * { scrollbar-width: thin; scrollbar-color: rgba(150, 118, 72, 0.42) transparent; }
+        *::-webkit-scrollbar { width: 9px; height: 9px; }
+        *::-webkit-scrollbar-track { background: transparent; }
+        *::-webkit-scrollbar-thumb {
+            background: rgba(150, 118, 72, 0.38);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        *::-webkit-scrollbar-thumb:hover { background: rgba(132, 96, 48, 0.55); background-clip: padding-box; }
+
+        .kpi-v, .kpi-s, .kpi-k,
+        td, th,
+        .text-lg, .text-sm,
+        .trend-mini-meta .v,
+        .trend-mini-pnl,
+        .alloc-center-value,
+        .alloc-legend-pct, .alloc-legend-amt,
+        .sal-sum b, .sal-table td,
+        .bt-table td, .meter-list b,
+        input[type="number"],
+        .lot-line, .lot-sum {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+        }
+
+        :focus-visible {
+            outline: 2px solid rgba(168, 112, 42, 0.72);
+            outline-offset: 2px;
+        }
+        input, select, textarea, .code-pick-btn, .date-pick-btn {
+            transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s;
+        }
+        input:focus-visible, select:focus-visible, textarea:focus-visible,
+        .code-pick-btn:focus-visible, .date-pick-btn:focus-visible {
+            outline: none;
+            border-color: rgba(168, 112, 42, 0.7) !important;
+            box-shadow: 0 0 0 3px rgba(196, 148, 72, 0.22);
+        }
+
+        button, .btn-primary, .btn-surface, .btn-ghost, .btn-gold, .btn-sell, .app-nav-btn, .header-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        button:focus-visible, .btn-primary:focus-visible, .btn-surface:focus-visible, .app-nav-btn:focus-visible, .header-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(196, 148, 72, 0.28);
+        }
+        .btn-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.42);
+            animation: btn-ripple 0.52s var(--ease-out) forwards;
+        }
+        @keyframes btn-ripple {
+            to { transform: scale(2.4); opacity: 0; }
+        }
+        .btn-primary:active, .btn-surface:active, .btn-ghost:active, .btn-gold:active, .app-nav-btn:active, .header-btn:active {
+            transform: scale(0.97);
+        }
+
+        tbody tr, .row-hover, .sal-table tbody tr, .bt-table tbody tr {
+            transition: background-color 0.18s var(--ease-out);
+        }
+        tbody tr:hover, .row-hover:hover, .sal-table tbody tr:hover, .bt-table tbody tr:hover {
+            background: rgba(196, 148, 72, 0.08);
+        }
+
+        html[data-theme="light"] body,
+        html.mac-shell[data-theme="light"] body {
+            background:
+                radial-gradient(ellipse 48% 34% at 8% -6%, rgba(214, 168, 86, 0.18), transparent 62%),
+                radial-gradient(ellipse 36% 28% at 96% 4%, rgba(232, 196, 132, 0.16), transparent 58%),
+                linear-gradient(180deg, #fbf6ee 0%, #f6f0e6 52%, #f3ece1 100%) !important;
+        }
+        html[data-theme="light"] .app-sidebar,
+        html.mac-shell[data-theme="light"] .app-sidebar {
+            background: rgba(255, 250, 242, 0.78) !important;
+            border-right: 1px solid rgba(168, 132, 78, 0.14) !important;
+            backdrop-filter: blur(18px) saturate(1.15);
+            -webkit-backdrop-filter: blur(18px) saturate(1.15);
+        }
+        html[data-theme="light"] .card,
+        html.mac-shell[data-theme="light"] .card,
+        html[data-theme="light"] .kpi-card,
+        html.mac-shell[data-theme="light"] .kpi-card,
+        html[data-theme="light"] .trend-mini,
+        html.mac-shell[data-theme="light"] .trend-mini,
+        html[data-theme="light"] .stat-card.stock,
+        html[data-theme="light"] .stat-card.gold,
+        html.mac-shell[data-theme="light"] .stat-card.stock,
+        html.mac-shell[data-theme="light"] .stat-card.gold,
+        html[data-theme="light"] .panel-soft,
+        html.mac-shell[data-theme="light"] .panel-soft,
+        html[data-theme="light"] .help-card,
+        html[data-theme="light"] .settings-fold {
+            background: rgba(255, 252, 247, 0.86) !important;
+            border: 1px solid rgba(168, 132, 78, 0.14) !important;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.82) inset,
+                0 10px 24px rgba(92, 68, 32, 0.06),
+                0 2px 6px rgba(92, 68, 32, 0.04) !important;
+            backdrop-filter: blur(16px) saturate(1.12) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+        }
+        html[data-theme="light"] .card,
+        html.mac-shell[data-theme="light"] .card,
+        html[data-theme="light"] .kpi-card,
+        html.mac-shell[data-theme="light"] .kpi-card,
+        html[data-theme="light"] .trend-mini,
+        html.mac-shell[data-theme="light"] .trend-mini,
+        html[data-theme="light"] .help-card,
+        html[data-theme="light"] .settings-fold {
+            transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out), border-color 0.22s var(--ease-out);
+        }
+        html[data-theme="light"] .kpi-card:hover,
+        html.mac-shell[data-theme="light"] .kpi-card:hover,
+        html[data-theme="light"] .trend-mini:hover,
+        html.mac-shell[data-theme="light"] .trend-mini:hover,
+        html[data-theme="light"] .help-card:hover,
+        html[data-theme="light"] .settings-fold:hover,
+        html[data-theme="light"] #section-stock .card:hover,
+        html[data-theme="light"] #section-gold .card:hover,
+        html[data-theme="light"] #view-salary .card:hover,
+        html[data-theme="light"] #view-backtest .card:hover,
+        html[data-theme="light"] #view-settings .card:hover,
+        html[data-theme="light"] #view-help .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(168, 112, 42, 0.28) !important;
+            box-shadow:
+                0 1px 0 rgba(255, 255, 255, 0.9) inset,
+                0 16px 32px rgba(92, 68, 32, 0.1),
+                0 4px 10px rgba(92, 68, 32, 0.05) !important;
+        }
+        html[data-theme="light"] #view-overview .ov-charts > .card:hover,
+        html.mac-shell[data-theme="light"] #view-overview .ov-charts > .card:hover {
+            transform: none;
+            border-color: rgba(168, 112, 42, 0.24) !important;
+        }
+        html[data-theme="light"] .btn-surface,
+        html.mac-shell[data-theme="light"] .btn-surface,
+        html[data-theme="light"] .btn-ghost,
+        html.mac-shell[data-theme="light"] .btn-ghost {
+            background: rgba(255, 252, 247, 0.92) !important;
+            border-color: rgba(168, 132, 78, 0.18) !important;
+        }
+        html[data-theme="light"] input,
+        html.mac-shell[data-theme="light"] input,
+        html[data-theme="light"] select,
+        html.mac-shell[data-theme="light"] select,
+        html[data-theme="light"] textarea,
+        html.mac-shell[data-theme="light"] textarea,
+        html.mac-shell[data-theme="light"] .code-pick-btn,
+        html.mac-shell[data-theme="light"] .date-pick-btn {
+            background: rgba(255, 252, 247, 0.96) !important;
+            border-color: rgba(168, 132, 78, 0.2) !important;
+        }
+        html[data-theme="light"] .thead-bar,
+        html.mac-shell[data-theme="light"] .thead-bar,
+        html[data-theme="light"] .div-table thead th,
+        html.mac-shell[data-theme="light"] .div-table thead th,
+        html.mac-shell[data-theme="light"] .table-scroll thead.thead-bar th,
+        html.mac-shell[data-theme="light"] #view-salary .sal-table th,
+        html.mac-shell[data-theme="light"] #view-backtest .bt-table th {
+            background: #f7f0e4 !important;
+            color: #7a6a52 !important;
+        }
+
+        #view-overview:not(.hidden) {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body[data-view="settings"] .app-shell,
+        body[data-view="backtest"] .app-shell,
+        body[data-view="salary"] .app-shell,
+        body[data-view="help"] .app-shell,
+        body[data-view="stock"] .app-shell,
+        body[data-view="gold"] .app-shell {
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (min-width: 861px) {
+            body[data-view="stock"] .app-shell,
+            body[data-view="gold"] .app-shell {
+                overflow: hidden;
+            }
+        }
+        @media (max-width: 860px), (max-height: 760px) {
+            body[data-view="overview"] .app-shell,
+            body[data-view="overview"]:has(#view-overview.has-detail) .app-shell {
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+            }
+            #view-overview:not(.hidden),
+            #view-overview.has-detail {
+                overflow: visible !important;
+                height: auto !important;
+                flex: none !important;
+            }
+            #view-overview .ov-charts,
+            #view-overview.has-detail .ov-charts {
+                flex: none !important;
+                min-height: 0 !important;
+            }
+        }
+        @media (max-height: 760px) and (min-width: 861px) {
+            #view-overview .chart-container,
+            #view-overview.has-detail .chart-container {
+                min-height: 220px !important;
+            }
+            #view-overview .alloc-stage,
+            #view-overview.has-detail .alloc-stage {
+                min-height: 200px !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .btn-ripple { display: none !important; }
+            html[data-theme="light"] .kpi-card:hover,
+            html.mac-shell[data-theme="light"] .kpi-card:hover,
+            html[data-theme="light"] .card:hover,
+            html.mac-shell[data-theme="light"] .card:hover,
+            html[data-theme="light"] .trend-mini:hover,
+            .btn-primary:active, .btn-surface:active, .app-nav-btn:active {
+                transform: none !important;
+            }
+        }
+        @media (prefers-reduced-transparency: reduce) {
+            html[data-theme="light"] .card,
+            html.mac-shell[data-theme="light"] .card,
+            html[data-theme="light"] .kpi-card,
+            html.mac-shell[data-theme="light"] .kpi-card,
+            html[data-theme="light"] .app-sidebar,
+            html.mac-shell[data-theme="light"] .app-sidebar {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                background: #fffaf3 !important;
+            }
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -6415,7 +6639,7 @@
                             <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
                             <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
                         </div>
-                        <details class="settings-fold mt-3" style="background: rgba(44,38,30),0.02)">
+                        <details class="settings-fold mt-3" style="background: rgba(44,38,30,0.02)">
                             <summary>
                                 <div class="settings-fold-title">
                                     <span class="t" style="letter-spacing:0.08em">進階：貼上 JSON</span>
@@ -8119,16 +8343,19 @@
             return opt;
         }
         function motionShape(text) {
-            const s = String(text).replace(/\s/g, '');
-            if (/^[+]?NT\$-?[\d,]+(?:\.\d+)?$/.test(s)) return 'money';
+            const s = String(text).replace(/\s/g, '').replace(/−/g, '-');
+            if (/^[+\-]?NT\$-?[\d,]+(?:\.\d+)?$/.test(s)) return 'money';
             if (/^[+\-]?[\d,]+(?:\.\d+)?%$/.test(s)) return 'pct';
             if (/^[+\-]?[\d,]+$/.test(s)) return 'int';
             return '';
         }
         function parseMotionNumber(text) {
-            const s = String(text).replace(/,/g, '').replace(/\s/g, '');
+            const s = String(text).replace(/,/g, '').replace(/\s/g, '').replace(/−/g, '-');
             const m = s.match(/-?\d+(?:\.\d+)?/);
-            return m ? Number(m[0]) : null;
+            if (!m) return null;
+            const n = Number(m[0]);
+            if (String(text).indexOf('−') >= 0 && n > 0) return -n;
+            return n;
         }
         function paintMotion(template, value) {
             const shape = motionShape(template);
@@ -8148,9 +8375,10 @@
             return (plus ? '+' : '') + rounded.toLocaleString();
         }
         let motionWriteSeq = 0;
-        function writeMotionText(el, next) {
+        function runMotionText(el, next) {
             const token = ++motionWriteSeq;
             el._motionToken = token;
+            if (el._motionFrame) cancelAnimationFrame(el._motionFrame);
             const commit = (value) => {
                 if (el._motionToken !== token) return;
                 el.textContent = value;
@@ -8165,7 +8393,7 @@
                 return;
             }
             const start = performance.now();
-            const dur = 560;
+            const dur = 520;
             const tick = (now) => {
                 if (el._motionToken !== token) return;
                 const t = Math.min(1, (now - start) / dur);
@@ -8173,10 +8401,22 @@
                 if (t >= 1) commit(next);
                 else {
                     commit(paintMotion(next, from + (to - from) * eased));
-                    requestAnimationFrame(tick);
+                    el._motionFrame = requestAnimationFrame(tick);
                 }
             };
-            requestAnimationFrame(tick);
+            el._motionFrame = requestAnimationFrame(tick);
+        }
+        function writeMotionText(el, next) {
+            if (!motionShape(el.textContent) || motionOff()) {
+                runMotionText(el, next);
+                return;
+            }
+            el._motionNext = next;
+            if (el._motionWait) return;
+            el._motionWait = window.setTimeout(() => {
+                el._motionWait = 0;
+                runMotionText(el, el._motionNext);
+            }, 70);
         }
         function setText(id, text) {
             const el = document.getElementById(id);
@@ -8501,8 +8741,8 @@
             }
             const tPerf = totalPerfPct(tV, tHoldNet, tReal, tSoldCost);
 
-            document.getElementById('total-all-cost').innerText = fNum(tHoldNet);
-            document.getElementById('total-all-dividend').innerText = fNum(tDivAll);
+            setText('total-all-cost', fNum(tHoldNet));
+            setText('total-all-dividend', fNum(tDivAll));
             setText('total-all-worth', fNum(tV));
             let tUnreal = 0;
             if (inc.stockWorth) tUnreal += sV - sHoldNet;
@@ -8514,9 +8754,9 @@
                 tRealEl.innerText = fNum(tReal);
                 setSignedClass('total-realized', tReal);
             }
-            document.getElementById('total-all-perf').innerText = fNum(tPerf, false);
+            setText('total-all-perf', fNum(tPerf, false));
             setSignedClass('total-all-perf', tPerf);
-            document.getElementById('total-xirr').innerText = fXirr(tXirr);
+            setText('total-xirr', fXirr(tXirr));
             setSignedClass('total-xirr', tXirr && (typeof tXirr === 'number' ? tXirr : tXirr.rate));
             const sideBase = Math.max(0, (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0));
             const paintSideBar = (id, value) => {
@@ -11271,7 +11511,7 @@
             const paintKpi = (id, text, val, signed) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.textContent = text;
+                setText(id, text);
                 el.classList.remove('c-gain', 'c-drop');
                 if (signed && text !== '持平') el.classList.add(pnlCls(val));
             };
@@ -13304,6 +13544,28 @@
             });
             return out.slice(0, 14);
         }
+        function spawnBtnRipple(btn, ev) {
+            if (!btn || motionOff()) return;
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'btn-ripple';
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = ((ev.clientX || rect.left + rect.width / 2) - rect.left - size / 2) + 'px';
+            ripple.style.top = ((ev.clientY || rect.top + rect.height / 2) - rect.top - size / 2) + 'px';
+            btn.appendChild(ripple);
+            window.setTimeout(() => { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 560);
+        }
+        function installBtnRipple() {
+            if (document.documentElement._rippleBound) return;
+            document.documentElement._rippleBound = true;
+            document.addEventListener('pointerdown', (ev) => {
+                if (ev.button != null && ev.button !== 0) return;
+                const btn = ev.target && ev.target.closest && ev.target.closest('button, .btn-primary, .btn-surface, .btn-ghost, .app-nav-btn, .header-btn');
+                if (!btn || btn.disabled) return;
+                spawnBtnRipple(btn, ev);
+            }, { passive: true });
+        }
         function playSurfaceMotion(root) {
             if (!root || motionOff()) return;
             const prev = surfaceTimers.get(root);
@@ -14961,6 +15223,7 @@
         enhanceAllDateInputs();
         restoreNav();
         placeNavGlide();
+        if (typeof installBtnRipple === 'function') installBtnRipple();
         if (currentView === 'overview') playSurfaceMotion(document.getElementById('view-overview'));
         document.addEventListener('keydown', (e) => {
             if (!(e.metaKey || e.ctrlKey) || e.shiftKey || String(e.key || '').toLowerCase() !== 'z') return;
