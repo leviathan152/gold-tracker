@@ -1021,6 +1021,10 @@
             border-radius: inherit;
             background: #6f9a7d;
         }
+        .etf-hold-chart {
+            height: 188px;
+            margin: 0.15rem 0 0.75rem;
+        }
         .chart-tip {
             position: absolute;
             z-index: 80;
@@ -9582,6 +9586,7 @@
         const allocSliceLabelPlugin = {
             id: 'allocSliceLabels',
             afterDatasetsDraw(chart) {
+                if (!chart.canvas || chart.canvas.id !== 'allocationChart') return;
                 const meta = chart.getDatasetMeta(0);
                 const ds = chart.data.datasets && chart.data.datasets[0];
                 if (!meta || !ds || !meta.data) return;
@@ -15257,7 +15262,14 @@
         function looksLikeTwEtf(code) {
             return /^00[0-9]{2,4}[A-Z]?$/.test(stripTwStockCode(code));
         }
+        let etfHoldChart = null;
+        function destroyEtfHoldChart() {
+            if (!etfHoldChart) return;
+            try { etfHoldChart.destroy(); } catch (e) {}
+            etfHoldChart = null;
+        }
         function closeEtfHoldModal() {
+            destroyEtfHoldChart();
             const el = document.getElementById('etf-hold-modal');
             if (!el) return;
             el.classList.add('hidden');
@@ -15270,6 +15282,7 @@
             el.classList.add('flex');
         }
         function setEtfHoldView(title, meta, body) {
+            destroyEtfHoldChart();
             const tEl = document.getElementById('etf-hold-title');
             const mEl = document.getElementById('etf-hold-meta');
             const bEl = document.getElementById('etf-hold-body');
@@ -15387,10 +15400,14 @@
             if (!isFinite(v)) return '—';
             return (Math.round(v * 100) / 100).toFixed(2) + '%';
         }
+        function etfIndustryRows(pack) {
+            return ((pack && pack.industries) || []).filter((r) => !/期貨|現金|債券/.test(String(r && r.name || '')));
+        }
         function renderEtfHoldBody(pack) {
-            const industries = ((pack && pack.industries) || []).filter((r) => !/期貨|現金|債券/.test(String(r && r.name || '')));
+            const industries = etfIndustryRows(pack);
             const holdings = etfStockHoldings(pack && pack.holdings);
             const maxInd = industries.reduce((m, r) => Math.max(m, Number(r.weight) || 0), 0) || 1;
+            const chartHtml = industries.length ? '<div class="etf-hold-chart"><canvas id="etf-hold-chart" aria-label="產業類別圓餅圖"></canvas></div>' : '';
             const indHtml = industries.length
                 ? industries.map((r) => {
                     const w = Math.max(0, Math.min(100, (Number(r.weight) || 0) / maxInd * 100));
@@ -15400,8 +15417,40 @@
             const holdHtml = holdings.length
                 ? holdings.map((r) => '<div class="etf-hold-row"><span class="etf-hold-name"><b>' + escapeHtml(r.name) + '</b>' + (r.code ? '<span>' + escapeHtml(r.code) + '</span>' : '') + '</span><span class="etf-hold-pct">' + etfPctText(r.weight) + '</span></div>').join('')
                 : '<p class="etf-hold-meta">目前沒有成分股明細。</p>';
-            return '<section class="etf-hold-block"><h3>產業類別</h3>' + indHtml + '</section>' +
-                '<section class="etf-hold-block"><h3>成分股</h3>' + holdHtml + '</section>';
+            const holdTitle = holdings.length ? ('成分股 · ' + holdings.length + ' 檔') : '成分股';
+            return '<section class="etf-hold-block"><h3>產業類別</h3>' + chartHtml + indHtml + '</section>' +
+                '<section class="etf-hold-block"><h3>' + holdTitle + '</h3>' + holdHtml + '</section>';
+        }
+        function paintEtfHoldChart(pack) {
+            const canvas = document.getElementById('etf-hold-chart');
+            const industries = etfIndustryRows(pack);
+            if (!canvas || !industries.length || typeof Chart === 'undefined') return;
+            const colors = ['#6f9a7d', '#8fb59a', '#5f8f86', '#a3c4a0', '#4f7d68', '#b7c9a8', '#7aa88a', '#9bb89a', '#c4b48a'];
+            destroyEtfHoldChart();
+            etfHoldChart = new Chart(canvas.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: industries.map((r) => r.name),
+                    datasets: [{
+                        data: industries.map((r) => Number(r.weight) || 0),
+                        backgroundColor: industries.map((_, i) => colors[i % colors.length]),
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ' ' + ctx.label + ' ' + etfPctText(ctx.raw)
+                            }
+                        }
+                    }
+                }
+            });
         }
         function readEtfHoldCache(code) {
             if (etfHoldMem[code] && Date.now() - etfHoldMem[code].at < ETF_HOLD_TTL) return etfHoldMem[code];
@@ -15467,9 +15516,12 @@
                     return;
                 }
                 const bits = [];
+                const stockCount = etfStockHoldings(pack.holdings).length;
+                if (stockCount) bits.push(stockCount + ' 檔');
                 if (pack.holdDate) bits.push('持股 ' + pack.holdDate);
                 if (pack.industryDate) bits.push('產業 ' + pack.industryDate);
                 setEtfHoldView(code + ' 成分股', bits.join(' · '), renderEtfHoldBody(pack));
+                paintEtfHoldChart(pack);
             } catch (e) {
                 setEtfHoldView(code + ' 成分股', '', '<p class="etf-hold-meta">暫時讀不到成分股，請稍後再試。</p>');
             }
