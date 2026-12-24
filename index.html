@@ -988,25 +988,18 @@
             background: #ffffff;
             border-color: rgba(28, 36, 51, 0.06);
         }
-        #etf-hold-modal.etf-dash-modal {
-            align-items: stretch;
-            justify-content: center;
-            padding: 18px;
-        }
-        #etf-hold-modal .etf-dash-shell {
-            width: min(1180px, 100%);
-            max-height: min(92vh, 920px);
-            margin: auto;
-            overflow: auto;
+        #stock-panel-sum .etf-dash-shell {
+            width: 100%;
             background: #f8fafc;
             color: #0f172a;
             border: 1px solid #e2e8f0;
             border-radius: 20px;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             font-size: 14px;
             font-variant-numeric: tabular-nums;
+            overflow: visible;
         }
-        #etf-hold-modal .etf-dash-head {
+        #stock-panel-sum .etf-dash-head {
             position: sticky;
             top: 0;
             z-index: 2;
@@ -1019,13 +1012,13 @@
             border-bottom: 1px solid #e2e8f0;
             backdrop-filter: blur(10px);
         }
-        #etf-hold-modal .etf-dash-brand {
+        #stock-panel-sum .etf-dash-brand {
             display: flex;
             align-items: center;
             gap: 10px;
             min-width: 0;
         }
-        #etf-hold-modal .etf-dash-mark {
+        #stock-panel-sum .etf-dash-mark {
             width: 36px;
             height: 36px;
             border-radius: 12px;
@@ -1035,24 +1028,24 @@
             place-items: center;
             flex: none;
         }
-        #etf-hold-modal .etf-dash-brand h2 {
+        #stock-panel-sum .etf-dash-brand h2 {
             margin: 0;
             font-size: 16px;
             font-weight: 750;
             letter-spacing: -0.02em;
         }
-        #etf-hold-modal .etf-dash-brand p {
+        #stock-panel-sum .etf-dash-brand p {
             margin: 2px 0 0;
             color: #64748b;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-head-right {
+        #stock-panel-sum .etf-dash-head-right {
             display: flex;
             align-items: center;
             gap: 10px;
             min-width: 0;
         }
-        #etf-hold-modal .etf-dash-tabs {
+        #stock-panel-sum .etf-dash-tabs {
             display: flex;
             gap: 4px;
             padding: 4px;
@@ -1062,7 +1055,7 @@
             overflow-x: auto;
             max-width: min(52vw, 420px);
         }
-        #etf-hold-modal .etf-dash-tab {
+        #stock-panel-sum .etf-dash-tab {
             border: 0;
             background: transparent;
             color: #475569;
@@ -1073,49 +1066,39 @@
             cursor: pointer;
             white-space: nowrap;
         }
-        #etf-hold-modal .etf-dash-tab.is-on {
+        #stock-panel-sum .etf-dash-tab.is-on {
             background: #fff;
             color: #4f46e5;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
-        #etf-hold-modal .etf-dash-close {
-            border: 1px solid #e2e8f0;
-            background: #fff;
-            color: #334155;
-            border-radius: 10px;
-            padding: 7px 12px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        #etf-hold-modal .etf-dash-status,
-        #etf-hold-modal .etf-dash-main {
+        #stock-panel-sum .etf-dash-status,
+        #stock-panel-sum .etf-dash-main {
             padding: 18px;
         }
-        #etf-hold-modal .etf-dash-status {
+        #stock-panel-sum .etf-dash-status {
             color: #64748b;
             min-height: 180px;
             display: grid;
             place-items: center;
             text-align: center;
         }
-        #etf-hold-modal .etf-dash-main.hidden,
-        #etf-hold-modal .etf-dash-status.hidden,
-        #etf-hold-modal .etf-dash-tabs.hidden { display: none; }
-        #etf-hold-modal .etf-dash-hero {
+        #stock-panel-sum .etf-dash-main.hidden,
+        #stock-panel-sum .etf-dash-status.hidden,
+        #stock-panel-sum .etf-dash-tabs.hidden { display: none; }
+        #stock-panel-sum .etf-dash-hero {
             display: flex;
             justify-content: space-between;
             gap: 12px;
             align-items: flex-end;
             margin-bottom: 16px;
         }
-        #etf-hold-modal .etf-dash-hero-title {
+        #stock-panel-sum .etf-dash-hero-title {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
         }
-        #etf-hold-modal .etf-dash-code {
+        #stock-panel-sum .etf-dash-code {
             background: #0f172a;
             color: #fff;
             border-radius: 6px;
@@ -1123,62 +1106,62 @@
             font-size: 12px;
             font-weight: 800;
         }
-        #etf-hold-modal .etf-dash-hero h3 {
+        #stock-panel-sum .etf-dash-hero h3 {
             margin: 0;
             font-size: 22px;
             font-weight: 800;
             letter-spacing: -0.03em;
         }
-        #etf-hold-modal .etf-dash-market,
-        #etf-hold-modal .etf-dash-asof {
+        #stock-panel-sum .etf-dash-market,
+        #stock-panel-sum .etf-dash-asof {
             color: #64748b;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-market {
+        #stock-panel-sum .etf-dash-market {
             background: #e2e8f0;
             color: #475569;
             border-radius: 6px;
             padding: 2px 8px;
             font-weight: 650;
         }
-        #etf-hold-modal .etf-dash-sub {
+        #stock-panel-sum .etf-dash-sub {
             margin: 8px 0 0;
             color: #64748b;
             font-size: 13px;
             line-height: 1.5;
             max-width: 46rem;
         }
-        #etf-hold-modal .etf-dash-kpis {
+        #stock-panel-sum .etf-dash-kpis {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }
-        #etf-hold-modal .etf-dash-card {
+        #stock-panel-sum .etf-dash-card {
             background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
             padding: 16px;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
-        #etf-hold-modal .etf-dash-k {
+        #stock-panel-sum .etf-dash-k {
             color: #64748b;
             font-size: 12px;
             font-weight: 650;
         }
-        #etf-hold-modal .etf-dash-v {
+        #stock-panel-sum .etf-dash-v {
             margin-top: 8px;
             font-size: 26px;
             font-weight: 800;
             letter-spacing: -0.03em;
         }
-        #etf-hold-modal .etf-dash-v small {
+        #stock-panel-sum .etf-dash-v small {
             margin-left: 4px;
             color: #94a3b8;
             font-size: 12px;
             font-weight: 650;
         }
-        #etf-hold-modal .etf-dash-kpi-foot {
+        #stock-panel-sum .etf-dash-kpi-foot {
             margin-top: 10px;
             display: flex;
             justify-content: space-between;
@@ -1186,8 +1169,8 @@
             color: #94a3b8;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-kpi-foot b { color: #334155; }
-        #etf-hold-modal .etf-dash-pill {
+        #stock-panel-sum .etf-dash-kpi-foot b { color: #334155; }
+        #stock-panel-sum .etf-dash-pill {
             display: inline-flex;
             align-items: center;
             border-radius: 999px;
@@ -1195,52 +1178,52 @@
             font-size: 12px;
             font-weight: 750;
         }
-        #etf-hold-modal .etf-dash-pill.is-up { background: #fff1f2; color: #e11d48; }
-        #etf-hold-modal .etf-dash-pill.is-down { background: #ecfdf5; color: #059669; }
-        #etf-hold-modal .etf-dash-pill.is-flat { background: #f1f5f9; color: #475569; }
-        #etf-hold-modal .etf-dash-bar {
+        #stock-panel-sum .etf-dash-pill.is-up { background: #fff1f2; color: #e11d48; }
+        #stock-panel-sum .etf-dash-pill.is-down { background: #ecfdf5; color: #059669; }
+        #stock-panel-sum .etf-dash-pill.is-flat { background: #f1f5f9; color: #475569; }
+        #stock-panel-sum .etf-dash-bar {
             height: 6px;
             border-radius: 999px;
             background: #f1f5f9;
             overflow: hidden;
             margin-top: 10px;
         }
-        #etf-hold-modal .etf-dash-bar i {
+        #stock-panel-sum .etf-dash-bar i {
             display: block;
             height: 100%;
             background: #4f46e5;
             border-radius: inherit;
         }
-        #etf-hold-modal .etf-dash-hint {
+        #stock-panel-sum .etf-dash-hint {
             margin: 6px 0 0;
             color: #94a3b8;
             font-size: 11px;
         }
-        #etf-hold-modal .etf-dash-charts {
+        #stock-panel-sum .etf-dash-charts {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 16px;
             margin-bottom: 16px;
         }
-        #etf-hold-modal .etf-dash-card-head {
+        #stock-panel-sum .etf-dash-card-head {
             display: flex;
             justify-content: space-between;
             gap: 10px;
             align-items: flex-start;
             margin-bottom: 12px;
         }
-        #etf-hold-modal .etf-dash-card-head h3 {
+        #stock-panel-sum .etf-dash-card-head h3 {
             margin: 0;
             font-size: 15px;
             font-weight: 800;
         }
-        #etf-hold-modal .etf-dash-card-head p {
+        #stock-panel-sum .etf-dash-card-head p {
             margin: 3px 0 0;
             color: #64748b;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-filter-pill,
-        #etf-hold-modal .etf-dash-reset {
+        #stock-panel-sum .etf-dash-filter-pill,
+        #stock-panel-sum .etf-dash-reset {
             border: 1px solid #c7d2fe;
             background: #eef2ff;
             color: #4338ca;
@@ -1250,24 +1233,24 @@
             font-weight: 700;
             cursor: pointer;
         }
-        #etf-hold-modal .etf-dash-reset {
+        #stock-panel-sum .etf-dash-reset {
             border-color: #fecdd3;
             background: #fff1f2;
             color: #e11d48;
         }
-        #etf-hold-modal .etf-dash-filter-pill.hidden,
-        #etf-hold-modal .etf-dash-reset.hidden,
-        #etf-hold-modal .etf-dash-clear.hidden,
-        #etf-hold-modal .etf-dash-empty.hidden,
-        #etf-hold-modal .etf-dash-center.hidden,
-        #etf-hold-modal .etf-dash-legend.hidden { display: none; }
-        #etf-hold-modal .etf-dash-donut {
+        #stock-panel-sum .etf-dash-filter-pill.hidden,
+        #stock-panel-sum .etf-dash-reset.hidden,
+        #stock-panel-sum .etf-dash-clear.hidden,
+        #stock-panel-sum .etf-dash-empty.hidden,
+        #stock-panel-sum .etf-dash-center.hidden,
+        #stock-panel-sum .etf-dash-legend.hidden { display: none; }
+        #stock-panel-sum .etf-dash-donut {
             position: relative;
             width: 240px;
             height: 240px;
             margin: 8px auto;
         }
-        #etf-hold-modal .etf-dash-center {
+        #stock-panel-sum .etf-dash-center {
             position: absolute;
             inset: 0;
             display: flex;
@@ -1278,10 +1261,10 @@
             text-align: center;
             padding: 0 42px;
         }
-        #etf-hold-modal .etf-dash-center span { color: #94a3b8; font-size: 11px; font-weight: 650; }
-        #etf-hold-modal .etf-dash-center b { margin-top: 2px; font-size: 13px; }
-        #etf-hold-modal .etf-dash-center strong { font-size: 26px; letter-spacing: -0.03em; }
-        #etf-hold-modal .etf-dash-legend {
+        #stock-panel-sum .etf-dash-center span { color: #94a3b8; font-size: 11px; font-weight: 650; }
+        #stock-panel-sum .etf-dash-center b { margin-top: 2px; font-size: 13px; }
+        #stock-panel-sum .etf-dash-center strong { font-size: 26px; letter-spacing: -0.03em; }
+        #stock-panel-sum .etf-dash-legend {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 6px;
@@ -1289,8 +1272,8 @@
             padding-top: 12px;
             border-top: 1px solid #f1f5f9;
         }
-        #etf-hold-modal .etf-dash-legend button,
-        #etf-hold-modal .etf-dash-legend div {
+        #stock-panel-sum .etf-dash-legend button,
+        #stock-panel-sum .etf-dash-legend div {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1303,17 +1286,17 @@
             text-align: left;
             cursor: pointer;
         }
-        #etf-hold-modal .etf-dash-legend button.is-on {
+        #stock-panel-sum .etf-dash-legend button.is-on {
             border-color: #c7d2fe;
             background: #eef2ff;
         }
-        #etf-hold-modal .etf-dash-legend i {
+        #stock-panel-sum .etf-dash-legend i {
             width: 10px;
             height: 10px;
             border-radius: 999px;
             flex: none;
         }
-        #etf-hold-modal .etf-dash-legend span {
+        #stock-panel-sum .etf-dash-legend span {
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1321,19 +1304,19 @@
             color: #334155;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-legend em {
+        #stock-panel-sum .etf-dash-legend em {
             font-style: normal;
             font-weight: 750;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-modes {
+        #stock-panel-sum .etf-dash-modes {
             display: inline-flex;
             padding: 2px;
             border-radius: 8px;
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
         }
-        #etf-hold-modal .etf-dash-modes button {
+        #stock-panel-sum .etf-dash-modes button {
             border: 0;
             background: transparent;
             color: #64748b;
@@ -1343,18 +1326,18 @@
             font-weight: 700;
             cursor: pointer;
         }
-        #etf-hold-modal .etf-dash-modes button.is-on {
+        #stock-panel-sum .etf-dash-modes button.is-on {
             background: #fff;
             color: #0f172a;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
-        #etf-hold-modal .etf-dash-hold-wrap { min-height: 240px; }
-        #etf-hold-modal .etf-dash-hold-wrap.is-bar .etf-dash-donut {
+        #stock-panel-sum .etf-dash-hold-wrap { min-height: 240px; }
+        #stock-panel-sum .etf-dash-hold-wrap.is-bar .etf-dash-donut {
             width: 100%;
             height: 280px;
         }
-        #etf-hold-modal .etf-dash-table-card { padding: 0; overflow: hidden; }
-        #etf-hold-modal .etf-dash-table-head {
+        #stock-panel-sum .etf-dash-table-card { padding: 0; overflow: hidden; }
+        #stock-panel-sum .etf-dash-table-head {
             display: flex;
             justify-content: space-between;
             gap: 12px;
@@ -1362,17 +1345,17 @@
             border-bottom: 1px solid #e2e8f0;
             flex-wrap: wrap;
         }
-        #etf-hold-modal .etf-dash-tools {
+        #stock-panel-sum .etf-dash-tools {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             align-items: center;
         }
-        #etf-hold-modal .etf-dash-search {
+        #stock-panel-sum .etf-dash-search {
             position: relative;
         }
-        #etf-hold-modal .etf-dash-search input,
-        #etf-hold-modal .etf-dash-tools select {
+        #stock-panel-sum .etf-dash-search input,
+        #stock-panel-sum .etf-dash-tools select {
             border: 1px solid #e2e8f0;
             background: #f8fafc;
             border-radius: 12px;
@@ -1380,8 +1363,8 @@
             font-size: 13px;
             color: #0f172a;
         }
-        #etf-hold-modal .etf-dash-search input { width: 210px; padding-right: 28px; }
-        #etf-hold-modal .etf-dash-clear {
+        #stock-panel-sum .etf-dash-search input { width: 210px; padding-right: 28px; }
+        #stock-panel-sum .etf-dash-clear {
             position: absolute;
             right: 8px;
             top: 50%;
@@ -1391,7 +1374,7 @@
             color: #94a3b8;
             cursor: pointer;
         }
-        #etf-hold-modal .etf-dash-count {
+        #stock-panel-sum .etf-dash-count {
             display: inline-flex;
             margin-left: 8px;
             background: #f1f5f9;
@@ -1401,33 +1384,33 @@
             font-size: 12px;
             font-weight: 700;
         }
-        #etf-hold-modal .etf-dash-table-wrap { overflow: auto; }
-        #etf-hold-modal table.etf-dash-table {
+        #stock-panel-sum .etf-dash-table-wrap { overflow: auto; }
+        #stock-panel-sum table.etf-dash-table {
             width: 100%;
             min-width: 720px;
             border-collapse: collapse;
         }
-        #etf-hold-modal .etf-dash-table th,
-        #etf-hold-modal .etf-dash-table td {
+        #stock-panel-sum .etf-dash-table th,
+        #stock-panel-sum .etf-dash-table td {
             padding: 12px 14px;
             border-bottom: 1px solid #f1f5f9;
             font-size: 13px;
         }
-        #etf-hold-modal .etf-dash-table th {
+        #stock-panel-sum .etf-dash-table th {
             background: #f8fafc;
             color: #64748b;
             font-size: 11px;
             letter-spacing: 0.04em;
             text-align: left;
         }
-        #etf-hold-modal .etf-dash-table th.is-num,
-        #etf-hold-modal .etf-dash-table td.is-num { text-align: right; }
-        #etf-hold-modal .etf-dash-table th[data-sort] { cursor: pointer; }
-        #etf-hold-modal .etf-dash-table tbody tr:hover { background: #f8fafc; }
-        #etf-hold-modal .etf-dash-name { display: flex; flex-direction: column; }
-        #etf-hold-modal .etf-dash-name b { font-weight: 750; }
-        #etf-hold-modal .etf-dash-name span { color: #94a3b8; font-size: 12px; }
-        #etf-hold-modal .etf-dash-sector {
+        #stock-panel-sum .etf-dash-table th.is-num,
+        #stock-panel-sum .etf-dash-table td.is-num { text-align: right; }
+        #stock-panel-sum .etf-dash-table th[data-sort] { cursor: pointer; }
+        #stock-panel-sum .etf-dash-table tbody tr:hover { background: #f8fafc; }
+        #stock-panel-sum .etf-dash-name { display: flex; flex-direction: column; }
+        #stock-panel-sum .etf-dash-name b { font-weight: 750; }
+        #stock-panel-sum .etf-dash-name span { color: #94a3b8; font-size: 12px; }
+        #stock-panel-sum .etf-dash-sector {
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -1436,34 +1419,34 @@
             padding: 3px 8px;
             font-size: 12px;
         }
-        #etf-hold-modal .etf-dash-sector i {
+        #stock-panel-sum .etf-dash-sector i {
             width: 8px;
             height: 8px;
             border-radius: 999px;
         }
-        #etf-hold-modal .etf-dash-weight {
+        #stock-panel-sum .etf-dash-weight {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
             gap: 6px;
         }
-        #etf-hold-modal .etf-dash-weight .etf-dash-bar { width: 96px; margin: 0; }
-        #etf-hold-modal .etf-dash-empty {
+        #stock-panel-sum .etf-dash-weight .etf-dash-bar { width: 96px; margin: 0; }
+        #stock-panel-sum .etf-dash-empty {
             padding: 42px 16px;
             text-align: center;
             color: #64748b;
         }
-        #etf-hold-modal .etf-dash-foot {
+        #stock-panel-sum .etf-dash-foot {
             padding: 8px 0 4px;
             text-align: center;
             color: #94a3b8;
             font-size: 12px;
         }
         @media (max-width: 900px) {
-            #etf-hold-modal .etf-dash-kpis,
-            #etf-hold-modal .etf-dash-charts,
-            #etf-hold-modal .etf-dash-legend { grid-template-columns: 1fr; }
-            #etf-hold-modal .etf-dash-hero { flex-direction: column; align-items: flex-start; }
+            #stock-panel-sum .etf-dash-kpis,
+            #stock-panel-sum .etf-dash-charts,
+            #stock-panel-sum .etf-dash-legend { grid-template-columns: 1fr; }
+            #stock-panel-sum .etf-dash-hero { flex-direction: column; align-items: flex-start; }
         }
         .chart-tip {
             position: absolute;
@@ -3342,6 +3325,7 @@
             display: flex;
             flex-direction: column;
         }
+        #stock-panel-sum:not(.hidden),
         #stock-panel-div:not(.hidden) {
             flex: 1;
             min-height: 0;
@@ -6417,7 +6401,7 @@
                 <div class="chart-container" id="chart-area">
                     <canvas id="trendChart"></canvas>
                 </div>
-                <div id="trend-minis" class="trend-minis hidden" ondblclick="onTrendMiniDblClick(event)"></div>
+                <div id="trend-minis" class="trend-minis hidden" onclick="onTrendMiniClick(event)"></div>
                 <div id="trend-legend" class="trend-legend" aria-label="趨勢圖例"></div>
             </div>
             <div class="card alloc-panel">
@@ -6491,7 +6475,7 @@
             <div class="asset-subnav flex gap-2 mb-2 flex-wrap">
                 <button type="button" id="sub-stock-hold" onclick="switchStockSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-stock">持倉登錄</button>
                 <button type="button" id="sub-stock-sell" onclick="switchStockSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
-                <button type="button" id="sub-stock-sum" onclick="switchStockSub('sum')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">標的彙總</button>
+                <button type="button" id="sub-stock-sum" onclick="switchStockSub('sum')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">成分股</button>
                 <button type="button" id="sub-stock-div" onclick="switchStockSub('div')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">股利年表</button>
             </div>
             <div id="stock-panel-hold">
@@ -6583,16 +6567,138 @@
                 </div>
             </div>
             <div id="stock-panel-sum" class="hidden">
-                <div class="record-find"><input type="search" id="find-stock-sum" placeholder="搜尋代號" autocomplete="off" oninput="setRecordFind('stockSum', this.value)"></div>
-                <div class="card overflow-hidden p-0 record-table">
-                    <div class="table-scroll">
-                    <table class="w-full text-xs text-left min-w-[900px]">
-                        <thead class="thead-bar font-bold">
-                            <tr><th class="p-4">標的</th><th class="p-4 text-center">近況</th><th class="p-4 text-right">股數</th><th class="p-4 text-right">淨成本</th><th class="p-4 text-right">累計股利</th><th class="p-4 text-right">現值</th><th class="p-4 text-right">已實現</th><th class="p-4 text-right">報酬率</th></tr>
-                        </thead>
-                        <tbody id="stock-sum-list" class="divide-y"></tbody>
-                    </table>
+                <div class="etf-dash-shell">
+
+            <header class="etf-dash-head">
+                <div class="etf-dash-brand">
+                    <div class="etf-dash-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 3v9h9"/></svg>
                     </div>
+                    <div>
+                        <h2 id="etf-hold-title">ETF 儀表板</h2>
+                        <p>成分股權重與產業配置</p>
+                    </div>
+                </div>
+                <div class="etf-dash-head-right">
+                    <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
+                </div>
+            </header>
+            <div id="etf-dash-status" class="etf-dash-status">正在讀取成分股…</div>
+            <main id="etf-dash-main" class="etf-dash-main hidden">
+                <section class="etf-dash-hero">
+                    <div>
+                        <div class="etf-dash-hero-title">
+                            <span id="etf-dash-code" class="etf-dash-code">0050</span>
+                            <h3 id="etf-dash-name">ETF</h3>
+                            <span id="etf-dash-market" class="etf-dash-market">台股 ETF</span>
+                        </div>
+                        <p id="etf-dash-sub" class="etf-dash-sub"></p>
+                    </div>
+                    <div id="etf-dash-asof" class="etf-dash-asof"></div>
+                </section>
+                <section class="etf-dash-kpis">
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">最新參考價</div>
+                        <div class="etf-dash-v"><span id="etf-dash-price">—</span><small>TWD</small></div>
+                        <div class="etf-dash-kpi-foot">
+                            <span id="etf-dash-change" class="etf-dash-pill is-flat">—</span>
+                            <span>單日漲跌</span>
+                        </div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">資產規模 (AUM)</div>
+                        <div class="etf-dash-v" id="etf-dash-aum">—</div>
+                        <div class="etf-dash-kpi-foot"><span>總管理費用率</span><b id="etf-dash-expense">—</b></div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">成分股總檔數</div>
+                        <div class="etf-dash-v"><span id="etf-dash-count">—</span><small>檔</small></div>
+                        <div class="etf-dash-kpi-foot"><span>涵蓋產業類別</span><b id="etf-dash-sectors">—</b></div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">前十大集中度</div>
+                        <div class="etf-dash-v" id="etf-dash-top10">—</div>
+                        <div class="etf-dash-bar"><i id="etf-dash-top10-bar" style="width:0%"></i></div>
+                        <p id="etf-dash-top10-hint" class="etf-dash-hint"></p>
+                    </article>
+                </section>
+                <section class="etf-dash-charts">
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-card-head">
+                            <div>
+                                <h3>產業類別配置</h3>
+                                <p>點擊圓餅切片或下方圖例可連動篩選表格</p>
+                            </div>
+                            <button id="etf-dash-sector-pill" type="button" class="etf-dash-filter-pill hidden"></button>
+                        </div>
+                        <div class="etf-dash-donut">
+                            <canvas id="etf-dash-sector-chart"></canvas>
+                            <div class="etf-dash-center">
+                                <span id="etf-dash-sector-label">最大產業</span>
+                                <b id="etf-dash-sector-name">—</b>
+                                <strong id="etf-dash-sector-pct">—</strong>
+                            </div>
+                        </div>
+                        <div id="etf-dash-sector-legend" class="etf-dash-legend"></div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-card-head">
+                            <div>
+                                <h3>前十大成分股佔比</h3>
+                                <p>前六大核心持股與其餘成分股權重分佈</p>
+                            </div>
+                            <div class="etf-dash-modes">
+                                <button id="etf-dash-mode-doughnut" type="button" class="is-on">環圈圖</button>
+                                <button id="etf-dash-mode-bar" type="button">長條圖</button>
+                            </div>
+                        </div>
+                        <div id="etf-dash-hold-wrap" class="etf-dash-hold-wrap">
+                            <div class="etf-dash-donut">
+                                <canvas id="etf-dash-hold-chart"></canvas>
+                                <div id="etf-dash-hold-center" class="etf-dash-center">
+                                    <span>前六大合計</span>
+                                    <strong id="etf-dash-hold-pct">—</strong>
+                                    <span>總權重</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="etf-dash-hold-legend" class="etf-dash-legend"></div>
+                    </article>
+                </section>
+                <section class="etf-dash-card etf-dash-table-card">
+                    <div class="etf-dash-table-head">
+                        <div>
+                            <h3>成分股明細表<span id="etf-dash-table-count" class="etf-dash-count">共 0 筆</span></h3>
+                            <p class="etf-dash-sub">點擊「持股權重」、「參考股價」或「單日漲跌幅」欄位標題可切換排序</p>
+                        </div>
+                        <div class="etf-dash-tools">
+                            <div class="etf-dash-search">
+                                <input id="etf-dash-search" type="text" placeholder="搜尋代號或名稱...">
+                                <button id="etf-dash-clear" type="button" class="etf-dash-clear hidden" aria-label="清除搜尋">×</button>
+                            </div>
+                            <select id="etf-dash-sector-select"><option value="ALL">所有產業類別</option></select>
+                            <button id="etf-dash-reset" type="button" class="etf-dash-reset hidden">重設篩選</button>
+                        </div>
+                    </div>
+                    <div class="etf-dash-table-wrap">
+                        <table class="etf-dash-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:48px;text-align:center">#</th>
+                                    <th>代號 / 名稱</th>
+                                    <th>產業類別</th>
+                                    <th class="is-num" data-sort="weight">持股權重</th>
+                                    <th class="is-num" data-sort="price">參考股價</th>
+                                    <th class="is-num" data-sort="change">單日漲跌幅</th>
+                                </tr>
+                            </thead>
+                            <tbody id="etf-dash-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div id="etf-dash-empty" class="etf-dash-empty hidden">找不到符合條件的成分股</div>
+                </section>
+                <p class="etf-dash-foot">持股與產業來自公開資料，報價為最近成交參考。</p>
+            </main>
                 </div>
             </div>
             <div id="stock-panel-div" class="hidden">
@@ -7272,106 +7378,7 @@
                     </summary>
                     <div class="settings-fold-body">
                         <p class="text-xs text-muted mb-3">修改後請記住新密碼。</p>
-                        <div class="space-y-3">
-                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">目前密碼</label><input type="password" id="pwd-current" class="w-full" placeholder="目前密碼" autocomplete="current-password"></div>
-                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">新密碼</label><input type="password" id="pwd-new" class="w-full" placeholder="新密碼" autocomplete="new-password"></div>
-                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">再次輸入新密碼</label><input type="password" id="pwd-new2" class="w-full" placeholder="確認新密碼" autocomplete="new-password"></div>
-                        </div>
-                        <button type="button" onclick="submitChangePassword()" class="w-full mt-4 btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">修改密碼</button>
-                    </div>
-                </details>
-            </div>
-            </div>
-        </div>
-
-    </div>
-    </div>
-    </div>
-
-    <div id="stock-edit-modal" class="fixed inset-0 z-[102] hidden flex-col items-stretch overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="stock-edit-modal-title" onclick="if(event.target===this)closeStockEditModal()">
-        <div class="card max-w-3xl w-full p-6 mx-auto mt-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-4 mb-4">
-                <h2 id="stock-edit-modal-title" class="stat-label c-stock">修改股票持倉</h2>
-                <button type="button" onclick="closeStockEditModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
-            </div>
-            <input type="hidden" id="es-stock-edit-idx" value="-1">
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="es-stock-code">標的代號</label>
-                    <div class="flex gap-2">
-                        <select id="es-stock-code" class="w-full flex-1">
-                            <option value="">選擇代號</option>
-                        </select>
-                        <button type="button" onclick="promptAddStockCode('es-stock-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增代號">＋</button>
-                    </div>
-                </div>
-                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">購買日期</label><input type="date" id="es-stock-date"></div>
-                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">交易類型</label><select id="es-stock-type" onchange="toggleEditStockDiv()"><option value="buy">買入</option><option value="dividend">股利再投入</option><option value="cash_div">現金股利</option></select></div>
-                <div class="flex flex-col gap-1" id="es-stock-shares-wrap"><label class="stat-label text-[10px]">股數</label><input type="number" id="es-stock-shares"></div>
-                <div class="flex flex-col gap-1" id="es-stock-price-wrap"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" id="es-stock-buy-price"></div>
-                <div class="flex flex-col gap-1" id="es-stock-cost-wrap"><label class="stat-label text-[10px]">總投入成本</label><input type="number" id="es-stock-cost" placeholder="空白則單價×股數"></div>
-                <div id="es-stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="es-stock-div-amount" oninput="refreshLotSummary('es')"></div>
-            </div>
-            <div id="es-stock-lots-panel" class="stock-lots hidden">
-                <div class="stock-lots-head">
-                    <span class="stat-label text-[10px]">成交明細</span>
-                    <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('es', null, true)" title="再加一筆成交">＋</button>
-                </div>
-                <div id="es-stock-lots-list"></div>
-                <p id="es-stock-lots-sum" class="lot-sum"></p>
-            </div>
-            <p class="text-[10px] text-muted mt-3">整股／零股可按＋分開。</p>
-            <div class="flex gap-3 mt-5">
-                <button type="button" onclick="saveStockEditModal()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">儲存修改</button>
-                <button type="button" onclick="closeStockEditModal()" class="btn-surface px-8 rounded-xl font-bold">取消</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="privacy-modal" class="fixed inset-0 z-[101] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" onclick="if(event.target===this)closePrivacyPasswordModal()">
-        <div class="card max-w-sm w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <h2 id="privacy-modal-title" class="stat-label mb-2">解除數值遮罩</h2>
-            <p class="text-sm text-muted mb-4">請輸入管理密碼</p>
-            <input type="password" id="privacy-password-input" class="w-full mb-4" placeholder="管理密碼" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPrivacyPassword();}">
-            <div class="flex gap-3">
-                <button type="button" onclick="closePrivacyPasswordModal()" class="flex-1 btn-ghost py-3 rounded-xl font-bold text-sm">取消</button>
-                <button type="button" onclick="submitPrivacyPassword()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">確認</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="div-alert-modal" class="fixed inset-0 z-[104] hidden flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="div-alert-title" onclick="if(event.target===this)closeDivAlertModal()">
-        <div class="card max-w-xl w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex items-start justify-between gap-3 mb-2">
-                <h2 id="div-alert-title" class="stat-label c-sage">本月除息</h2>
-                <button type="button" class="stat-close" onclick="closeDivAlertModal()">關閉</button>
-            </div>
-            <p id="div-alert-lead" class="text-[12px] text-muted mb-3"></p>
-            <div id="div-alert-list" class="div-alert-list"></div>
-            <div class="div-alert-actions">
-                <button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="closeDivAlertModal()">知道了</button>
-            </div>
-        </div>
-    </div>
-    <div id="etf-hold-modal" class="etf-dash-modal fixed inset-0 z-[105] hidden flex-col overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="etf-hold-title" onclick="if(event.target===this)closeEtfHoldModal()">
-        <div class="etf-dash-shell" onclick="event.stopPropagation()">
-            <header class="etf-dash-head">
-                <div class="etf-dash-brand">
-                    <div class="etf-dash-mark" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 3v9h9"/></svg>
-                    </div>
-                    <div>
-                        <h2 id="etf-hold-title">ETF 儀表板</h2>
-                        <p>成分股權重與產業配置</p>
-                    </div>
-                </div>
-                <div class="etf-dash-head-right">
-                    <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
-                    <button type="button" class="etf-dash-close" onclick="closeEtfHoldModal()">關閉</button>
-                </div>
-            </header>
-            <div id="etf-dash-status" class="etf-dash-status">正在讀取成分股…</div>
-            <main id="etf-dash-main" class="etf-dash-main hidden">
+  tf-dash-main hidden">
                 <section class="etf-dash-hero">
                     <div>
                         <div class="etf-dash-hero-title">
@@ -9220,30 +9227,6 @@
                 </tr>`;
             });
             document.getElementById('stock-sell-list').innerHTML = ssH || recordEmptyRow(8, stockSells.length, recordFind.stockSell, t('empty.sell'));
-
-            let sumH = '';
-            aggregateByCode().forEach(row => {
-                const nowP = marketPrices[row.code] || 0;
-                const worth = nowP * row.shares;
-                const perf = totalPerfPct(worth, row.netCost, row.realized, row.soldCost);
-                let sparkCell = (typeof buildStockSumSparkCell === 'function')
-                    ? buildStockSumSparkCell(row.code)
-                    : '<td class="p-4 text-center text-faint" data-label="近況">—</td>';
-                if (sparkCell && sparkCell.indexOf('data-label') < 0) sparkCell = sparkCell.replace('<td', '<td data-label="近況"');
-                if (!recordHit(recordFind.stockSum, [row.code])) return;
-                sumH += `<tr class="row-hover">
-                    <td class="p-4 font-bold c-stock td-title" data-label="標的">${row.code}</td>
-                    ${sparkCell}
-                    <td class="p-4 text-right" data-label="股數">${isPrivacyMode ? '***' : row.shares.toLocaleString()}</td>
-                    <td class="p-4 text-right" data-label="淨成本">${fNum(row.netCost)}</td>
-                    <td class="p-4 text-right" data-label="累計股利">${fNum(row.dividend)}</td>
-                    <td class="p-4 text-right" data-label="現值">${fNum(worth)}</td>
-                    <td class="p-4 text-right ${pnlCls(row.realized)}" data-label="已實現">${fNum(row.realized)}</td>
-                    <td class="p-4 text-right ${pnlCls(perf)}" data-label="報酬率">${fNum(perf, false)}</td>
-                </tr>`;
-            });
-            const sumEl = document.getElementById('stock-sum-list');
-            if (sumEl) sumEl.innerHTML = sumH || recordEmptyRow(8, aggregateByCode().length, recordFind.stockSum, t('empty.data'));
 
             let gH = '';
             goldRecs.map((r, i) => ({...r, ori: i})).sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r => {
@@ -14392,7 +14375,7 @@
                 restoreDividendPanel();
                 renderHoldingPeriodDividendsFromCache();
             }
-            if (mode === 'sum' && typeof refreshSparklines === 'function') setTimeout(refreshSparklines, 40);
+            if (mode === 'sum') showStockHoldingsPage();
             if (!quiet) playSurfaceMotion(document.getElementById('stock-panel-' + mode));
         }
         function switchGoldSub(mode, quiet) {
@@ -15828,6 +15811,7 @@
         const ETF_MORANDI = ['#8FA89B', '#7C90A0', '#C98A73', '#C8A97E', '#B99499', '#C7B9A5', '#9C98A8', '#6B7E74', '#A89A8E', '#A3B5B8'];
         let etfHoldMem = {};
         let twIndustryMem = null;
+        let etfDashNav = null;
         let etfDashSeq = 0;
         let etfDashBound = false;
         let etfDashCode = '';
@@ -15849,32 +15833,46 @@
             etfSectorChart = null;
             etfHoldingsChart = null;
         }
-        function closeEtfHoldModal() {
-            etfDashSeq += 1;
-            destroyEtfHoldChart();
-            const el = document.getElementById('etf-hold-modal');
-            if (!el) return;
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
-        function openEtfHoldModal() {
-            bindEtfDashEvents();
-            const el = document.getElementById('etf-hold-modal');
-            if (!el) return;
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
         function setEtfDashStatus(text) {
             destroyEtfHoldChart();
             const status = document.getElementById('etf-dash-status');
             const main = document.getElementById('etf-dash-main');
-            const tabs = document.getElementById('etf-dash-tabs');
             if (status) {
                 status.textContent = text || '';
                 status.classList.toggle('hidden', !text);
             }
             if (main) main.classList.add('hidden');
-            if (tabs && text) tabs.classList.add('hidden');
+        }
+        function showStockHoldingsPage() {
+            bindEtfDashEvents();
+            const nav = etfDashNav;
+            etfDashNav = null;
+            if (nav) {
+                if (nav.kind === 'gold') {
+                    setEtfDashStatus('黃金沒有成分股。');
+                    renderEtfDashTabs('');
+                    return;
+                }
+                if (!looksLikeTwEtf(nav.code)) {
+                    setEtfDashStatus((nav.code || '這檔') + ' 是個股，沒有成分股。');
+                    renderEtfDashTabs('');
+                    return;
+                }
+                openEtfDashboard(nav.code);
+                return;
+            }
+            const codes = heldTwEtfCodes();
+            const code = (etfDashCode && looksLikeTwEtf(etfDashCode)) ? etfDashCode : (codes[0] || '');
+            if (!code) {
+                setEtfDashStatus('目前沒有可查看的 ETF 成分股。');
+                renderEtfDashTabs('');
+                return;
+            }
+            if (etfDashPack && etfDashCode === code) {
+                paintEtfDashboard();
+                return;
+            }
+            openEtfDashboard(code);
         }
         function withTimeout(promise, ms) {
             return new Promise((resolve, reject) => {
@@ -16553,7 +16551,7 @@
                     if (btn) toggleEtfDashSector(btn.getAttribute('data-sector'));
                 });
             }
-            document.querySelectorAll('#etf-hold-modal th[data-sort]').forEach((th) => {
+            document.querySelectorAll('#stock-panel-sum th[data-sort]').forEach((th) => {
                 th.addEventListener('click', () => {
                     const key = th.getAttribute('data-sort');
                     if (etfDashSort.key === key) etfDashSort.dir = etfDashSort.dir === 'desc' ? 'asc' : 'desc';
@@ -16583,22 +16581,20 @@
                 });
             }
         }
-        async function onTrendMiniDblClick(event) {
+        function onTrendMiniClick(event) {
             const card = event.target && event.target.closest ? event.target.closest('.trend-mini') : null;
             if (!card) return;
             event.preventDefault();
             const kind = card.getAttribute('data-kind') || 'stock';
             const code = stripTwStockCode(card.getAttribute('data-code') || '');
-            openEtfHoldModal();
             if (kind === 'gold') {
-                setEtfDashStatus('黃金沒有成分股。');
+                switchView('gold');
                 return;
             }
-            if (!looksLikeTwEtf(code)) {
-                setEtfDashStatus('這是個股，沒有成分股。');
-                return;
-            }
-            await openEtfDashboard(code);
+            etfDashNav = { kind: kind, code: code };
+            stockSub = 'sum';
+            if (currentView !== 'stock') switchView('stock');
+            else switchStockSub('sum');
         }
         function applyAppearance() {
             document.documentElement.dataset.theme = 'light';
@@ -16634,7 +16630,6 @@
         if (typeof installBtnRipple === 'function') installBtnRipple();
         if (currentView === 'overview') playSurfaceMotion(document.getElementById('view-overview'));
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeEtfHoldModal();
             if (!(e.metaKey || e.ctrlKey) || e.shiftKey || String(e.key || '').toLowerCase() !== 'z') return;
             const tag = document.activeElement && document.activeElement.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
