@@ -318,6 +318,7 @@ function allowedPublicUrl(raw) {
         const u = new URL(String(raw || ''));
         if (u.protocol !== 'https:') return false;
         if (u.hostname === 'www.moneydj.com' && /^\/ETF\/X\/Basic\/Basic0007b?\.xdjhtm$/i.test(u.pathname)) return true;
+        if (u.hostname === 'r.jina.ai' && /^\/https:\/\/www\.moneydj\.com\/ETF\/X\/Basic\/Basic0007b?\.xdjhtm$/i.test(u.pathname)) return true;
         return false;
     } catch (e) {
         return false;
@@ -329,7 +330,9 @@ ipcMain.handle('fetch-text', async (_event, url) => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 12000);
     try {
-        const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: ctrl.signal });
+        const headers = { 'User-Agent': 'Mozilla/5.0' };
+        if (String(url).indexOf('https://r.jina.ai/') === 0) headers['X-Return-Format'] = 'html';
+        const res = await fetch(url, { headers, signal: ctrl.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.text();
     } finally {
