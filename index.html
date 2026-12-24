@@ -15344,10 +15344,13 @@
                 const raw = (nameCell.textContent || '').replace(/\s+/g, ' ').trim();
                 const hit = raw.match(/^(.*)\(([^)]+)\)$/);
                 const name = hit ? hit[1].trim() : raw;
-                const code = hit ? hit[2].replace(/\.(TW|TWO|TF)$/i, '').trim() : '';
+                const rawCode = hit ? hit[2].trim() : '';
+                const marketHit = rawCode.match(/\.(TW|TWO|TF)$/i);
+                const market = marketHit ? marketHit[1].toUpperCase() : '';
+                const code = rawCode.replace(/\.(TW|TWO|TF)$/i, '').trim();
                 const weight = Number(String(weightCell.textContent || '').replace(/,/g, ''));
                 if (!name || !isFinite(weight)) return;
-                rows.push({ name, code, weight });
+                rows.push({ name, code, weight, market });
             });
             rows.sort((a, b) => b.weight - a.weight);
             return { date: parseMoneyDjDate(html), rows };
@@ -15367,14 +15370,26 @@
             rows.sort((a, b) => b.weight - a.weight);
             return { date: parseMoneyDjDate(html), rows };
         }
+        function isEtfStockHolding(row) {
+            const name = String(row && row.name || '');
+            const code = String(row && row.code || '').toUpperCase();
+            const market = String(row && row.market || '').toUpperCase();
+            if (market === 'TF') return false;
+            if (/期貨|現金|保證金|附買回|存款|債券/.test(name)) return false;
+            if (/^FITX/.test(code) || /\.TF$/.test(code)) return false;
+            return true;
+        }
+        function etfStockHoldings(rows) {
+            return (rows || []).filter(isEtfStockHolding);
+        }
         function etfPctText(n) {
             const v = Number(n);
             if (!isFinite(v)) return '—';
             return (Math.round(v * 100) / 100).toFixed(2) + '%';
         }
         function renderEtfHoldBody(pack) {
-            const industries = (pack && pack.industries) || [];
-            const holdings = (pack && pack.holdings) || [];
+            const industries = ((pack && pack.industries) || []).filter((r) => !/期貨|現金|債券/.test(String(r && r.name || '')));
+            const holdings = etfStockHoldings(pack && pack.holdings);
             const maxInd = industries.reduce((m, r) => Math.max(m, Number(r.weight) || 0), 0) || 1;
             const indHtml = industries.length
                 ? industries.map((r) => {
@@ -15410,7 +15425,7 @@
         }
         async function loadEtfHoldings(code) {
             const cached = readEtfHoldCache(code);
-            if (cached && cached.holdings && cached.holdings.length) return cached;
+            if (cached && etfStockHoldings(cached.holdings).length) return cached;
             const id = encodeURIComponent(code.toLowerCase() + '.tw');
             const holdHtml = await fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007b.xdjhtm?etfid=' + id);
             const hold = parseMoneyDjHoldings(holdHtml);
@@ -15423,7 +15438,7 @@
                 at: Date.now(),
                 holdDate: hold.date,
                 industryDate: industry.date,
-                holdings: hold.rows,
+                holdings: etfStockHoldings(hold.rows),
                 industries: industry.rows
             };
             if (pack.holdings.length) writeEtfHoldCache(code, pack);
@@ -15447,7 +15462,7 @@
             setEtfHoldView(code + ' 成分股', '正在讀取成分股…', '');
             try {
                 const pack = await loadEtfHoldings(code);
-                if (!pack.holdings.length && !pack.industries.length) {
+                if (!etfStockHoldings(pack.holdings).length && !pack.industries.length) {
                     setEtfHoldView(code + ' 成分股', '', '<p class="etf-hold-meta">這檔目前沒有公開的成分股資料。</p>');
                     return;
                 }
