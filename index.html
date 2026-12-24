@@ -1161,7 +1161,69 @@
             color: #94a3b8;
             font-size: 11px;
         }
-        #stock-panel-sum .etf-dash-holders { margin-bottom: 16px; }
+        #stock-panel-sum .etf-dash-holders { margin-top: 16px; margin-bottom: 16px; }
+        #stock-panel-sum .etf-dash-fold-toggle {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        #stock-panel-sum .etf-dash-fold-toggle h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+        #stock-panel-sum .etf-dash-fold-toggle p,
+        #stock-panel-sum .etf-dash-fold-toggle .etf-dash-sub {
+            margin: 3px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+        #stock-panel-sum .etf-dash-fold-chevron {
+            width: 1.35rem;
+            height: 1.35rem;
+            border-radius: 999px;
+            background: #eef4ef;
+            color: #3f6b4c;
+            position: relative;
+            flex: none;
+            margin-top: 2px;
+        }
+        #stock-panel-sum .etf-dash-fold-chevron::before {
+            content: '';
+            position: absolute;
+            left: 0.46rem;
+            top: 0.42rem;
+            width: 0.34rem;
+            height: 0.34rem;
+            border-right: 1.6px solid currentColor;
+            border-bottom: 1.6px solid currentColor;
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+        #stock-panel-sum .etf-dash-fold.is-open .etf-dash-fold-chevron::before {
+            top: 0.52rem;
+            transform: rotate(225deg);
+        }
+        #stock-panel-sum .etf-dash-fold-body[hidden] { display: none !important; }
+        #stock-panel-sum .etf-dash-table-card.etf-dash-fold:not(.is-open) .etf-dash-table-head {
+            border-bottom: 0;
+        }
+        #stock-panel-sum .etf-dash-table-card.etf-dash-fold:not(.is-open) .etf-dash-tools {
+            display: none;
+        }
+        #stock-panel-sum .etf-dash-table-head .etf-dash-fold-toggle { flex: 1; min-width: 12rem; }
+        #stock-panel-sum .etf-dash-holders .etf-dash-fold-toggle { margin-bottom: 0; }
+        #stock-panel-sum .etf-dash-holders.is-open .etf-dash-fold-toggle { margin-bottom: 12px; }
         #stock-panel-sum .etf-dash-holder-stats {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6654,21 +6716,6 @@
                         <p id="etf-dash-top10-hint" class="etf-dash-hint"></p>
                     </article>
                 </section>
-                <section class="etf-dash-card etf-dash-holders">
-                    <div class="etf-dash-card-head">
-                        <div>
-                            <h3>受益人與持有位置</h3>
-                            <p id="etf-dash-holder-sub">集保戶股權分散，每週最後營業日更新</p>
-                        </div>
-                    </div>
-                    <div class="etf-dash-holder-stats">
-                        <div><span>受益人數</span><b id="etf-dash-holders-count">—</b></div>
-                        <div><span>你目前持有</span><b id="etf-dash-holders-mine">—</b></div>
-                        <div><span>持有位置</span><b id="etf-dash-holders-rank">—</b></div>
-                    </div>
-                    <p id="etf-dash-holders-note" class="etf-dash-hint"></p>
-                    <div id="etf-dash-holders-dist" class="etf-dash-holder-dist"></div>
-                </section>
                 <section class="etf-dash-charts">
                     <article class="etf-dash-card">
                         <div class="etf-dash-card-head">
@@ -6712,12 +6759,15 @@
                         <div id="etf-dash-hold-legend" class="etf-dash-legend"></div>
                     </article>
                 </section>
-                <section class="etf-dash-card etf-dash-table-card">
+                <section class="etf-dash-card etf-dash-table-card etf-dash-fold is-open" id="etf-dash-table-fold">
                     <div class="etf-dash-table-head">
-                        <div>
-                            <h3>成分股明細表<span id="etf-dash-table-count" class="etf-dash-count">共 0 筆</span></h3>
-                            <p class="etf-dash-sub">點擊「持股權重」、「參考股價」或「單日漲跌幅」欄位標題可切換排序</p>
-                        </div>
+                        <button type="button" class="etf-dash-fold-toggle" id="etf-dash-table-toggle" aria-expanded="true" aria-controls="etf-dash-table-body">
+                            <span>
+                                <h3>成分股明細表<span id="etf-dash-table-count" class="etf-dash-count">共 0 筆</span></h3>
+                                <p class="etf-dash-sub">點擊「持股權重」、「參考股價」或「單日漲跌幅」欄位標題可切換排序</p>
+                            </span>
+                            <span class="etf-dash-fold-chevron" aria-hidden="true"></span>
+                        </button>
                         <div class="etf-dash-tools">
                             <div class="etf-dash-search">
                                 <input id="etf-dash-search" type="text" placeholder="搜尋代號或名稱...">
@@ -6727,6 +6777,7 @@
                             <button id="etf-dash-reset" type="button" class="etf-dash-reset hidden">重設篩選</button>
                         </div>
                     </div>
+                    <div id="etf-dash-table-body" class="etf-dash-fold-body">
                     <div class="etf-dash-table-wrap">
                         <table class="etf-dash-table">
                             <thead>
@@ -6743,6 +6794,25 @@
                         </table>
                     </div>
                     <div id="etf-dash-empty" class="etf-dash-empty hidden">找不到符合條件的成分股</div>
+                    </div>
+                </section>
+                <section class="etf-dash-card etf-dash-holders etf-dash-fold is-open" id="etf-dash-holders-fold">
+                    <button type="button" class="etf-dash-fold-toggle" id="etf-dash-holders-toggle" aria-expanded="true" aria-controls="etf-dash-holders-body">
+                        <span>
+                            <h3>受益人與持有位置</h3>
+                            <p id="etf-dash-holder-sub">集保戶股權分散，每週最後營業日更新</p>
+                        </span>
+                        <span class="etf-dash-fold-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="etf-dash-holders-body" class="etf-dash-fold-body">
+                    <div class="etf-dash-holder-stats">
+                        <div><span>受益人數</span><b id="etf-dash-holders-count">—</b></div>
+                        <div><span>你目前持有</span><b id="etf-dash-holders-mine">—</b></div>
+                        <div><span>持有位置</span><b id="etf-dash-holders-rank">—</b></div>
+                    </div>
+                    <p id="etf-dash-holders-note" class="etf-dash-hint"></p>
+                    <div id="etf-dash-holders-dist" class="etf-dash-holder-dist"></div>
+                    </div>
                 </section>
                 <p class="etf-dash-foot">持股與產業來自公開資料，報價為最近成交參考。</p>
             </main>
@@ -16622,8 +16692,39 @@
                 }
             }
             if (select && typeof syncCodePicker === 'function') syncCodePicker(select);
+            if (etfDashSector !== 'ALL') setEtfDashFold('table', true);
             renderEtfDashSectorChart();
             renderEtfDashTable();
+        }
+        const K_ETF_FOLD = 'WV20_ETF_FOLD';
+        function readEtfDashFold() {
+            try {
+                const hit = JSON.parse(localStorage.getItem(K_ETF_FOLD) || 'null');
+                return hit && typeof hit === 'object' ? hit : {};
+            } catch (e) {
+                return {};
+            }
+        }
+        function setEtfDashFold(kind, open) {
+            const card = document.getElementById(kind === 'holders' ? 'etf-dash-holders-fold' : 'etf-dash-table-fold');
+            const body = document.getElementById(kind === 'holders' ? 'etf-dash-holders-body' : 'etf-dash-table-body');
+            const btn = document.getElementById(kind === 'holders' ? 'etf-dash-holders-toggle' : 'etf-dash-table-toggle');
+            if (!card || !body || !btn) return;
+            card.classList.toggle('is-open', !!open);
+            body.hidden = !open;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            const saved = readEtfDashFold();
+            saved[kind] = !!open;
+            try { localStorage.setItem(K_ETF_FOLD, JSON.stringify(saved)); } catch (e) {}
+        }
+        function applyEtfDashFold() {
+            const saved = readEtfDashFold();
+            setEtfDashFold('table', saved.table !== false);
+            setEtfDashFold('holders', saved.holders !== false);
+        }
+        function toggleEtfDashFold(kind) {
+            const card = document.getElementById(kind === 'holders' ? 'etf-dash-holders-fold' : 'etf-dash-table-fold');
+            setEtfDashFold(kind, !(card && card.classList.contains('is-open')));
         }
         function tdccLevelForShares(shares) {
             const n = Number(shares) || 0;
@@ -16860,6 +16961,11 @@
         function bindEtfDashEvents() {
             if (etfDashBound) return;
             etfDashBound = true;
+            applyEtfDashFold();
+            const tableToggle = document.getElementById('etf-dash-table-toggle');
+            const holdersToggle = document.getElementById('etf-dash-holders-toggle');
+            if (tableToggle) tableToggle.addEventListener('click', () => toggleEtfDashFold('table'));
+            if (holdersToggle) holdersToggle.addEventListener('click', () => toggleEtfDashFold('holders'));
             const tabs = document.getElementById('etf-dash-tabs');
             if (tabs) {
                 tabs.addEventListener('click', (e) => {
