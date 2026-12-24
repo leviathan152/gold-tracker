@@ -1161,6 +1161,55 @@
             color: #94a3b8;
             font-size: 11px;
         }
+        #stock-panel-sum .etf-dash-holders { margin-bottom: 16px; }
+        #stock-panel-sum .etf-dash-holder-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        #stock-panel-sum .etf-dash-holder-stats span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 650;
+        }
+        #stock-panel-sum .etf-dash-holder-stats b {
+            display: block;
+            margin-top: 6px;
+            font-size: 20px;
+            letter-spacing: -0.03em;
+        }
+        #stock-panel-sum .etf-dash-holder-dist {
+            display: grid;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        #stock-panel-sum .etf-dash-holder-row {
+            display: grid;
+            grid-template-columns: 8.6rem minmax(0, 1fr) 4.6rem;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 8px;
+            border-radius: 10px;
+        }
+        #stock-panel-sum .etf-dash-holder-row.is-mine {
+            background: #f3f7f4;
+            outline: 1px solid #d5e4d8;
+        }
+        #stock-panel-sum .etf-dash-holder-row span {
+            color: #334155;
+            font-size: 12px;
+            font-weight: 650;
+        }
+        #stock-panel-sum .etf-dash-holder-row em {
+            font-style: normal;
+            text-align: right;
+            font-size: 12px;
+            font-weight: 750;
+            color: #334155;
+        }
+        #stock-panel-sum .etf-dash-holder-row .etf-dash-bar { margin-top: 0; }
+        #stock-panel-sum .etf-dash-holder-row .etf-dash-bar i { background: #8eaf96; }
         #stock-panel-sum .etf-dash-charts {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1424,7 +1473,9 @@
         @media (max-width: 900px) {
             #stock-panel-sum .etf-dash-kpis,
             #stock-panel-sum .etf-dash-charts,
-            #stock-panel-sum .etf-dash-legend { grid-template-columns: 1fr; }
+            #stock-panel-sum .etf-dash-legend,
+            #stock-panel-sum .etf-dash-holder-stats { grid-template-columns: 1fr; }
+            #stock-panel-sum .etf-dash-holder-row { grid-template-columns: 7.4rem minmax(0, 1fr) 4.2rem; }
             #stock-panel-sum .etf-dash-hero { flex-direction: column; align-items: flex-start; }
             #stock-panel-sum .etf-dash-hero-side { align-items: flex-start; width: 100%; }
             #stock-panel-sum .etf-dash-table .etf-dash-stick {
@@ -6579,6 +6630,12 @@
                             <span id="etf-dash-change" class="etf-dash-pill is-flat">—</span>
                             <span>單日漲跌</span>
                         </div>
+                        <div class="etf-dash-kpi-foot">
+                            <span>淨值</span><b id="etf-dash-nav">—</b>
+                        </div>
+                        <div class="etf-dash-kpi-foot">
+                            <span>折溢價</span><b id="etf-dash-premium">—</b>
+                        </div>
                     </article>
                     <article class="etf-dash-card">
                         <div class="etf-dash-k">資產規模 (AUM)</div>
@@ -6596,6 +6653,21 @@
                         <div class="etf-dash-bar"><i id="etf-dash-top10-bar" style="width:0%"></i></div>
                         <p id="etf-dash-top10-hint" class="etf-dash-hint"></p>
                     </article>
+                </section>
+                <section class="etf-dash-card etf-dash-holders">
+                    <div class="etf-dash-card-head">
+                        <div>
+                            <h3>受益人與持有位置</h3>
+                            <p id="etf-dash-holder-sub">集保戶股權分散，每週最後營業日更新</p>
+                        </div>
+                    </div>
+                    <div class="etf-dash-holder-stats">
+                        <div><span>受益人數</span><b id="etf-dash-holders-count">—</b></div>
+                        <div><span>你目前持有</span><b id="etf-dash-holders-mine">—</b></div>
+                        <div><span>持有位置</span><b id="etf-dash-holders-rank">—</b></div>
+                    </div>
+                    <p id="etf-dash-holders-note" class="etf-dash-hint"></p>
+                    <div id="etf-dash-holders-dist" class="etf-dash-holder-dist"></div>
                 </section>
                 <section class="etf-dash-charts">
                     <article class="etf-dash-card">
@@ -15766,8 +15838,11 @@
         }
         const K_ETF_HOLD = 'WV20_ETF_HOLD';
         const K_TW_IND = 'WV20_TW_IND';
+        const K_TDCC_HOLD = 'WV20_TDCC_HOLD';
         const ETF_HOLD_TTL = 12 * 60 * 60 * 1000;
         const TW_IND_TTL = 7 * 24 * 60 * 60 * 1000;
+        const TDCC_HOLD_TTL = 4 * 24 * 60 * 60 * 1000;
+        const TDCC_LEVEL_LABELS = ['', '1–999 股', '1,000–5,000 股', '5,001–10,000 股', '10,001–15,000 股', '15,001–20,000 股', '20,001–30,000 股', '30,001–40,000 股', '40,001–50,000 股', '50,001–100,000 股', '100,001–200,000 股', '200,001–400,000 股', '400,001–600,000 股', '600,001–800,000 股', '800,001–1,000,000 股', '1,000,001 股以上'];
         const ETF_MORANDI = ['#8eaf96', '#e4d0a0', '#c4b29a', '#9aafa3', '#d7c3a8', '#b7c9b8', '#c9a992', '#a8b7a4', '#d5cfc2', '#8fa39a'];
         const ETF_SLICE_DIM = 'rgba(214, 222, 214, 0.92)';
         const ETF_SLICE_REST = '#e7d3ae';
@@ -15784,6 +15859,8 @@
         let etfDashChartMode = 'doughnut';
         let etfSectorChart = null;
         let etfHoldingsChart = null;
+        let tdccHoldMem = null;
+        let etfHolderState = { code: '', status: 'idle', data: null };
         function looksLikeTwEtf(code) {
             return /^00[0-9]{2,4}[A-Z]?$/.test(stripTwStockCode(code));
         }
@@ -16007,6 +16084,8 @@
                 expense: firstNumber(map['總管理費用(%)'] || map['總管理費用']),
                 holdingsCount: firstNumber(map['成分股數']),
                 price: firstNumber(map['ETF市價']),
+                nav: firstNumber(map['ETF淨值']),
+                premium: firstNumber(map['折溢價(%)'] || map['折溢價']),
                 subtitle: map['投資策略'] || map['追蹤指數'] || '',
                 indexName: map['追蹤指數'] || ''
             };
@@ -16163,9 +16242,19 @@
             }
             return found;
         }
+        async function refreshEtfBasicInfo(code, pack) {
+            if (!pack || (pack.info && pack.info.nav > 0)) return pack;
+            const id = encodeURIComponent(code.toLowerCase() + '.tw');
+            try {
+                const basicHtml = await fetchPublicHtml('https://www.moneydj.com/ETF/X/Basic/Basic0004.xdjhtm?etfid=' + id, looksLikeMoneyDjHtml);
+                pack.info = Object.assign({}, pack.info || {}, parseMoneyDjBasic(basicHtml));
+                writeEtfHoldCache(code, pack);
+            } catch (e) {}
+            return pack;
+        }
         async function loadEtfHoldings(code) {
             const cached = readEtfHoldCache(code);
-            if (cached && etfStockHoldings(cached.holdings).length && cached.info) return cached;
+            if (cached && etfStockHoldings(cached.holdings).length && cached.info) return refreshEtfBasicInfo(code, cached);
             const id = encodeURIComponent(code.toLowerCase() + '.tw');
             try {
                 const [holdHtml, indHtml, basicHtml] = await Promise.all([
@@ -16243,6 +16332,15 @@
             const pill = document.getElementById('etf-dash-change');
             pill.className = 'etf-dash-pill ' + etfChangeClass(change);
             pill.textContent = etfChangeText(change);
+            const navEl = document.getElementById('etf-dash-nav');
+            const premiumEl = document.getElementById('etf-dash-premium');
+            if (navEl) navEl.textContent = info.nav > 0 ? Number(info.nav).toFixed(2) : '—';
+            if (premiumEl) {
+                if (isFinite(info.premium)) {
+                    const prem = Number(info.premium);
+                    premiumEl.textContent = (prem > 0 ? '+' : '') + prem.toFixed(2) + '%';
+                } else premiumEl.textContent = '—';
+            }
             document.getElementById('etf-dash-aum').textContent = formatEtfAum(info.aumMillion);
             document.getElementById('etf-dash-expense').textContent = isFinite(info.expense) ? (Number(info.expense).toFixed(2) + '%') : '—';
             document.getElementById('etf-dash-count').textContent = holdings.length || (isFinite(info.holdingsCount) ? String(info.holdingsCount) : '—');
@@ -16527,6 +16625,183 @@
             renderEtfDashSectorChart();
             renderEtfDashTable();
         }
+        function tdccLevelForShares(shares) {
+            const n = Number(shares) || 0;
+            if (!(n > 0)) return 0;
+            if (n < 1000) return 1;
+            if (n <= 5000) return 2;
+            if (n <= 10000) return 3;
+            if (n <= 15000) return 4;
+            if (n <= 20000) return 5;
+            if (n <= 30000) return 6;
+            if (n <= 40000) return 7;
+            if (n <= 50000) return 8;
+            if (n <= 100000) return 9;
+            if (n <= 200000) return 10;
+            if (n <= 400000) return 11;
+            if (n <= 600000) return 12;
+            if (n <= 800000) return 13;
+            if (n <= 1000000) return 14;
+            return 15;
+        }
+        function etfHeldShares(code) {
+            const want = stripTwStockCode(code);
+            const hit = getHoldingSharesByCode().find((row) => stripTwStockCode(row.code) === want);
+            return hit ? Number(hit.shares) || 0 : 0;
+        }
+        function formatTdccDate(raw) {
+            const s = String(raw || '');
+            const m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+            return m ? (m[1] + '/' + m[2] + '/' + m[3]) : s;
+        }
+        function readTdccHoldCache() {
+            if (tdccHoldMem && Date.now() - Number(tdccHoldMem.at) < TDCC_HOLD_TTL) return tdccHoldMem;
+            try {
+                const hit = JSON.parse(localStorage.getItem(K_TDCC_HOLD) || 'null');
+                if (hit && hit.byCode && Date.now() - Number(hit.at) < TDCC_HOLD_TTL) {
+                    tdccHoldMem = hit;
+                    return hit;
+                }
+            } catch (e) {}
+            return null;
+        }
+        function parseTdccCsv(text, codes) {
+            const want = {};
+            (codes || []).forEach((code) => { want[stripTwStockCode(code)] = true; });
+            const byCode = {};
+            let date = '';
+            String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).forEach((line) => {
+                const cols = parseCsvLine(line);
+                if (cols.length < 6 || cols[0] === '資料日期') return;
+                const code = stripTwStockCode(cols[1]);
+                if (!want[code]) return;
+                const level = Number(cols[2]);
+                const people = Number(String(cols[3] || '').replace(/,/g, ''));
+                const shares = Number(String(cols[4] || '').replace(/,/g, ''));
+                const pct = Number(String(cols[5] || '').replace(/,/g, ''));
+                if (!date) date = cols[0];
+                if (!byCode[code]) byCode[code] = { date: cols[0], totalPeople: 0, levels: [] };
+                if (level === 17) byCode[code].totalPeople = people;
+                else if (level >= 1 && level <= 15) byCode[code].levels.push({ level, people, shares, pct });
+            });
+            Object.keys(byCode).forEach((code) => {
+                const row = byCode[code];
+                row.levels.sort((a, b) => a.level - b.level);
+                if (!(row.totalPeople > 0)) row.totalPeople = row.levels.reduce((sum, item) => sum + (item.people || 0), 0);
+            });
+            return { at: Date.now(), date, byCode };
+        }
+        async function fetchTdccCsv() {
+            const url = 'https://opendata.tdcc.com.tw/getOD.ashx?id=1-5';
+            const ok = (text) => String(text || '').indexOf('持股分級') >= 0 && String(text || '').length > 1000;
+            if (window.macShell && typeof window.macShell.fetchText === 'function') {
+                try {
+                    const text = await withTimeout(window.macShell.fetchText(url), 20000);
+                    if (ok(text)) return text;
+                } catch (e) {}
+            }
+            try {
+                const text = await fetchTextOnce(url, 12000);
+                if (ok(text)) return text;
+            } catch (e) {}
+            try {
+                const text = unwrapProxyHtml(await fetchTextOnce('https://proxy.cors.dev/' + url, 20000));
+                if (ok(text)) return text;
+            } catch (e) {}
+            const text = unwrapProxyHtml(await fetchTextOnce('https://proxy.corsfix.com/?' + url, 20000));
+            if (ok(text)) return text;
+            throw new Error('tdcc failed');
+        }
+        async function loadTdccHolders(code) {
+            const want = stripTwStockCode(code);
+            const cached = readTdccHoldCache();
+            if (cached && cached.byCode && cached.byCode[want]) return cached.byCode[want];
+            const codes = heldTwEtfCodes();
+            if (codes.indexOf(want) < 0) codes.push(want);
+            const parsed = parseTdccCsv(await fetchTdccCsv(), codes);
+            const merged = {
+                at: parsed.at,
+                date: parsed.date,
+                byCode: Object.assign({}, cached && cached.byCode, parsed.byCode)
+            };
+            tdccHoldMem = merged;
+            try { localStorage.setItem(K_TDCC_HOLD, JSON.stringify(merged)); } catch (e) {}
+            return merged.byCode[want] || null;
+        }
+        function renderEtfHolderPanel() {
+            const countEl = document.getElementById('etf-dash-holders-count');
+            const mineEl = document.getElementById('etf-dash-holders-mine');
+            const rankEl = document.getElementById('etf-dash-holders-rank');
+            const noteEl = document.getElementById('etf-dash-holders-note');
+            const distEl = document.getElementById('etf-dash-holders-dist');
+            const subEl = document.getElementById('etf-dash-holder-sub');
+            if (!countEl || !mineEl || !rankEl || !noteEl || !distEl) return;
+            const mine = etfHeldShares(etfDashCode);
+            mineEl.textContent = isPrivacyMode ? '****' : (mine > 0 ? (mine.toLocaleString('zh-TW') + ' 股') : '尚未持有');
+            if (etfHolderState.code !== etfDashCode || etfHolderState.status === 'loading') {
+                countEl.textContent = '—';
+                rankEl.textContent = '讀取中';
+                noteEl.textContent = '正在讀取集保受益人分布…';
+                distEl.innerHTML = '';
+                if (subEl) subEl.textContent = '集保戶股權分散，每週最後營業日更新';
+                return;
+            }
+            if (etfHolderState.status !== 'ready' || !etfHolderState.data) {
+                countEl.textContent = '—';
+                rankEl.textContent = '—';
+                noteEl.textContent = '暫時讀不到受益人分布，請稍後再試。';
+                distEl.innerHTML = '';
+                return;
+            }
+            const data = etfHolderState.data;
+            const total = Number(data.totalPeople) || 0;
+            countEl.textContent = total > 0 ? total.toLocaleString('zh-TW') : '—';
+            if (subEl) subEl.textContent = '集保資料 ' + formatTdccDate(data.date) + '，依身分證歸戶';
+            const level = tdccLevelForShares(mine);
+            let lower = 0;
+            let same = 0;
+            let higher = 0;
+            (data.levels || []).forEach((row) => {
+                if (row.level < level) lower += row.people || 0;
+                else if (row.level === level) same += row.people || 0;
+                else higher += row.people || 0;
+            });
+            if (!(mine > 0)) {
+                rankEl.textContent = '—';
+                noteEl.textContent = '這檔目前沒有持有股數，下面是全體受益人的持股分布。';
+            } else if (isPrivacyMode) {
+                rankEl.textContent = '****';
+                noteEl.textContent = '持有位置已隱藏。';
+            } else if (total > 0 && level > 0) {
+                const beat = lower / total * 100;
+                const topFrom = higher / total * 100;
+                const topTo = (higher + same) / total * 100;
+                rankEl.textContent = '約前 ' + topFrom.toFixed(1) + '%～' + topTo.toFixed(1) + '%';
+                noteEl.textContent = '你持有 ' + mine.toLocaleString('zh-TW') + ' 股，落在 ' + TDCC_LEVEL_LABELS[level] + '，持有量高於約 ' + beat.toFixed(1) + '% 的受益人。同一級還有 ' + same.toLocaleString('zh-TW') + ' 人；集保只公布級距，所以大約落在前 ' + topFrom.toFixed(1) + '%～' + topTo.toFixed(1) + '%。';
+            } else {
+                rankEl.textContent = '—';
+                noteEl.textContent = '這檔暫時沒有可用的受益人級距。';
+            }
+            const maxPeople = (data.levels || []).reduce((m, row) => Math.max(m, row.people || 0), 0) || 1;
+            distEl.innerHTML = (data.levels || []).map((row) => {
+                const share = total > 0 ? (row.people / total * 100) : 0;
+                const mineRow = !isPrivacyMode && level === row.level;
+                return '<div class="etf-dash-holder-row' + (mineRow ? ' is-mine' : '') + '"><span>' + escapeHtml(TDCC_LEVEL_LABELS[row.level] || '') + '</span><div class="etf-dash-bar"><i style="width:' + Math.max(2, row.people / maxPeople * 100).toFixed(1) + '%"></i></div><em>' + share.toFixed(1) + '%</em></div>';
+            }).join('');
+        }
+        async function refreshEtfHolderPanel(code, seq) {
+            etfHolderState = { code: code, status: 'loading', data: null };
+            renderEtfHolderPanel();
+            try {
+                const data = await loadTdccHolders(code);
+                if (seq !== etfDashSeq || code !== etfDashCode) return;
+                etfHolderState = { code: code, status: data ? 'ready' : 'error', data: data };
+            } catch (e) {
+                if (seq !== etfDashSeq || code !== etfDashCode) return;
+                etfHolderState = { code: code, status: 'error', data: null };
+            }
+            renderEtfHolderPanel();
+        }
         function paintEtfDashboard() {
             const status = document.getElementById('etf-dash-status');
             const main = document.getElementById('etf-dash-main');
@@ -16534,6 +16809,7 @@
             if (main) main.classList.remove('hidden');
             renderEtfDashTabs(etfDashCode);
             renderEtfDashHeader();
+            renderEtfHolderPanel();
             renderEtfDashSectorChart();
             renderEtfDashHoldingsChart();
             renderEtfDashTable();
@@ -16566,6 +16842,7 @@
                 pack.quotes = pack.quotes || {};
                 etfDashPack = pack;
                 paintEtfDashboard();
+                refreshEtfHolderPanel(code, seq);
                 const quoteCodes = [code].concat(pack.holdings.map((row) => row.code));
                 try {
                     pack.quotes = await fetchTwQuoteBatch(quoteCodes);
