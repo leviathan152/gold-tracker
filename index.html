@@ -1005,46 +1005,14 @@
             z-index: 2;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-end;
             gap: 12px;
-            padding: 14px 18px;
+            padding: 12px 18px;
             background: rgba(255, 255, 255, 0.92);
             border-bottom: 1px solid #e2e8f0;
             backdrop-filter: blur(10px);
         }
-        #stock-panel-sum .etf-dash-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-        #stock-panel-sum .etf-dash-mark {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            background: #4f46e5;
-            color: #fff;
-            display: grid;
-            place-items: center;
-            flex: none;
-        }
-        #stock-panel-sum .etf-dash-brand h2 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 750;
-            letter-spacing: -0.02em;
-        }
-        #stock-panel-sum .etf-dash-brand p {
-            margin: 2px 0 0;
-            color: #64748b;
-            font-size: 12px;
-        }
-        #stock-panel-sum .etf-dash-head-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
+        #stock-panel-sum .etf-dash-head.hidden { display: none; }
         #stock-panel-sum .etf-dash-tabs {
             display: flex;
             gap: 4px;
@@ -6569,19 +6537,8 @@
             <div id="stock-panel-sum" class="hidden">
                 <div class="etf-dash-shell">
 
-            <header class="etf-dash-head">
-                <div class="etf-dash-brand">
-                    <div class="etf-dash-mark" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 3v9h9"/></svg>
-                    </div>
-                    <div>
-                        <h2 id="etf-hold-title">ETF 儀表板</h2>
-                        <p>成分股權重與產業配置</p>
-                    </div>
-                </div>
-                <div class="etf-dash-head-right">
-                    <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
-                </div>
+            <header class="etf-dash-head hidden">
+                <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
             </header>
             <div id="etf-dash-status" class="etf-dash-status">正在讀取成分股…</div>
             <main id="etf-dash-main" class="etf-dash-main hidden">
@@ -7378,121 +7335,85 @@
                     </summary>
                     <div class="settings-fold-body">
                         <p class="text-xs text-muted mb-3">修改後請記住新密碼。</p>
-  tf-dash-main hidden">
-                <section class="etf-dash-hero">
-                    <div>
-                        <div class="etf-dash-hero-title">
-                            <span id="etf-dash-code" class="etf-dash-code">0050</span>
-                            <h3 id="etf-dash-name">ETF</h3>
-                            <span id="etf-dash-market" class="etf-dash-market">台股 ETF</span>
+                        <div class="space-y-3">
+                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">目前密碼</label><input type="password" id="pwd-current" class="w-full" placeholder="目前密碼" autocomplete="current-password"></div>
+                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">新密碼</label><input type="password" id="pwd-new" class="w-full" placeholder="新密碼" autocomplete="new-password"></div>
+                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">再次輸入新密碼</label><input type="password" id="pwd-new2" class="w-full" placeholder="確認新密碼" autocomplete="new-password"></div>
                         </div>
-                        <p id="etf-dash-sub" class="etf-dash-sub"></p>
+                        <button type="button" onclick="submitChangePassword()" class="w-full mt-4 btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">修改密碼</button>
                     </div>
-                    <div id="etf-dash-asof" class="etf-dash-asof"></div>
-                </section>
-                <section class="etf-dash-kpis">
-                    <article class="etf-dash-card">
-                        <div class="etf-dash-k">最新參考價</div>
-                        <div class="etf-dash-v"><span id="etf-dash-price">—</span><small>TWD</small></div>
-                        <div class="etf-dash-kpi-foot">
-                            <span id="etf-dash-change" class="etf-dash-pill is-flat">—</span>
-                            <span>單日漲跌</span>
-                        </div>
-                    </article>
-                    <article class="etf-dash-card">
-                        <div class="etf-dash-k">資產規模 (AUM)</div>
-                        <div class="etf-dash-v" id="etf-dash-aum">—</div>
-                        <div class="etf-dash-kpi-foot"><span>總管理費用率</span><b id="etf-dash-expense">—</b></div>
-                    </article>
-                    <article class="etf-dash-card">
-                        <div class="etf-dash-k">成分股總檔數</div>
-                        <div class="etf-dash-v"><span id="etf-dash-count">—</span><small>檔</small></div>
-                        <div class="etf-dash-kpi-foot"><span>涵蓋產業類別</span><b id="etf-dash-sectors">—</b></div>
-                    </article>
-                    <article class="etf-dash-card">
-                        <div class="etf-dash-k">前十大集中度</div>
-                        <div class="etf-dash-v" id="etf-dash-top10">—</div>
-                        <div class="etf-dash-bar"><i id="etf-dash-top10-bar" style="width:0%"></i></div>
-                        <p id="etf-dash-top10-hint" class="etf-dash-hint"></p>
-                    </article>
-                </section>
-                <section class="etf-dash-charts">
-                    <article class="etf-dash-card">
-                        <div class="etf-dash-card-head">
-                            <div>
-                                <h3>產業類別配置</h3>
-                                <p>點擊圓餅切片或下方圖例可連動篩選表格</p>
-                            </div>
-                            <button id="etf-dash-sector-pill" type="button" class="etf-dash-filter-pill hidden"></button>
-                        </div>
-                        <div class="etf-dash-donut">
-                            <canvas id="etf-dash-sector-chart"></canvas>
-                            <div class="etf-dash-center">
-                                <span id="etf-dash-sector-label">最大產業</span>
-                                <b id="etf-dash-sector-name">—</b>
-                                <strong id="etf-dash-sector-pct">—</strong>
-                            </div>
-                        </div>
-                        <div id="etf-dash-sector-legend" class="etf-dash-legend"></div>
-                    </article>
-                    <article class="etf-dash-card">
-                        <div class="etf-dash-card-head">
-                            <div>
-                                <h3>前十大成分股佔比</h3>
-                                <p>前六大核心持股與其餘成分股權重分佈</p>
-                            </div>
-                            <div class="etf-dash-modes">
-                                <button id="etf-dash-mode-doughnut" type="button" class="is-on">環圈圖</button>
-                                <button id="etf-dash-mode-bar" type="button">長條圖</button>
-                            </div>
-                        </div>
-                        <div id="etf-dash-hold-wrap" class="etf-dash-hold-wrap">
-                            <div class="etf-dash-donut">
-                                <canvas id="etf-dash-hold-chart"></canvas>
-                                <div id="etf-dash-hold-center" class="etf-dash-center">
-                                    <span>前六大合計</span>
-                                    <strong id="etf-dash-hold-pct">—</strong>
-                                    <span>總權重</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="etf-dash-hold-legend" class="etf-dash-legend"></div>
-                    </article>
-                </section>
-                <section class="etf-dash-card etf-dash-table-card">
-                    <div class="etf-dash-table-head">
-                        <div>
-                            <h3>成分股明細表<span id="etf-dash-table-count" class="etf-dash-count">共 0 筆</span></h3>
-                            <p class="etf-dash-sub">點擊「持股權重」、「參考股價」或「單日漲跌幅」欄位標題可切換排序</p>
-                        </div>
-                        <div class="etf-dash-tools">
-                            <div class="etf-dash-search">
-                                <input id="etf-dash-search" type="text" placeholder="搜尋代號或名稱...">
-                                <button id="etf-dash-clear" type="button" class="etf-dash-clear hidden" aria-label="清除搜尋">×</button>
-                            </div>
-                            <select id="etf-dash-sector-select"><option value="ALL">所有產業類別</option></select>
-                            <button id="etf-dash-reset" type="button" class="etf-dash-reset hidden">重設篩選</button>
-                        </div>
+                </details>
+            </div>
+            </div>
+        </div>
+
+    </div>
+    </div>
+    </div>
+
+    <div id="stock-edit-modal" class="fixed inset-0 z-[102] hidden flex-col items-stretch overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="stock-edit-modal-title" onclick="if(event.target===this)closeStockEditModal()">
+        <div class="card max-w-3xl w-full p-6 mx-auto mt-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-start gap-4 mb-4">
+                <h2 id="stock-edit-modal-title" class="stat-label c-stock">修改股票持倉</h2>
+                <button type="button" onclick="closeStockEditModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
+            </div>
+            <input type="hidden" id="es-stock-edit-idx" value="-1">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="flex flex-col gap-1">
+                    <label class="stat-label text-[10px]" for="es-stock-code">標的代號</label>
+                    <div class="flex gap-2">
+                        <select id="es-stock-code" class="w-full flex-1">
+                            <option value="">選擇代號</option>
+                        </select>
+                        <button type="button" onclick="promptAddStockCode('es-stock-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增代號">＋</button>
                     </div>
-                    <div class="etf-dash-table-wrap">
-                        <table class="etf-dash-table">
-                            <thead>
-                                <tr>
-                                    <th style="width:48px;text-align:center">#</th>
-                                    <th>代號 / 名稱</th>
-                                    <th>產業類別</th>
-                                    <th class="is-num" data-sort="weight">持股權重</th>
-                                    <th class="is-num" data-sort="price">參考股價</th>
-                                    <th class="is-num" data-sort="change">單日漲跌幅</th>
-                                </tr>
-                            </thead>
-                            <tbody id="etf-dash-tbody"></tbody>
-                        </table>
-                    </div>
-                    <div id="etf-dash-empty" class="etf-dash-empty hidden">找不到符合條件的成分股</div>
-                </section>
-                <p class="etf-dash-foot">持股與產業來自公開資料，報價為最近成交參考。</p>
-            </main>
+                </div>
+                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">購買日期</label><input type="date" id="es-stock-date"></div>
+                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">交易類型</label><select id="es-stock-type" onchange="toggleEditStockDiv()"><option value="buy">買入</option><option value="dividend">股利再投入</option><option value="cash_div">現金股利</option></select></div>
+                <div class="flex flex-col gap-1" id="es-stock-shares-wrap"><label class="stat-label text-[10px]">股數</label><input type="number" id="es-stock-shares"></div>
+                <div class="flex flex-col gap-1" id="es-stock-price-wrap"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" id="es-stock-buy-price"></div>
+                <div class="flex flex-col gap-1" id="es-stock-cost-wrap"><label class="stat-label text-[10px]">總投入成本</label><input type="number" id="es-stock-cost" placeholder="空白則單價×股數"></div>
+                <div id="es-stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="es-stock-div-amount" oninput="refreshLotSummary('es')"></div>
+            </div>
+            <div id="es-stock-lots-panel" class="stock-lots hidden">
+                <div class="stock-lots-head">
+                    <span class="stat-label text-[10px]">成交明細</span>
+                    <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('es', null, true)" title="再加一筆成交">＋</button>
+                </div>
+                <div id="es-stock-lots-list"></div>
+                <p id="es-stock-lots-sum" class="lot-sum"></p>
+            </div>
+            <p class="text-[10px] text-muted mt-3">整股／零股可按＋分開。</p>
+            <div class="flex gap-3 mt-5">
+                <button type="button" onclick="saveStockEditModal()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">儲存修改</button>
+                <button type="button" onclick="closeStockEditModal()" class="btn-surface px-8 rounded-xl font-bold">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="privacy-modal" class="fixed inset-0 z-[101] hidden flex flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" onclick="if(event.target===this)closePrivacyPasswordModal()">
+        <div class="card max-w-sm w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
+            <h2 id="privacy-modal-title" class="stat-label mb-2">解除數值遮罩</h2>
+            <p class="text-sm text-muted mb-4">請輸入管理密碼</p>
+            <input type="password" id="privacy-password-input" class="w-full mb-4" placeholder="管理密碼" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPrivacyPassword();}">
+            <div class="flex gap-3">
+                <button type="button" onclick="closePrivacyPasswordModal()" class="flex-1 btn-ghost py-3 rounded-xl font-bold text-sm">取消</button>
+                <button type="button" onclick="submitPrivacyPassword()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">確認</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="div-alert-modal" class="fixed inset-0 z-[104] hidden flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="div-alert-title" onclick="if(event.target===this)closeDivAlertModal()">
+        <div class="card max-w-xl w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-3 mb-2">
+                <h2 id="div-alert-title" class="stat-label c-sage">本月除息</h2>
+                <button type="button" class="stat-close" onclick="closeDivAlertModal()">關閉</button>
+            </div>
+            <p id="div-alert-lead" class="text-[12px] text-muted mb-3"></p>
+            <div id="div-alert-list" class="div-alert-list"></div>
+            <div class="div-alert-actions">
+                <button type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold" onclick="closeDivAlertModal()">知道了</button>
+            </div>
         </div>
     </div>
     <div id="undo-toast" class="undo-toast hidden" role="status">
@@ -16198,12 +16119,15 @@
             if (!tabs) return;
             const codes = heldTwEtfCodes();
             if (active && codes.indexOf(active) < 0) codes.unshift(active);
+            const head = tabs.closest('.etf-dash-head');
             if (codes.length < 2) {
                 tabs.classList.add('hidden');
                 tabs.innerHTML = '';
+                if (head) head.classList.add('hidden');
                 return;
             }
             tabs.classList.remove('hidden');
+            if (head) head.classList.remove('hidden');
             tabs.innerHTML = codes.map((code) => '<button type="button" class="etf-dash-tab' + (code === active ? ' is-on' : '') + '" data-etf="' + escapeHtml(code) + '" role="tab">' + escapeHtml(code) + '</button>').join('');
         }
         function currentEtfHoldings() {
