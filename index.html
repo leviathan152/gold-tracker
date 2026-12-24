@@ -999,20 +999,6 @@
             font-variant-numeric: tabular-nums;
             overflow: visible;
         }
-        #stock-panel-sum .etf-dash-head {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 12px;
-            padding: 12px 18px;
-            background: rgba(255, 255, 255, 0.92);
-            border-bottom: 1px solid #e2e8f0;
-            backdrop-filter: blur(10px);
-        }
-        #stock-panel-sum .etf-dash-head.hidden { display: none; }
         #stock-panel-sum .etf-dash-tabs {
             display: flex;
             gap: 4px;
@@ -1021,7 +1007,7 @@
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
             overflow-x: auto;
-            max-width: min(52vw, 420px);
+            max-width: min(100%, 420px);
         }
         #stock-panel-sum .etf-dash-tab {
             border: 0;
@@ -1057,8 +1043,16 @@
             display: flex;
             justify-content: space-between;
             gap: 12px;
-            align-items: flex-end;
+            align-items: flex-start;
             margin-bottom: 16px;
+        }
+        #stock-panel-sum .etf-dash-hero-side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            flex: none;
+            min-width: 0;
         }
         #stock-panel-sum .etf-dash-hero-title {
             display: flex;
@@ -1415,6 +1409,7 @@
             #stock-panel-sum .etf-dash-charts,
             #stock-panel-sum .etf-dash-legend { grid-template-columns: 1fr; }
             #stock-panel-sum .etf-dash-hero { flex-direction: column; align-items: flex-start; }
+            #stock-panel-sum .etf-dash-hero-side { align-items: flex-start; width: 100%; }
         }
         .chart-tip {
             position: absolute;
@@ -6536,10 +6531,6 @@
             </div>
             <div id="stock-panel-sum" class="hidden">
                 <div class="etf-dash-shell">
-
-            <header class="etf-dash-head hidden">
-                <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
-            </header>
             <div id="etf-dash-status" class="etf-dash-status">正在讀取成分股…</div>
             <main id="etf-dash-main" class="etf-dash-main hidden">
                 <section class="etf-dash-hero">
@@ -6551,7 +6542,10 @@
                         </div>
                         <p id="etf-dash-sub" class="etf-dash-sub"></p>
                     </div>
-                    <div id="etf-dash-asof" class="etf-dash-asof"></div>
+                    <div class="etf-dash-hero-side">
+                        <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
+                        <div id="etf-dash-asof" class="etf-dash-asof"></div>
+                    </div>
                 </section>
                 <section class="etf-dash-kpis">
                     <article class="etf-dash-card">
@@ -16119,15 +16113,12 @@
             if (!tabs) return;
             const codes = heldTwEtfCodes();
             if (active && codes.indexOf(active) < 0) codes.unshift(active);
-            const head = tabs.closest('.etf-dash-head');
             if (codes.length < 2) {
                 tabs.classList.add('hidden');
                 tabs.innerHTML = '';
-                if (head) head.classList.add('hidden');
                 return;
             }
             tabs.classList.remove('hidden');
-            if (head) head.classList.remove('hidden');
             tabs.innerHTML = codes.map((code) => '<button type="button" class="etf-dash-tab' + (code === active ? ' is-on' : '') + '" data-etf="' + escapeHtml(code) + '" role="tab">' + escapeHtml(code) + '</button>').join('');
         }
         function currentEtfHoldings() {
@@ -16384,7 +16375,8 @@
             const clearBtn = document.getElementById('etf-dash-clear');
             if (search) search.value = '';
             if (clearBtn) clearBtn.classList.add('hidden');
-            setEtfDashStatus('正在讀取 ' + code + ' 成分股…');
+            const main = document.getElementById('etf-dash-main');
+            if (!main || main.classList.contains('hidden')) setEtfDashStatus('正在讀取 ' + code + ' 成分股…');
             renderEtfDashTabs(code);
             try {
                 const pack = await loadEtfHoldings(code);
