@@ -14,5 +14,8 @@ contextBridge.exposeInMainWorld('macShell', {
     },
     quote(code) {
         return ipcRenderer.invoke('quote', code);
+    },
+    fetchText(url) {
+        return ipcRenderer.invoke('fetch-text', url);
     }
 });

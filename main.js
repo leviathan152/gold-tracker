@@ -312,3 +312,27 @@ async function fetchTwLiveQuote(code) {
 }
 
 ipcMain.handle('quote', (_event, code) => fetchTwLiveQuote(code));
+
+function allowedPublicUrl(raw) {
+    try {
+        const u = new URL(String(raw || ''));
+        if (u.protocol !== 'https:') return false;
+        if (u.hostname === 'www.moneydj.com' && /^\/ETF\/X\/Basic\/Basic0007b?\.xdjhtm$/i.test(u.pathname)) return true;
+        return false;
+    } catch (e) {
+        return false;
+    }
+}
+
+ipcMain.handle('fetch-text', async (_event, url) => {
+    if (!allowedPublicUrl(url)) return '';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+        const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.text();
+    } finally {
+        clearTimeout(timer);
+    }
+});
