@@ -2568,7 +2568,7 @@
             margin-top: 0.9rem;
         }
         #view-backtest .bt-board h4 {
-            margin: 0;
+            margin: 0 0 0.45rem;
             font-size: 0.92rem;
             font-weight: 800;
         }
@@ -5831,7 +5831,6 @@
             </div>
             <div class="header-copy">
                 <h1 data-i18n="app.title">資產管理</h1>
-                <p class="header-subtitle" data-i18n="header.sub">股票與黃金 · 即時總覽</p>
             </div>
         </div>
         <nav aria-label="主要功能">
@@ -6633,7 +6632,6 @@
             </div>
         </div>
         <div id="view-help" class="hidden">
-            <p class="help-lead">每一則都是畫面上的算法。試算用你現在的持倉、報價，以及已經查過的股利。</p>
             <p class="help-note" id="help-privacy-note" hidden>持倉金額目前隱藏。到設定解開之後，試算會改用你的金額。股利頁查到的殖利率仍會顯示。</p>
             <div id="help-list"></div>
         </div>
@@ -6905,7 +6903,6 @@
         const I18N = {
                 'app.title': '資產管理',
                 'header.kicker': 'Portfolio',
-                'header.sub': '股票與黃金 · 即時總覽',
                 'btn.settings': '設定',
                 'btn.close': '關閉',
                 'chart.trend': '資產成長趨勢',
@@ -8073,13 +8070,6 @@
             document.querySelectorAll('.app-nav-btn[data-view="gold"]').forEach((btn) => {
                 btn.classList.toggle('is-asset-off', !goldOn);
             });
-            const sub = document.querySelector('.sidebar-brand .header-subtitle');
-            if (sub) {
-                const names = [];
-                if (stockOn) names.push('股票');
-                if (goldOn) names.push('黃金');
-                sub.textContent = names.join('與') + ' · 即時總覽';
-            }
             if (!goldOn && currentView === 'gold') switchView('overview');
             else if (!stockOn && (currentView === 'stock' || currentView === 'peer')) switchView('overview');
             placeNavGlide();
@@ -11145,7 +11135,10 @@
                 else view.removeAttribute('aria-busy');
             }
             const status = document.getElementById('bt-status');
-            if (status && text != null) status.textContent = text;
+            if (status && text != null) {
+                status.textContent = text;
+                status.hidden = !text;
+            }
         }
         function btMarkPack(pack) {
             const view = document.getElementById('view-backtest');
@@ -11597,10 +11590,9 @@
                     '<td>' + btBar(btShare(now, best.total)) + '</td>' +
                     '</tr>';
             };
-            const btBoard = (title, hint, rows, worth) => {
+            const btBoard = (title, rows, worth) => {
                 return '<section class="bt-board' + (worth ? ' is-worth' : '') + '">' +
                     '<h4>' + title + '</h4>' +
-                    '<p class="bt-hint">' + hint + '</p>' +
                     '<div class="bt-table-wrap"><table class="bt-table"><thead><tr>' +
                     '<th>標的</th><th>今天</th><th>歷史最高</th><th>日期</th><th>還差</th><th>佔高點</th>' +
                     '</tr></thead><tbody>' + rows + '</tbody></table></div></section>';
@@ -11611,11 +11603,14 @@
                     names.map(name => btRow(name, Number(today.by && today.by[name]) || 0, btBest(p => p.by && p.by[name]), false, false)).join('');
                 const worthRows = btRow('合計', worthNow, { date: worthPeak.date, total: worthHigh }, true, true) +
                     names.map(name => btRow(name, Number(today.worthBy && today.worthBy[name]) || 0, btBest(p => p.worthBy && p.worthBy[name]), true, false)).join('');
-                list.innerHTML = btBoard('獲利', '今天對上這段期間的最高。100% 表示還在最高，轉虧表示已從獲利變成虧損。', gainRows, false) +
-                    btBoard('總額', '今天的持倉市值，對上曾經到過的最高市值。', worthRows, true);
+                list.innerHTML = btBoard('獲利', gainRows, false) +
+                    btBoard('總額', worthRows, true);
             }
             const status = document.getElementById('bt-status');
-            if (status) status.textContent = pack.note || '';
+            if (status) {
+                status.textContent = pack.note || '';
+                status.hidden = !pack.note;
+            }
             const canvas = document.getElementById('bt-chart');
             if (!canvas || !points.length) return;
             const markDate = btChartMode === 'worth' ? worthPeak.date : peak.date;
@@ -11679,10 +11674,10 @@
                 }
             });
         }
-        function btPublish(sig, start, today, codes, wantGold, models, notes, saved) {
+        function btPublish(sig, start, today, codes, wantGold, models, notes) {
             const built = btComposePrices(start, today, codes, wantGold, notes);
             const points = btBuildPoints(btEachDay(start, today), built.stockPx, built.goldG, models);
-            const note = (notes.length ? notes.join('。') + '。' : '') + '自 ' + fmtDivDate(start) + ' 起，' + (saved ? '使用已儲存的收盤價' : '以每日收盤回測') + '；當日改用目前報價。';
+            const note = notes.length ? notes.join('。') + '。' : '';
             btPack = { sig, points, note };
             paintBacktest(btPack);
         }
@@ -11717,12 +11712,12 @@
             if (fresh) {
                 btSetBusy(false);
                 if (!(btPack && btPack.sig === sig && btPack.points && btPack.points.length)) {
-                    btPublish(sig, start, today, codes, wantGold, models, [], true);
+                    btPublish(sig, start, today, codes, wantGold, models, []);
                 } else paintBacktest(btPack);
                 return;
             }
             const canPreview = !force && codes.every(code => btMapBounds(btPriceCache['stk:' + code] && btPriceCache['stk:' + code].map).first) && (!wantGold || (btMapBounds(btPriceCache.paxg && btPriceCache.paxg.map).first && btMapBounds(btPriceCache.fx && btPriceCache.fx.map).first));
-            if (canPreview) btPublish(sig, start, today, codes, wantGold, models, [], true);
+            if (canPreview) btPublish(sig, start, today, codes, wantGold, models, []);
             const token = ++btToken;
             btSetBusy(true, canPreview ? '正在更新最近的收盤價…' : '正在讀取收盤價…');
             const notes = [];
@@ -11747,7 +11742,7 @@
                     }
                 }
                 if (token !== btToken) return;
-                btPublish(sig, start, today, codes, wantGold, models, notes, false);
+                btPublish(sig, start, today, codes, wantGold, models, notes);
             } finally {
                 if (token === btToken) btSetBusy(false);
             }
