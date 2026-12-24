@@ -1350,7 +1350,8 @@
         #stock-panel-sum table.etf-dash-table {
             width: 100%;
             min-width: 720px;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
         }
         #stock-panel-sum .etf-dash-table th,
         #stock-panel-sum .etf-dash-table td {
@@ -1369,6 +1370,18 @@
         #stock-panel-sum .etf-dash-table td.is-num { text-align: right; }
         #stock-panel-sum .etf-dash-table th[data-sort] { cursor: pointer; }
         #stock-panel-sum .etf-dash-table tbody tr:hover { background: #f8fafc; }
+        #stock-panel-sum .etf-dash-table .etf-dash-stick {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background: #fff;
+            box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.22);
+        }
+        #stock-panel-sum .etf-dash-table th.etf-dash-stick {
+            z-index: 3;
+            background: #f8fafc;
+        }
+        #stock-panel-sum .etf-dash-table tbody tr:hover td.etf-dash-stick { background: #f8fafc; }
         #stock-panel-sum .etf-dash-name { display: flex; flex-direction: column; }
         #stock-panel-sum .etf-dash-name b { font-weight: 750; }
         #stock-panel-sum .etf-dash-name span { color: #94a3b8; font-size: 12px; }
@@ -1410,6 +1423,12 @@
             #stock-panel-sum .etf-dash-legend { grid-template-columns: 1fr; }
             #stock-panel-sum .etf-dash-hero { flex-direction: column; align-items: flex-start; }
             #stock-panel-sum .etf-dash-hero-side { align-items: flex-start; width: 100%; }
+            #stock-panel-sum .etf-dash-table .etf-dash-stick {
+                min-width: 5.8rem;
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            #stock-panel-sum .etf-dash-name b { white-space: nowrap; }
         }
         .chart-tip {
             position: absolute;
@@ -6636,7 +6655,7 @@
                             <thead>
                                 <tr>
                                     <th style="width:48px;text-align:center">#</th>
-                                    <th>代號 / 名稱</th>
+                                    <th class="etf-dash-stick">代號 / 名稱</th>
                                     <th>產業類別</th>
                                     <th class="is-num" data-sort="weight">持股權重</th>
                                     <th class="is-num" data-sort="price">參考股價</th>
@@ -16373,7 +16392,7 @@
                 const bar = Math.max(4, row.weight / maxWeight * 100);
                 return '<tr>'
                     + '<td style="text-align:center;color:#94a3b8">' + (idx + 1) + '</td>'
-                    + '<td><div class="etf-dash-name"><b>' + escapeHtml(row.name) + '</b><span>' + escapeHtml(row.code) + '</span></div></td>'
+                    + '<td class="etf-dash-stick"><div class="etf-dash-name"><b>' + escapeHtml(row.name) + '</b><span>' + escapeHtml(row.code) + '</span></div></td>'
                     + '<td><span class="etf-dash-sector"><i style="background:' + color + '"></i>' + escapeHtml(row.sector) + '</span></td>'
                     + '<td class="is-num"><div class="etf-dash-weight"><b>' + row.weight.toFixed(2) + '%</b><div class="etf-dash-bar"><i style="width:' + bar.toFixed(1) + '%;background:' + color + '"></i></div></div></td>'
                     + '<td class="is-num">' + (isFinite(row.price) ? row.price.toFixed(2) : '—') + '</td>'
