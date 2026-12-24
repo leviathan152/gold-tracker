@@ -15816,6 +15816,44 @@
             const s = String(text || '');
             return s.length > 800 && (s.indexOf('MoneyDJ') >= 0 || s.indexOf('ETF規模') >= 0 || s.indexOf('ETF名稱') >= 0);
         }
+        function unwrapProxyHtml(text) {
+            const s = String(text || '');
+            const trimmed = s.trim();
+            if (trimmed.charAt(0) === '{') {
+                try {
+                    const wrap = JSON.parse(trimmed);
+                    if (wrap && wrap.contents != null) return String(wrap.contents);
+                } catch (e) {}
+            }
+            return s;
+        }
+        function racePublicHtml(runners, ok) {
+            return new Promise((resolve, reject) => {
+                let pending = runners.length;
+                let lastErr = null;
+                let done = false;
+                if (!pending) {
+                    reject(new Error('proxy failed'));
+                    return;
+                }
+                runners.forEach((run) => {
+                    Promise.resolve().then(run).then((raw) => {
+                        const text = unwrapProxyHtml(raw);
+                        if (done) return;
+                        if (ok(text)) {
+                            done = true;
+                            resolve(text);
+                            return;
+                        }
+                        throw new Error('bad html');
+                    }).catch((err) => {
+                        lastErr = err;
+                        pending -= 1;
+                        if (!done && pending <= 0) reject(lastErr || new Error('proxy failed'));
+                    });
+                });
+            });
+        }
         async function fetchPublicHtml(url, isOk) {
             const ok = typeof isOk === 'function' ? isOk : looksLikeHoldingsHtml;
             if (window.macShell && typeof window.macShell.fetchText === 'function') {
@@ -15825,25 +15863,25 @@
                 } catch (e) {}
             }
             try {
-                const text = await fetchTextOnce(url, 4000);
+                const text = await fetchTextOnce(url, 2500);
                 if (ok(text)) return text;
             } catch (e) {}
-            const proxies = [
-                async () => fetchTextOnce('https://r.jina.ai/' + url, 15000, { 'X-Return-Format': 'html' }),
-                async () => {
-                    const wrapText = await fetchTextOnce('https://api.allorigins.win/get?url=' + encodeURIComponent(url), 8000);
-                    const wrap = JSON.parse(wrapText);
-                    if (!wrap || wrap.contents == null) throw new Error('empty');
-                    return String(wrap.contents);
-                },
-                async () => fetchTextOnce('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 8000)
+            try {
+                return await racePublicHtml([
+                    () => fetchTextOnce('https://proxy.cors.dev/' + url, 8000),
+                    () => fetchTextOnce('https://proxy.corsfix.com/?' + url, 8000)
+                ], ok);
+            } catch (e) {}
+            const fallbacks = [
+                async () => unwrapProxyHtml(await fetchTextOnce('https://r.jina.ai/' + url, 5000, { 'X-Return-Format': 'html' })),
+                async () => unwrapProxyHtml(await fetchTextOnce('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 4000))
             ];
             let lastErr;
-            for (const run of proxies) {
+            for (const run of fallbacks) {
                 try {
                     const text = await run();
                     if (ok(text)) return text;
-                } catch (e) { lastErr = e; }
+                } catch (err) { lastErr = err; }
             }
             throw lastErr || new Error('proxy failed');
         }
@@ -15974,12 +16012,14 @@
             const idx = rows.findIndex((r) => sameEtfSector(r.name, name));
             return ETF_MORANDI[(idx >= 0 ? idx : rows.length) % ETF_MORANDI.length];
         }
-        function readEtfHoldCache(code) {
-            if (etfHoldMem[code] && Date.now() - etfHoldMem[code].at < ETF_HOLD_TTL) return etfHoldMem[code];
+        function readEtfHoldCache(code, maxAge) {
+            const limit = maxAge == null ? ETF_HOLD_TTL : maxAge;
+            const usable = (hit) => hit && (limit === Infinity || Date.now() - Number(hit.at) < limit);
+            if (usable(etfHoldMem[code])) return etfHoldMem[code];
             try {
                 const all = JSON.parse(localStorage.getItem(K_ETF_HOLD) || '{}') || {};
                 const hit = all[code];
-                if (hit && Date.now() - Number(hit.at) < ETF_HOLD_TTL) {
+                if (usable(hit)) {
                     etfHoldMem[code] = hit;
                     return hit;
                 }
@@ -16005,8 +16045,8 @@
             } catch (e) {}
             const generic = { '電子工業': 1, '化學工業': 1, '化學生技醫療': 1 };
             try {
-                const res = await fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo');
-                const data = await res.json();
+                const res = await fetchTextOnce('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo', 8000);
+                const data = JSON.parse(res);
                 const map = {};
                 (data && Array.isArray(data.data) ? data.data : []).forEach((row) => {
                     const id = String(row && row.stock_id || '');
@@ -16080,28 +16120,30 @@
             const cached = readEtfHoldCache(code);
             if (cached && etfStockHoldings(cached.holdings).length && cached.info) return cached;
             const id = encodeURIComponent(code.toLowerCase() + '.tw');
-            const holdHtml = await fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007b.xdjhtm?etfid=' + id);
-            const hold = parseMoneyDjHoldings(holdHtml);
-            let industry = { date: '', rows: [] };
             try {
-                const indHtml = await fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid=' + id);
-                industry = parseMoneyDjIndustries(indHtml);
-            } catch (e) {}
-            let info = {};
-            try {
-                const basicHtml = await fetchPublicHtml('https://www.moneydj.com/ETF/X/Basic/Basic0004.xdjhtm?etfid=' + id, looksLikeMoneyDjHtml);
-                info = parseMoneyDjBasic(basicHtml);
-            } catch (e) {}
-            const pack = {
-                at: Date.now(),
-                holdDate: hold.date,
-                industryDate: industry.date,
-                holdings: etfStockHoldings(hold.rows),
-                industries: industry.rows,
-                info
-            };
-            if (pack.holdings.length) writeEtfHoldCache(code, pack);
-            return pack;
+                const [holdHtml, indHtml, basicHtml] = await Promise.all([
+                    fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007b.xdjhtm?etfid=' + id),
+                    fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid=' + id).catch(() => ''),
+                    fetchPublicHtml('https://www.moneydj.com/ETF/X/Basic/Basic0004.xdjhtm?etfid=' + id, looksLikeMoneyDjHtml).catch(() => '')
+                ]);
+                const hold = parseMoneyDjHoldings(holdHtml);
+                const industry = indHtml ? parseMoneyDjIndustries(indHtml) : { date: '', rows: [] };
+                const info = basicHtml ? parseMoneyDjBasic(basicHtml) : {};
+                const pack = {
+                    at: Date.now(),
+                    holdDate: hold.date,
+                    industryDate: industry.date,
+                    holdings: etfStockHoldings(hold.rows),
+                    industries: industry.rows,
+                    info
+                };
+                if (pack.holdings.length) writeEtfHoldCache(code, pack);
+                return pack;
+            } catch (e) {
+                const stale = readEtfHoldCache(code, Infinity);
+                if (stale && etfStockHoldings(stale.holdings).length) return stale;
+                throw e;
+            }
         }
         function heldTwEtfCodes() {
             return getHoldingSharesByCode()
