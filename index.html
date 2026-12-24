@@ -5201,9 +5201,10 @@
             #view-overview .alloc-stage,
             #view-overview.has-detail .alloc-stage {
                 flex: none !important;
-                width: min(100%, 280px) !important;
-                height: 240px !important;
-                min-height: 220px !important;
+                width: min(100%, 340px) !important;
+                height: 300px !important;
+                min-height: 280px !important;
+                overflow: visible !important;
             }
             #view-overview .alloc-body { flex-direction: column; align-items: stretch; }
         }
@@ -9694,7 +9695,7 @@
             const lightLook = document.documentElement.dataset.theme === 'light';
             if (detail) {
                 const pastels = lightLook
-                    ? ['#8fb59a', '#c5d5b8', '#6f9a7d', '#d7e3cf', '#5f8f86', '#b7cbb0', '#a8c4a4', '#e4efe4']
+                    ? ['#8eaf96', '#c5d5b8', '#6f9a7d', '#d7e3cf', '#5f8f86', '#b7cbb0', '#a8c4a4', '#e4efe4']
                     : ['#F4B6AE', '#A8D8B9', '#A9C6F2', '#DCC8F5', '#F6C7D8', '#B7E0D8', '#F8CFA8', '#C9D6F5'];
                 stocks.forEach((x, i) => {
                     const color = pastels[i % pastels.length];
@@ -9718,8 +9719,8 @@
                     name: t('label.stock'),
                     kind: 'stock',
                     worth: sV,
-                    colors: [lightLook ? '#8fb59a' : '#A9C6F2', lightLook ? '#8fb59a' : '#A9C6F2'],
-                    grad: lightLook ? '#8fb59a' : '#A9C6F2',
+                    colors: [lightLook ? '#8eaf96' : '#A9C6F2', lightLook ? '#8eaf96' : '#A9C6F2'],
+                    grad: lightLook ? '#8eaf96' : '#A9C6F2',
                     cls: 'c-stock'
                 });
             }
@@ -9729,8 +9730,8 @@
                     name: t('label.gold'),
                     kind: 'gold',
                     worth: gV,
-                    colors: [lightLook ? '#e4d2a4' : '#F6E3A1', lightLook ? '#e4d2a4' : '#F6E3A1'],
-                    grad: lightLook ? '#e4d2a4' : '#F6E3A1',
+                    colors: [lightLook ? '#e4d0a0' : '#F6E3A1', lightLook ? '#e4d0a0' : '#F6E3A1'],
+                    grad: lightLook ? '#e4d0a0' : '#F6E3A1',
                     cls: 'c-gold'
                 });
             }
@@ -10080,8 +10081,11 @@
                 const shown = values.filter((n) => n > 0).length;
                 const ctx = chart.ctx;
                 const light = document.documentElement.dataset.theme === 'light';
+                const nameFont = "750 13px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                const pctFont = "650 12px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
                 ctx.save();
                 ctx.textBaseline = 'middle';
+                const placed = [];
                 meta.data.forEach((arc, i) => {
                     if (!arc || arc.circumference < 0.12) return;
                     const pct = values[i] / total * 100;
@@ -10089,19 +10093,37 @@
                     const ang = (arc.startAngle + arc.endAngle) / 2;
                     const cos = Math.cos(ang);
                     const sin = Math.sin(ang);
-                    let x = arc.x + cos * (arc.outerRadius + 14);
-                    const y = arc.y + sin * (arc.outerRadius + 14);
-                    const align = cos > 0.3 ? 'left' : (cos < -0.3 ? 'right' : 'center');
-                    if (align === 'left') x += 2;
-                    if (align === 'right') x -= 2;
+                    const align = cos > 0.18 ? 'left' : (cos < -0.18 ? 'right' : 'center');
+                    let x = arc.x + cos * (arc.outerRadius + 18);
+                    let y = arc.y + sin * (arc.outerRadius + 18);
+                    if (align === 'left') x += 4;
+                    if (align === 'right') x -= 4;
+                    const name = String(labels[i] || '');
                     const pctText = isPrivacyMode ? '****' : ((pct >= 99.95 ? '100' : pct.toFixed(1)) + '%');
+                    ctx.font = nameFont;
+                    const nameW = ctx.measureText(name).width;
+                    ctx.font = pctFont;
+                    const pctW = ctx.measureText(pctText).width;
+                    const boxW = Math.max(nameW, pctW);
+                    const boxH = 30;
+                    if (align === 'left') x = Math.min(x, chart.width - boxW - 6);
+                    else if (align === 'right') x = Math.max(x, boxW + 6);
+                    else x = Math.min(Math.max(x, boxW / 2 + 6), chart.width - boxW / 2 - 6);
+                    y = Math.min(Math.max(y, boxH / 2 + 4), chart.height - boxH / 2 - 4);
+                    placed.forEach((prev) => {
+                        if (Math.abs(prev.y - y) < 28 && Math.abs(prev.x - x) < 72) {
+                            y += y >= prev.y ? 28 : -28;
+                            y = Math.min(Math.max(y, boxH / 2 + 4), chart.height - boxH / 2 - 4);
+                        }
+                    });
+                    placed.push({ x, y });
                     ctx.textAlign = align;
                     ctx.fillStyle = light ? '#1c2433' : '#f4f7ff';
-                    ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
-                    ctx.fillText(String(labels[i] || ''), x, y - 8);
-                    ctx.fillStyle = light ? '#5c6b84' : '#9eb4dc';
-                    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
-                    ctx.fillText(pctText, x, y + 8);
+                    ctx.font = nameFont;
+                    ctx.fillText(name, x, y - 8);
+                    ctx.fillStyle = light ? '#3d4d68' : '#c5d4ee';
+                    ctx.font = pctFont;
+                    ctx.fillText(pctText, x, y + 9);
                 });
                 ctx.restore();
             }
@@ -10411,10 +10433,10 @@
                         borderColor: 'transparent',
                         borderWidth: 0,
                         hoverBorderWidth: 0,
-                        borderRadius: ad.length > 1 ? 16 : 0,
+                        borderRadius: ad.length > 1 ? (ad.length <= 3 ? 20 : 10) : 0,
                         borderAlign: 'center',
-                        hoverOffset: 14,
-                        spacing: ad.length > 1 ? 5 : 0
+                        hoverOffset: 8,
+                        spacing: ad.length > 1 ? (ad.length <= 3 ? 5 : 3) : 0
                     }]
                 },
                 options: {
@@ -10422,7 +10444,7 @@
                     maintainAspectRatio: false,
                     cutout: 0,
                     rotation: -90,
-                    layout: { padding: 42 },
+                    layout: { padding: { top: 28, right: 52, bottom: 28, left: 52 } },
                     onClick: (evt, elements) => {
                         if (!elements.length || alUse[0] === t('chart.noItem')) {
                             resetAllocCenter();
