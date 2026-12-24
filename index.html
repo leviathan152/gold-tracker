@@ -1208,24 +1208,28 @@
         #stock-panel-sum .etf-dash-legend.hidden { display: none; }
         #stock-panel-sum .etf-dash-donut {
             position: relative;
-            width: 240px;
-            height: 240px;
-            margin: 8px auto;
+            width: min(100%, 360px);
+            height: 320px;
+            margin: 4px auto 0;
+            overflow: visible;
+        }
+        #stock-panel-sum .etf-dash-donut canvas {
+            width: 100% !important;
+            height: 100% !important;
         }
         #stock-panel-sum .etf-dash-center {
-            position: absolute;
-            inset: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             pointer-events: none;
             text-align: center;
-            padding: 0 42px;
+            margin: 2px 0 0;
+            padding: 0;
         }
         #stock-panel-sum .etf-dash-center span { color: #94a3b8; font-size: 11px; font-weight: 650; }
         #stock-panel-sum .etf-dash-center b { margin-top: 2px; font-size: 13px; }
-        #stock-panel-sum .etf-dash-center strong { font-size: 26px; letter-spacing: -0.03em; }
+        #stock-panel-sum .etf-dash-center strong { font-size: 22px; letter-spacing: -0.03em; line-height: 1.15; }
         #stock-panel-sum .etf-dash-legend {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1293,7 +1297,7 @@
             color: #0f172a;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
-        #stock-panel-sum .etf-dash-hold-wrap { min-height: 240px; }
+        #stock-panel-sum .etf-dash-hold-wrap { min-height: 360px; }
         #stock-panel-sum .etf-dash-hold-wrap.is-bar .etf-dash-donut {
             width: 100%;
             height: 280px;
@@ -6604,11 +6608,11 @@
                         </div>
                         <div class="etf-dash-donut">
                             <canvas id="etf-dash-sector-chart"></canvas>
-                            <div class="etf-dash-center">
-                                <span id="etf-dash-sector-label">最大產業</span>
-                                <b id="etf-dash-sector-name">—</b>
-                                <strong id="etf-dash-sector-pct">—</strong>
-                            </div>
+                        </div>
+                        <div class="etf-dash-center">
+                            <span id="etf-dash-sector-label">最大產業</span>
+                            <b id="etf-dash-sector-name">—</b>
+                            <strong id="etf-dash-sector-pct">—</strong>
                         </div>
                         <div id="etf-dash-sector-legend" class="etf-dash-legend"></div>
                     </article>
@@ -6619,18 +6623,18 @@
                                 <p>前六大核心持股與其餘成分股權重分佈</p>
                             </div>
                             <div class="etf-dash-modes">
-                                <button id="etf-dash-mode-doughnut" type="button" class="is-on">環圈圖</button>
+                                <button id="etf-dash-mode-doughnut" type="button" class="is-on">圓餅圖</button>
                                 <button id="etf-dash-mode-bar" type="button">長條圖</button>
                             </div>
                         </div>
                         <div id="etf-dash-hold-wrap" class="etf-dash-hold-wrap">
                             <div class="etf-dash-donut">
                                 <canvas id="etf-dash-hold-chart"></canvas>
-                                <div id="etf-dash-hold-center" class="etf-dash-center">
-                                    <span>前六大合計</span>
-                                    <strong id="etf-dash-hold-pct">—</strong>
-                                    <span>總權重</span>
-                                </div>
+                            </div>
+                            <div id="etf-dash-hold-center" class="etf-dash-center">
+                                <span>前六大合計</span>
+                                <strong id="etf-dash-hold-pct">—</strong>
+                                <span>總權重</span>
                             </div>
                         </div>
                         <div id="etf-dash-hold-legend" class="etf-dash-legend"></div>
@@ -15764,7 +15768,9 @@
         const K_TW_IND = 'WV20_TW_IND';
         const ETF_HOLD_TTL = 12 * 60 * 60 * 1000;
         const TW_IND_TTL = 7 * 24 * 60 * 60 * 1000;
-        const ETF_MORANDI = ['#8FA89B', '#7C90A0', '#C98A73', '#C8A97E', '#B99499', '#C7B9A5', '#9C98A8', '#6B7E74', '#A89A8E', '#A3B5B8'];
+        const ETF_MORANDI = ['#8eaf96', '#e4d0a0', '#c4b29a', '#9aafa3', '#d7c3a8', '#b7c9b8', '#c9a992', '#a8b7a4', '#d5cfc2', '#8fa39a'];
+        const ETF_SLICE_DIM = 'rgba(214, 222, 214, 0.92)';
+        const ETF_SLICE_REST = '#e7d3ae';
         let etfHoldMem = {};
         let twIndustryMem = null;
         let etfDashNav = null;
@@ -16250,6 +16256,88 @@
             select.value = etfDashSector;
             if (typeof syncCodePicker === 'function') syncCodePicker(select);
         }
+        const etfDashSliceLabelPlugin = {
+            id: 'etfDashSliceLabels',
+            afterDatasetsDraw(chart) {
+                const canvasId = chart.canvas && chart.canvas.id;
+                if (canvasId !== 'etf-dash-sector-chart' && canvasId !== 'etf-dash-hold-chart') return;
+                if (chart.config && chart.config.type === 'bar') return;
+                const meta = chart.getDatasetMeta(0);
+                const ds = chart.data.datasets && chart.data.datasets[0];
+                if (!meta || !ds || !meta.data) return;
+                const values = ds.data.map((n) => Number(n) || 0);
+                const total = values.reduce((sum, n) => sum + n, 0);
+                if (total <= 0) return;
+                const names = (chart.options.plugins && chart.options.plugins.etfDashSliceLabels && chart.options.plugins.etfDashSliceLabels.names) || chart.data.labels || [];
+                const colors = ds.backgroundColor || [];
+                const shown = values.filter((n) => n > 0).length;
+                const ctx = chart.ctx;
+                const nameFont = "750 12px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                const pctFont = "650 11px -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif";
+                ctx.save();
+                ctx.textBaseline = 'middle';
+                const placed = [];
+                meta.data.forEach((arc, i) => {
+                    if (!arc || arc.circumference < 0.16) return;
+                    if (colors[i] === ETF_SLICE_DIM) return;
+                    const pct = values[i];
+                    const share = values[i] / total * 100;
+                    if (share < (shown > 6 ? 7 : 5)) return;
+                    const ang = (arc.startAngle + arc.endAngle) / 2;
+                    const cos = Math.cos(ang);
+                    const sin = Math.sin(ang);
+                    const align = cos > 0.18 ? 'left' : (cos < -0.18 ? 'right' : 'center');
+                    let x = arc.x + cos * (arc.outerRadius + 16);
+                    let y = arc.y + sin * (arc.outerRadius + 16);
+                    if (align === 'left') x += 4;
+                    if (align === 'right') x -= 4;
+                    let name = String(names[i] || '');
+                    if (name.length > 6) name = name.slice(0, 6) + '…';
+                    const pctText = (typeof isPrivacyMode !== 'undefined' && isPrivacyMode) ? '****' : (pct.toFixed(1) + '%');
+                    ctx.font = nameFont;
+                    const nameW = ctx.measureText(name).width;
+                    ctx.font = pctFont;
+                    const pctW = ctx.measureText(pctText).width;
+                    const boxW = Math.max(nameW, pctW);
+                    const boxH = 28;
+                    if (align === 'left') x = Math.min(x, chart.width - boxW - 4);
+                    else if (align === 'right') x = Math.max(x, boxW + 4);
+                    else x = Math.min(Math.max(x, boxW / 2 + 4), chart.width - boxW / 2 - 4);
+                    y = Math.min(Math.max(y, boxH / 2 + 4), chart.height - boxH / 2 - 4);
+                    placed.forEach((prev) => {
+                        if (Math.abs(prev.y - y) < 26 && Math.abs(prev.x - x) < 68) {
+                            y += y >= prev.y ? 26 : -26;
+                            y = Math.min(Math.max(y, boxH / 2 + 4), chart.height - boxH / 2 - 4);
+                        }
+                    });
+                    placed.push({ x, y });
+                    ctx.textAlign = align;
+                    ctx.fillStyle = '#1c2433';
+                    ctx.font = nameFont;
+                    ctx.fillText(name, x, y - 7);
+                    ctx.fillStyle = '#3d4d68';
+                    ctx.font = pctFont;
+                    ctx.fillText(pctText, x, y + 8);
+                });
+                ctx.restore();
+            }
+        };
+        if (typeof Chart !== 'undefined' && !Chart.registry.plugins.get('etfDashSliceLabels')) Chart.register(etfDashSliceLabelPlugin);
+        function etfPieSliceStyle(weights) {
+            const vals = (weights || []).map((n) => Number(n) || 0);
+            const total = vals.reduce((sum, n) => sum + n, 0) || 1;
+            const pcts = vals.map((n) => n / total * 100);
+            const big = pcts.filter((p) => p >= 4).length;
+            return {
+                borderColor: 'transparent',
+                borderWidth: 0,
+                hoverBorderWidth: 0,
+                borderRadius: pcts.map((p) => p >= 8 ? (big <= 3 ? 16 : 12) : (p >= 4 ? 7 : 0)),
+                borderAlign: 'center',
+                hoverOffset: 8,
+                spacing: pcts.length <= 1 ? 0 : (pcts.some((p) => p < 3) ? 2 : (big <= 3 ? 5 : 3))
+            };
+        }
         function renderEtfDashSectorChart() {
             const canvas = document.getElementById('etf-dash-sector-chart');
             const industries = etfIndustryRows(etfDashPack);
@@ -16267,31 +16355,32 @@
             document.getElementById('etf-dash-sector-label').textContent = etfDashSector !== 'ALL' ? '已選取產業' : '最大產業';
             document.getElementById('etf-dash-sector-name').textContent = focus.name;
             document.getElementById('etf-dash-sector-pct').textContent = Number(focus.weight).toFixed(1) + '%';
+            const sectorStyle = etfPieSliceStyle(industries.map((s) => Number(s.weight) || 0));
             etfSectorChart = new Chart(canvas.getContext('2d'), {
-                type: 'doughnut',
+                type: 'pie',
                 data: {
                     labels: industries.map((s) => s.name),
-                    datasets: [{
+                    datasets: [Object.assign({
                         data: industries.map((s) => Number(s.weight) || 0),
                         backgroundColor: industries.map((s, i) => {
-                            if (etfDashSector !== 'ALL' && !sameEtfSector(etfDashSector, s.name)) return 'rgba(226, 232, 240, 0.85)';
+                            if (etfDashSector !== 'ALL' && !sameEtfSector(etfDashSector, s.name)) return ETF_SLICE_DIM;
                             return ETF_MORANDI[i % ETF_MORANDI.length];
-                        }),
-                        borderColor: '#ffffff',
-                        borderWidth: 2,
-                        hoverOffset: 8
-                    }]
+                        })
+                    }, sectorStyle)]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '74%',
+                    cutout: 0,
+                    rotation: -90,
+                    layout: { padding: { top: 28, right: 58, bottom: 28, left: 58 } },
                     onClick: (_evt, elements) => {
                         if (!elements.length) return;
                         toggleEtfDashSector(industries[elements[0].index].name);
                     },
                     plugins: {
                         legend: { display: false },
+                        etfDashSliceLabels: { names: industries.map((s) => s.name) },
                         tooltip: { callbacks: { label: (ctx) => ' 佔比 ' + Number(ctx.parsed).toFixed(1) + '%' } }
                     }
                 }
@@ -16323,30 +16412,31 @@
                 weight: row.weight,
                 color: ETF_MORANDI[i % ETF_MORANDI.length]
             }));
-            items.push({ label: '其餘成分股', shortLabel: '其餘成分股', weight: Math.max(0, Number((100 - topSum).toFixed(2))), color: '#E2E8F0' });
+            items.push({ label: '其餘成分股', shortLabel: '其餘成分股', weight: Math.max(0, Number((100 - topSum).toFixed(2))), color: ETF_SLICE_REST });
             document.getElementById('etf-dash-hold-pct').textContent = topSum.toFixed(1) + '%';
             if (etfDashChartMode === 'doughnut') {
                 wrap.classList.remove('is-bar');
                 center.classList.remove('hidden');
                 legend.classList.remove('hidden');
+                const holdStyle = etfPieSliceStyle(items.map((i) => i.weight));
                 etfHoldingsChart = new Chart(canvas.getContext('2d'), {
-                    type: 'doughnut',
+                    type: 'pie',
                     data: {
                         labels: items.map((i) => i.label),
-                        datasets: [{
+                        datasets: [Object.assign({
                             data: items.map((i) => i.weight),
-                            backgroundColor: items.map((i) => i.color),
-                            borderColor: '#ffffff',
-                            borderWidth: 2,
-                            hoverOffset: 8
-                        }]
+                            backgroundColor: items.map((i) => i.color)
+                        }, holdStyle)]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '74%',
+                        cutout: 0,
+                        rotation: -90,
+                        layout: { padding: { top: 28, right: 58, bottom: 28, left: 58 } },
                         plugins: {
                             legend: { display: false },
+                            etfDashSliceLabels: { names: items.map((i) => i.shortLabel) },
                             tooltip: { callbacks: { label: (ctx) => ' 權重 ' + Number(ctx.parsed).toFixed(2) + '%' } }
                         }
                     }
