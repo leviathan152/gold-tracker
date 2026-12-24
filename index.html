@@ -898,6 +898,7 @@
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
         }
         .trend-mini-head {
             display: flex;
@@ -987,43 +988,482 @@
             background: #ffffff;
             border-color: rgba(28, 36, 51, 0.06);
         }
-        .etf-hold-panel { max-height: min(78vh, 720px); overflow: auto; }
-        .etf-hold-meta { margin: 0 0 0.85rem; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
-        .etf-hold-block + .etf-hold-block { margin-top: 1rem; }
-        .etf-hold-block h3 { margin: 0 0 0.45rem; font-size: 0.78rem; font-weight: 800; }
-        .etf-ind-row, .etf-hold-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 4.4rem;
-            gap: 0.55rem;
-            align-items: center;
-            padding: 0.28rem 0;
-            font-size: 0.74rem;
+        #etf-hold-modal.etf-dash-modal {
+            align-items: stretch;
+            justify-content: center;
+            padding: 18px;
         }
-        .etf-hold-row { grid-template-columns: minmax(0, 1fr) 3.6rem; }
-        .etf-ind-name, .etf-hold-name { min-width: 0; }
-        .etf-hold-name b { font-weight: 750; }
-        .etf-hold-name span { color: var(--muted); margin-left: 0.35rem; font-variant-numeric: tabular-nums; }
-        .etf-ind-pct, .etf-hold-pct {
-            text-align: right;
+        #etf-hold-modal .etf-dash-shell {
+            width: min(1180px, 100%);
+            max-height: min(92vh, 920px);
+            margin: auto;
+            overflow: auto;
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+            font-size: 14px;
             font-variant-numeric: tabular-nums;
+        }
+        #etf-hold-modal .etf-dash-head {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid #e2e8f0;
+            backdrop-filter: blur(10px);
+        }
+        #etf-hold-modal .etf-dash-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        #etf-hold-modal .etf-dash-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: #4f46e5;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            flex: none;
+        }
+        #etf-hold-modal .etf-dash-brand h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+        }
+        #etf-hold-modal .etf-dash-brand p {
+            margin: 2px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-head-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        #etf-hold-modal .etf-dash-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+            max-width: min(52vw, 420px);
+        }
+        #etf-hold-modal .etf-dash-tab {
+            border: 0;
+            background: transparent;
+            color: #475569;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        #etf-hold-modal .etf-dash-tab.is-on {
+            background: #fff;
+            color: #4f46e5;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        #etf-hold-modal .etf-dash-close {
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #334155;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #etf-hold-modal .etf-dash-status,
+        #etf-hold-modal .etf-dash-main {
+            padding: 18px;
+        }
+        #etf-hold-modal .etf-dash-status {
+            color: #64748b;
+            min-height: 180px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+        }
+        #etf-hold-modal .etf-dash-main.hidden,
+        #etf-hold-modal .etf-dash-status.hidden,
+        #etf-hold-modal .etf-dash-tabs.hidden { display: none; }
+        #etf-hold-modal .etf-dash-hero {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+        #etf-hold-modal .etf-dash-hero-title {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        #etf-hold-modal .etf-dash-code {
+            background: #0f172a;
+            color: #fff;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        #etf-hold-modal .etf-dash-hero h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        #etf-hold-modal .etf-dash-market,
+        #etf-hold-modal .etf-dash-asof {
+            color: #64748b;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-market {
+            background: #e2e8f0;
+            color: #475569;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-weight: 650;
+        }
+        #etf-hold-modal .etf-dash-sub {
+            margin: 8px 0 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+            max-width: 46rem;
+        }
+        #etf-hold-modal .etf-dash-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        #etf-hold-modal .etf-dash-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        #etf-hold-modal .etf-dash-k {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 650;
+        }
+        #etf-hold-modal .etf-dash-v {
+            margin-top: 8px;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        #etf-hold-modal .etf-dash-v small {
+            margin-left: 4px;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 650;
+        }
+        #etf-hold-modal .etf-dash-kpi-foot {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-kpi-foot b { color: #334155; }
+        #etf-hold-modal .etf-dash-pill {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 12px;
             font-weight: 750;
         }
-        .etf-ind-bar {
-            grid-column: 1 / -1;
-            height: 0.28rem;
-            border-radius: 99px;
-            background: rgba(28, 36, 51, 0.08);
+        #etf-hold-modal .etf-dash-pill.is-up { background: #fff1f2; color: #e11d48; }
+        #etf-hold-modal .etf-dash-pill.is-down { background: #ecfdf5; color: #059669; }
+        #etf-hold-modal .etf-dash-pill.is-flat { background: #f1f5f9; color: #475569; }
+        #etf-hold-modal .etf-dash-bar {
+            height: 6px;
+            border-radius: 999px;
+            background: #f1f5f9;
             overflow: hidden;
+            margin-top: 10px;
         }
-        .etf-ind-bar i {
+        #etf-hold-modal .etf-dash-bar i {
             display: block;
             height: 100%;
+            background: #4f46e5;
             border-radius: inherit;
-            background: #6f9a7d;
         }
-        .etf-hold-chart {
-            height: 188px;
-            margin: 0.15rem 0 0.75rem;
+        #etf-hold-modal .etf-dash-hint {
+            margin: 6px 0 0;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+        #etf-hold-modal .etf-dash-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        #etf-hold-modal .etf-dash-card-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        #etf-hold-modal .etf-dash-card-head h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+        #etf-hold-modal .etf-dash-card-head p {
+            margin: 3px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-filter-pill,
+        #etf-hold-modal .etf-dash-reset {
+            border: 1px solid #c7d2fe;
+            background: #eef2ff;
+            color: #4338ca;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #etf-hold-modal .etf-dash-reset {
+            border-color: #fecdd3;
+            background: #fff1f2;
+            color: #e11d48;
+        }
+        #etf-hold-modal .etf-dash-filter-pill.hidden,
+        #etf-hold-modal .etf-dash-reset.hidden,
+        #etf-hold-modal .etf-dash-clear.hidden,
+        #etf-hold-modal .etf-dash-empty.hidden,
+        #etf-hold-modal .etf-dash-center.hidden,
+        #etf-hold-modal .etf-dash-legend.hidden { display: none; }
+        #etf-hold-modal .etf-dash-donut {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 8px auto;
+        }
+        #etf-hold-modal .etf-dash-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            text-align: center;
+            padding: 0 42px;
+        }
+        #etf-hold-modal .etf-dash-center span { color: #94a3b8; font-size: 11px; font-weight: 650; }
+        #etf-hold-modal .etf-dash-center b { margin-top: 2px; font-size: 13px; }
+        #etf-hold-modal .etf-dash-center strong { font-size: 26px; letter-spacing: -0.03em; }
+        #etf-hold-modal .etf-dash-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+        #etf-hold-modal .etf-dash-legend button,
+        #etf-hold-modal .etf-dash-legend div {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            border: 1px solid transparent;
+            background: transparent;
+            border-radius: 12px;
+            padding: 7px 10px;
+            text-align: left;
+            cursor: pointer;
+        }
+        #etf-hold-modal .etf-dash-legend button.is-on {
+            border-color: #c7d2fe;
+            background: #eef2ff;
+        }
+        #etf-hold-modal .etf-dash-legend i {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            flex: none;
+        }
+        #etf-hold-modal .etf-dash-legend span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #334155;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-legend em {
+            font-style: normal;
+            font-weight: 750;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-modes {
+            display: inline-flex;
+            padding: 2px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+        }
+        #etf-hold-modal .etf-dash-modes button {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #etf-hold-modal .etf-dash-modes button.is-on {
+            background: #fff;
+            color: #0f172a;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        #etf-hold-modal .etf-dash-hold-wrap { min-height: 240px; }
+        #etf-hold-modal .etf-dash-hold-wrap.is-bar .etf-dash-donut {
+            width: 100%;
+            height: 280px;
+        }
+        #etf-hold-modal .etf-dash-table-card { padding: 0; overflow: hidden; }
+        #etf-hold-modal .etf-dash-table-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+        #etf-hold-modal .etf-dash-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        #etf-hold-modal .etf-dash-search {
+            position: relative;
+        }
+        #etf-hold-modal .etf-dash-search input,
+        #etf-hold-modal .etf-dash-tools select {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #0f172a;
+        }
+        #etf-hold-modal .etf-dash-search input { width: 210px; padding-right: 28px; }
+        #etf-hold-modal .etf-dash-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        #etf-hold-modal .etf-dash-count {
+            display: inline-flex;
+            margin-left: 8px;
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        #etf-hold-modal .etf-dash-table-wrap { overflow: auto; }
+        #etf-hold-modal table.etf-dash-table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+        #etf-hold-modal .etf-dash-table th,
+        #etf-hold-modal .etf-dash-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+        }
+        #etf-hold-modal .etf-dash-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            text-align: left;
+        }
+        #etf-hold-modal .etf-dash-table th.is-num,
+        #etf-hold-modal .etf-dash-table td.is-num { text-align: right; }
+        #etf-hold-modal .etf-dash-table th[data-sort] { cursor: pointer; }
+        #etf-hold-modal .etf-dash-table tbody tr:hover { background: #f8fafc; }
+        #etf-hold-modal .etf-dash-name { display: flex; flex-direction: column; }
+        #etf-hold-modal .etf-dash-name b { font-weight: 750; }
+        #etf-hold-modal .etf-dash-name span { color: #94a3b8; font-size: 12px; }
+        #etf-hold-modal .etf-dash-sector {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 12px;
+        }
+        #etf-hold-modal .etf-dash-sector i {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+        }
+        #etf-hold-modal .etf-dash-weight {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+        #etf-hold-modal .etf-dash-weight .etf-dash-bar { width: 96px; margin: 0; }
+        #etf-hold-modal .etf-dash-empty {
+            padding: 42px 16px;
+            text-align: center;
+            color: #64748b;
+        }
+        #etf-hold-modal .etf-dash-foot {
+            padding: 8px 0 4px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        @media (max-width: 900px) {
+            #etf-hold-modal .etf-dash-kpis,
+            #etf-hold-modal .etf-dash-charts,
+            #etf-hold-modal .etf-dash-legend { grid-template-columns: 1fr; }
+            #etf-hold-modal .etf-dash-hero { flex-direction: column; align-items: flex-start; }
         }
         .chart-tip {
             position: absolute;
@@ -6913,14 +7353,139 @@
             </div>
         </div>
     </div>
-    <div id="etf-hold-modal" class="fixed inset-0 z-[105] hidden flex-col items-center justify-center overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="etf-hold-title" onclick="if(event.target===this)closeEtfHoldModal()">
-        <div class="card etf-hold-panel max-w-lg w-full p-6 mx-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex items-start justify-between gap-3 mb-2">
-                <h2 id="etf-hold-title" class="stat-label c-stock">成分股</h2>
-                <button type="button" class="stat-close" onclick="closeEtfHoldModal()">關閉</button>
-            </div>
-            <p id="etf-hold-meta" class="etf-hold-meta"></p>
-            <div id="etf-hold-body"></div>
+    <div id="etf-hold-modal" class="etf-dash-modal fixed inset-0 z-[105] hidden flex-col overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="etf-hold-title" onclick="if(event.target===this)closeEtfHoldModal()">
+        <div class="etf-dash-shell" onclick="event.stopPropagation()">
+            <header class="etf-dash-head">
+                <div class="etf-dash-brand">
+                    <div class="etf-dash-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 3v9h9"/></svg>
+                    </div>
+                    <div>
+                        <h2 id="etf-hold-title">ETF 儀表板</h2>
+                        <p>成分股權重與產業配置</p>
+                    </div>
+                </div>
+                <div class="etf-dash-head-right">
+                    <div id="etf-dash-tabs" class="etf-dash-tabs hidden" role="tablist" aria-label="選擇 ETF"></div>
+                    <button type="button" class="etf-dash-close" onclick="closeEtfHoldModal()">關閉</button>
+                </div>
+            </header>
+            <div id="etf-dash-status" class="etf-dash-status">正在讀取成分股…</div>
+            <main id="etf-dash-main" class="etf-dash-main hidden">
+                <section class="etf-dash-hero">
+                    <div>
+                        <div class="etf-dash-hero-title">
+                            <span id="etf-dash-code" class="etf-dash-code">0050</span>
+                            <h3 id="etf-dash-name">ETF</h3>
+                            <span id="etf-dash-market" class="etf-dash-market">台股 ETF</span>
+                        </div>
+                        <p id="etf-dash-sub" class="etf-dash-sub"></p>
+                    </div>
+                    <div id="etf-dash-asof" class="etf-dash-asof"></div>
+                </section>
+                <section class="etf-dash-kpis">
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">最新參考價</div>
+                        <div class="etf-dash-v"><span id="etf-dash-price">—</span><small>TWD</small></div>
+                        <div class="etf-dash-kpi-foot">
+                            <span id="etf-dash-change" class="etf-dash-pill is-flat">—</span>
+                            <span>單日漲跌</span>
+                        </div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">資產規模 (AUM)</div>
+                        <div class="etf-dash-v" id="etf-dash-aum">—</div>
+                        <div class="etf-dash-kpi-foot"><span>總管理費用率</span><b id="etf-dash-expense">—</b></div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">成分股總檔數</div>
+                        <div class="etf-dash-v"><span id="etf-dash-count">—</span><small>檔</small></div>
+                        <div class="etf-dash-kpi-foot"><span>涵蓋產業類別</span><b id="etf-dash-sectors">—</b></div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-k">前十大集中度</div>
+                        <div class="etf-dash-v" id="etf-dash-top10">—</div>
+                        <div class="etf-dash-bar"><i id="etf-dash-top10-bar" style="width:0%"></i></div>
+                        <p id="etf-dash-top10-hint" class="etf-dash-hint"></p>
+                    </article>
+                </section>
+                <section class="etf-dash-charts">
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-card-head">
+                            <div>
+                                <h3>產業類別配置</h3>
+                                <p>點擊圓餅切片或下方圖例可連動篩選表格</p>
+                            </div>
+                            <button id="etf-dash-sector-pill" type="button" class="etf-dash-filter-pill hidden"></button>
+                        </div>
+                        <div class="etf-dash-donut">
+                            <canvas id="etf-dash-sector-chart"></canvas>
+                            <div class="etf-dash-center">
+                                <span id="etf-dash-sector-label">最大產業</span>
+                                <b id="etf-dash-sector-name">—</b>
+                                <strong id="etf-dash-sector-pct">—</strong>
+                            </div>
+                        </div>
+                        <div id="etf-dash-sector-legend" class="etf-dash-legend"></div>
+                    </article>
+                    <article class="etf-dash-card">
+                        <div class="etf-dash-card-head">
+                            <div>
+                                <h3>前十大成分股佔比</h3>
+                                <p>前六大核心持股與其餘成分股權重分佈</p>
+                            </div>
+                            <div class="etf-dash-modes">
+                                <button id="etf-dash-mode-doughnut" type="button" class="is-on">環圈圖</button>
+                                <button id="etf-dash-mode-bar" type="button">長條圖</button>
+                            </div>
+                        </div>
+                        <div id="etf-dash-hold-wrap" class="etf-dash-hold-wrap">
+                            <div class="etf-dash-donut">
+                                <canvas id="etf-dash-hold-chart"></canvas>
+                                <div id="etf-dash-hold-center" class="etf-dash-center">
+                                    <span>前六大合計</span>
+                                    <strong id="etf-dash-hold-pct">—</strong>
+                                    <span>總權重</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="etf-dash-hold-legend" class="etf-dash-legend"></div>
+                    </article>
+                </section>
+                <section class="etf-dash-card etf-dash-table-card">
+                    <div class="etf-dash-table-head">
+                        <div>
+                            <h3>成分股明細表<span id="etf-dash-table-count" class="etf-dash-count">共 0 筆</span></h3>
+                            <p class="etf-dash-sub">點擊「持股權重」、「參考股價」或「單日漲跌幅」欄位標題可切換排序</p>
+                        </div>
+                        <div class="etf-dash-tools">
+                            <div class="etf-dash-search">
+                                <input id="etf-dash-search" type="text" placeholder="搜尋代號或名稱...">
+                                <button id="etf-dash-clear" type="button" class="etf-dash-clear hidden" aria-label="清除搜尋">×</button>
+                            </div>
+                            <select id="etf-dash-sector-select"><option value="ALL">所有產業類別</option></select>
+                            <button id="etf-dash-reset" type="button" class="etf-dash-reset hidden">重設篩選</button>
+                        </div>
+                    </div>
+                    <div class="etf-dash-table-wrap">
+                        <table class="etf-dash-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:48px;text-align:center">#</th>
+                                    <th>代號 / 名稱</th>
+                                    <th>產業類別</th>
+                                    <th class="is-num" data-sort="weight">持股權重</th>
+                                    <th class="is-num" data-sort="price">參考股價</th>
+                                    <th class="is-num" data-sort="change">單日漲跌幅</th>
+                                </tr>
+                            </thead>
+                            <tbody id="etf-dash-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div id="etf-dash-empty" class="etf-dash-empty hidden">找不到符合條件的成分股</div>
+                </section>
+                <p class="etf-dash-foot">持股與產業來自公開資料，報價為最近成交參考。</p>
+            </main>
         </div>
     </div>
     <div id="undo-toast" class="undo-toast hidden" role="status">
@@ -15257,18 +15822,35 @@
             if (note) note.hidden = !isPrivacyMode;
         }
         const K_ETF_HOLD = 'WV20_ETF_HOLD';
+        const K_TW_IND = 'WV20_TW_IND';
         const ETF_HOLD_TTL = 12 * 60 * 60 * 1000;
+        const TW_IND_TTL = 7 * 24 * 60 * 60 * 1000;
+        const ETF_MORANDI = ['#8FA89B', '#7C90A0', '#C98A73', '#C8A97E', '#B99499', '#C7B9A5', '#9C98A8', '#6B7E74', '#A89A8E', '#A3B5B8'];
         let etfHoldMem = {};
+        let twIndustryMem = null;
+        let etfDashSeq = 0;
+        let etfDashBound = false;
+        let etfDashCode = '';
+        let etfDashPack = null;
+        let etfDashSector = 'ALL';
+        let etfDashQuery = '';
+        let etfDashSort = { key: 'weight', dir: 'desc' };
+        let etfDashChartMode = 'doughnut';
+        let etfSectorChart = null;
+        let etfHoldingsChart = null;
         function looksLikeTwEtf(code) {
             return /^00[0-9]{2,4}[A-Z]?$/.test(stripTwStockCode(code));
         }
-        let etfHoldChart = null;
         function destroyEtfHoldChart() {
-            if (!etfHoldChart) return;
-            try { etfHoldChart.destroy(); } catch (e) {}
-            etfHoldChart = null;
+            [etfSectorChart, etfHoldingsChart].forEach((chart) => {
+                if (!chart) return;
+                try { chart.destroy(); } catch (e) {}
+            });
+            etfSectorChart = null;
+            etfHoldingsChart = null;
         }
         function closeEtfHoldModal() {
+            etfDashSeq += 1;
             destroyEtfHoldChart();
             const el = document.getElementById('etf-hold-modal');
             if (!el) return;
@@ -15276,19 +15858,23 @@
             el.classList.remove('flex');
         }
         function openEtfHoldModal() {
+            bindEtfDashEvents();
             const el = document.getElementById('etf-hold-modal');
             if (!el) return;
             el.classList.remove('hidden');
             el.classList.add('flex');
         }
-        function setEtfHoldView(title, meta, body) {
+        function setEtfDashStatus(text) {
             destroyEtfHoldChart();
-            const tEl = document.getElementById('etf-hold-title');
-            const mEl = document.getElementById('etf-hold-meta');
-            const bEl = document.getElementById('etf-hold-body');
-            if (tEl) tEl.textContent = title;
-            if (mEl) mEl.textContent = meta || '';
-            if (bEl) bEl.innerHTML = body || '';
+            const status = document.getElementById('etf-dash-status');
+            const main = document.getElementById('etf-dash-main');
+            const tabs = document.getElementById('etf-dash-tabs');
+            if (status) {
+                status.textContent = text || '';
+                status.classList.toggle('hidden', !text);
+            }
+            if (main) main.classList.add('hidden');
+            if (tabs && text) tabs.classList.add('hidden');
         }
         function withTimeout(promise, ms) {
             return new Promise((resolve, reject) => {
@@ -15313,16 +15899,21 @@
             const s = String(text || '');
             return s.indexOf('datalist') >= 0 && s.indexOf('資料日期') >= 0;
         }
-        async function fetchPublicText(url) {
+        function looksLikeMoneyDjHtml(text) {
+            const s = String(text || '');
+            return s.length > 800 && (s.indexOf('MoneyDJ') >= 0 || s.indexOf('ETF規模') >= 0 || s.indexOf('ETF名稱') >= 0);
+        }
+        async function fetchPublicHtml(url, isOk) {
+            const ok = typeof isOk === 'function' ? isOk : looksLikeHoldingsHtml;
             if (window.macShell && typeof window.macShell.fetchText === 'function') {
                 try {
                     const text = await withTimeout(window.macShell.fetchText(url), 12000);
-                    if (looksLikeHoldingsHtml(text)) return text;
+                    if (ok(text)) return text;
                 } catch (e) {}
             }
             try {
                 const text = await fetchTextOnce(url, 4000);
-                if (looksLikeHoldingsHtml(text)) return text;
+                if (ok(text)) return text;
             } catch (e) {}
             const proxies = [
                 async () => fetchTextOnce('https://r.jina.ai/' + url, 15000, { 'X-Return-Format': 'html' }),
@@ -15338,14 +15929,24 @@
             for (const run of proxies) {
                 try {
                     const text = await run();
-                    if (looksLikeHoldingsHtml(text)) return text;
+                    if (ok(text)) return text;
                 } catch (e) { lastErr = e; }
             }
             throw lastErr || new Error('proxy failed');
         }
+        async function fetchPublicText(url) {
+            return fetchPublicHtml(url, looksLikeHoldingsHtml);
+        }
         function parseMoneyDjDate(html) {
             const m = String(html || '').match(/資料日期：\s*([0-9]{4}\/[0-9]{1,2}\/[0-9]{1,2})/);
             return m ? m[1] : '';
+        }
+        function sliceMoneyDjSection(html, startLabel, endLabel) {
+            const s = String(html || '');
+            const i = s.indexOf(startLabel);
+            if (i < 0) return s;
+            const j = endLabel ? s.indexOf(endLabel, i + startLabel.length) : -1;
+            return j > i ? s.slice(i, j) : s.slice(i);
         }
         function parseMoneyDjHoldings(html) {
             const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
@@ -15369,7 +15970,8 @@
             return { date: parseMoneyDjDate(html), rows };
         }
         function parseMoneyDjIndustries(html) {
-            const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+            const section = sliceMoneyDjSection(html, '持股分佈(依產業)', '持股明細');
+            const doc = new DOMParser().parseFromString(section, 'text/html');
             const rows = [];
             doc.querySelectorAll('table.datalist tbody tr').forEach((tr) => {
                 const nameCell = tr.querySelector('td.col02');
@@ -15381,7 +15983,35 @@
                 rows.push({ name, weight });
             });
             rows.sort((a, b) => b.weight - a.weight);
-            return { date: parseMoneyDjDate(html), rows };
+            return { date: parseMoneyDjDate(section), rows };
+        }
+        function moneyDjFieldMap(html) {
+            const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+            const map = {};
+            doc.querySelectorAll('th').forEach((th) => {
+                const key = (th.textContent || '').replace(/\s+/g, ' ').trim();
+                const td = th.nextElementSibling;
+                if (!key || !td || String(td.tagName || '').toUpperCase() !== 'TD' || map[key]) return;
+                map[key] = (td.textContent || '').replace(/\s+/g, ' ').trim();
+            });
+            return map;
+        }
+        function firstNumber(text) {
+            const m = String(text || '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+            return m ? Number(m[0]) : NaN;
+        }
+        function parseMoneyDjBasic(html) {
+            const map = moneyDjFieldMap(html);
+            const aumHit = String(map['ETF規模'] || '').replace(/,/g, '').match(/([0-9]+(?:\.[0-9]+)?)\s*\(百萬/);
+            return {
+                name: map['ETF名稱'] || '',
+                aumMillion: aumHit ? Number(aumHit[1]) : NaN,
+                expense: firstNumber(map['總管理費用(%)'] || map['總管理費用']),
+                holdingsCount: firstNumber(map['成分股數']),
+                price: firstNumber(map['ETF市價']),
+                subtitle: map['投資策略'] || map['追蹤指數'] || '',
+                indexName: map['追蹤指數'] || ''
+            };
         }
         function isEtfStockHolding(row) {
             const name = String(row && row.name || '');
@@ -15403,54 +16033,33 @@
         function etfIndustryRows(pack) {
             return ((pack && pack.industries) || []).filter((r) => !/期貨|現金|債券/.test(String(r && r.name || '')));
         }
-        function renderEtfHoldBody(pack) {
-            const industries = etfIndustryRows(pack);
-            const holdings = etfStockHoldings(pack && pack.holdings);
-            const maxInd = industries.reduce((m, r) => Math.max(m, Number(r.weight) || 0), 0) || 1;
-            const chartHtml = industries.length ? '<div class="etf-hold-chart"><canvas id="etf-hold-chart" aria-label="產業類別圓餅圖"></canvas></div>' : '';
-            const indHtml = industries.length
-                ? industries.map((r) => {
-                    const w = Math.max(0, Math.min(100, (Number(r.weight) || 0) / maxInd * 100));
-                    return '<div class="etf-ind-row"><span class="etf-ind-name">' + escapeHtml(r.name) + '</span><span class="etf-ind-pct">' + etfPctText(r.weight) + '</span><div class="etf-ind-bar"><i style="width:' + w.toFixed(1) + '%"></i></div></div>';
-                }).join('')
-                : '<p class="etf-hold-meta">目前沒有產業占比。</p>';
-            const holdHtml = holdings.length
-                ? holdings.map((r) => '<div class="etf-hold-row"><span class="etf-hold-name"><b>' + escapeHtml(r.name) + '</b>' + (r.code ? '<span>' + escapeHtml(r.code) + '</span>' : '') + '</span><span class="etf-hold-pct">' + etfPctText(r.weight) + '</span></div>').join('')
-                : '<p class="etf-hold-meta">目前沒有成分股明細。</p>';
-            const holdTitle = holdings.length ? ('成分股 · ' + holdings.length + ' 檔') : '成分股';
-            return '<section class="etf-hold-block"><h3>產業類別</h3>' + chartHtml + indHtml + '</section>' +
-                '<section class="etf-hold-block"><h3>' + holdTitle + '</h3>' + holdHtml + '</section>';
+        function formatEtfAum(million) {
+            const n = Number(million);
+            if (!(n > 0)) return '—';
+            const yi = n / 100;
+            if (yi >= 10000) return (yi / 10000).toFixed(2) + ' 兆';
+            return Math.round(yi).toLocaleString('zh-TW') + ' 億';
         }
-        function paintEtfHoldChart(pack) {
-            const canvas = document.getElementById('etf-hold-chart');
-            const industries = etfIndustryRows(pack);
-            if (!canvas || !industries.length || typeof Chart === 'undefined') return;
-            const colors = ['#6f9a7d', '#8fb59a', '#5f8f86', '#a3c4a0', '#4f7d68', '#b7c9a8', '#7aa88a', '#9bb89a', '#c4b48a'];
-            destroyEtfHoldChart();
-            etfHoldChart = new Chart(canvas.getContext('2d'), {
-                type: 'pie',
-                data: {
-                    labels: industries.map((r) => r.name),
-                    datasets: [{
-                        data: industries.map((r) => Number(r.weight) || 0),
-                        backgroundColor: industries.map((_, i) => colors[i % colors.length]),
-                        borderWidth: 0,
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => ' ' + ctx.label + ' ' + etfPctText(ctx.raw)
-                            }
-                        }
-                    }
-                }
-            });
+        function etfChangeClass(pct) {
+            if (pct > 0) return 'is-up';
+            if (pct < 0) return 'is-down';
+            return 'is-flat';
+        }
+        function etfChangeText(pct) {
+            const v = Number(pct);
+            if (!isFinite(v)) return '—';
+            return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+        }
+        function sameEtfSector(a, b) {
+            const left = String(a || '');
+            const right = String(b || '');
+            if (!left || !right) return false;
+            return left === right || left.replace(/業$/, '') === right.replace(/業$/, '');
+        }
+        function etfSectorColor(pack, name) {
+            const rows = etfIndustryRows(pack);
+            const idx = rows.findIndex((r) => sameEtfSector(r.name, name));
+            return ETF_MORANDI[(idx >= 0 ? idx : rows.length) % ETF_MORANDI.length];
         }
         function readEtfHoldCache(code) {
             if (etfHoldMem[code] && Date.now() - etfHoldMem[code].at < ETF_HOLD_TTL) return etfHoldMem[code];
@@ -15472,9 +16081,91 @@
                 localStorage.setItem(K_ETF_HOLD, JSON.stringify(all));
             } catch (e) {}
         }
+        async function loadTwIndustryMap() {
+            if (twIndustryMem) return twIndustryMem;
+            try {
+                const cached = JSON.parse(localStorage.getItem(K_TW_IND) || 'null');
+                if (cached && cached.map && Date.now() - Number(cached.at) < TW_IND_TTL) {
+                    twIndustryMem = cached.map;
+                    return twIndustryMem;
+                }
+            } catch (e) {}
+            const generic = { '電子工業': 1, '化學工業': 1, '化學生技醫療': 1 };
+            try {
+                const res = await fetch('https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo');
+                const data = await res.json();
+                const map = {};
+                (data && Array.isArray(data.data) ? data.data : []).forEach((row) => {
+                    const id = String(row && row.stock_id || '');
+                    const cat = String(row && row.industry_category || '');
+                    if (!id || !cat || cat === 'ETF') return;
+                    const prev = map[id];
+                    if (!prev || (generic[prev] && !generic[cat])) map[id] = cat;
+                });
+                twIndustryMem = map;
+                try { localStorage.setItem(K_TW_IND, JSON.stringify({ at: Date.now(), map })); } catch (e) {}
+                return map;
+            } catch (e) {
+                return twIndustryMem || {};
+            }
+        }
+        function parseCsvLine(line) {
+            const out = [];
+            let cur = '';
+            let quoted = false;
+            const s = String(line || '');
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (ch === '"') quoted = !quoted;
+                else if (ch === ',' && !quoted) {
+                    out.push(cur);
+                    cur = '';
+                } else cur += ch;
+            }
+            out.push(cur);
+            return out.map((v) => String(v || '').trim());
+        }
+        function parseTwDayCsv(text) {
+            const out = {};
+            String(text || '').split(/\r?\n/).forEach((line) => {
+                const cols = parseCsvLine(line);
+                const code = stripTwStockCode(cols[1] || '');
+                const price = Number(String(cols[8] || '').replace(/,/g, ''));
+                const change = Number(String(cols[9] || '').replace(/,/g, '').replace(/^\+/, ''));
+                if (!/^[0-9]{4,6}[A-Z0-9]?$/.test(code) || !(price > 0)) return;
+                const prev = isFinite(change) ? price - change : NaN;
+                out[code] = {
+                    code,
+                    name: cols[2] || '',
+                    price,
+                    changePct: prev > 0 && isFinite(change) ? (change / prev) * 100 : null
+                };
+            });
+            return out;
+        }
+        async function fetchTwQuoteBatch(codes) {
+            const list = Array.from(new Set((codes || []).map(stripTwStockCode).filter((c) => /^[0-9]{4,6}[A-Z0-9]?$/.test(c))));
+            if (!list.length) return {};
+            const found = {};
+            if (window.macShell && typeof window.macShell.quoteBatch === 'function') {
+                try {
+                    const got = await withTimeout(window.macShell.quoteBatch(list), 8000);
+                    if (got && typeof got === 'object') Object.assign(found, got);
+                } catch (e) {}
+            }
+            const missing = () => list.filter((c) => !found[c] || !(Number(found[c].price) > 0));
+            if (missing().length) {
+                try {
+                    const csv = await fetchTextOnce('https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY_ALL?response=json', 8000);
+                    const day = parseTwDayCsv(csv);
+                    missing().forEach((c) => { if (day[c]) found[c] = day[c]; });
+                } catch (e) {}
+            }
+            return found;
+        }
         async function loadEtfHoldings(code) {
             const cached = readEtfHoldCache(code);
-            if (cached && etfStockHoldings(cached.holdings).length) return cached;
+            if (cached && etfStockHoldings(cached.holdings).length && cached.info) return cached;
             const id = encodeURIComponent(code.toLowerCase() + '.tw');
             const holdHtml = await fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007b.xdjhtm?etfid=' + id);
             const hold = parseMoneyDjHoldings(holdHtml);
@@ -15483,15 +16174,414 @@
                 const indHtml = await fetchPublicText('https://www.moneydj.com/ETF/X/Basic/Basic0007.xdjhtm?etfid=' + id);
                 industry = parseMoneyDjIndustries(indHtml);
             } catch (e) {}
+            let info = {};
+            try {
+                const basicHtml = await fetchPublicHtml('https://www.moneydj.com/ETF/X/Basic/Basic0004.xdjhtm?etfid=' + id, looksLikeMoneyDjHtml);
+                info = parseMoneyDjBasic(basicHtml);
+            } catch (e) {}
             const pack = {
                 at: Date.now(),
                 holdDate: hold.date,
                 industryDate: industry.date,
                 holdings: etfStockHoldings(hold.rows),
-                industries: industry.rows
+                industries: industry.rows,
+                info
             };
             if (pack.holdings.length) writeEtfHoldCache(code, pack);
             return pack;
+        }
+        function heldTwEtfCodes() {
+            return getHoldingSharesByCode()
+                .map((h) => stripTwStockCode(h.code))
+                .filter(looksLikeTwEtf);
+        }
+        function renderEtfDashTabs(active) {
+            const tabs = document.getElementById('etf-dash-tabs');
+            if (!tabs) return;
+            const codes = heldTwEtfCodes();
+            if (active && codes.indexOf(active) < 0) codes.unshift(active);
+            if (codes.length < 2) {
+                tabs.classList.add('hidden');
+                tabs.innerHTML = '';
+                return;
+            }
+            tabs.classList.remove('hidden');
+            tabs.innerHTML = codes.map((code) => '<button type="button" class="etf-dash-tab' + (code === active ? ' is-on' : '') + '" data-etf="' + escapeHtml(code) + '" role="tab">' + escapeHtml(code) + '</button>').join('');
+        }
+        function currentEtfHoldings() {
+            return etfStockHoldings(etfDashPack && etfDashPack.holdings).map((row) => {
+                const quote = etfDashPack.quotes && etfDashPack.quotes[row.code];
+                return {
+                    code: row.code,
+                    name: row.name,
+                    weight: Number(row.weight) || 0,
+                    sector: row.sector || '其他',
+                    price: quote && quote.price > 0 ? Number(quote.price) : NaN,
+                    change: quote && isFinite(Number(quote.changePct)) ? Number(quote.changePct) : NaN
+                };
+            });
+        }
+        function renderEtfDashHeader() {
+            const pack = etfDashPack || {};
+            const info = pack.info || {};
+            const quote = pack.quotes && pack.quotes[etfDashCode];
+            const holdings = currentEtfHoldings();
+            const industries = etfIndustryRows(pack);
+            const price = quote && quote.price > 0 ? quote.price : (Number(marketPrices[etfDashCode]) > 0 ? Number(marketPrices[etfDashCode]) : info.price);
+            const change = quote && isFinite(Number(quote.changePct)) ? Number(quote.changePct) : NaN;
+            document.getElementById('etf-dash-code').textContent = etfDashCode;
+            document.getElementById('etf-dash-name').textContent = info.name || (quote && quote.name) || etfDashCode;
+            document.getElementById('etf-dash-market').textContent = '台股 ETF';
+            document.getElementById('etf-dash-sub').textContent = info.indexName ? ('追蹤' + info.indexName + '。') : (info.subtitle || '成分股權重與產業配置');
+            const bits = [];
+            if (pack.holdDate) bits.push('持股 ' + pack.holdDate);
+            if (pack.industryDate) bits.push('產業 ' + pack.industryDate);
+            document.getElementById('etf-dash-asof').textContent = bits.join(' · ');
+            document.getElementById('etf-dash-price').textContent = isFinite(price) && price > 0 ? Number(price).toFixed(2) : '—';
+            const pill = document.getElementById('etf-dash-change');
+            pill.className = 'etf-dash-pill ' + etfChangeClass(change);
+            pill.textContent = etfChangeText(change);
+            document.getElementById('etf-dash-aum').textContent = formatEtfAum(info.aumMillion);
+            document.getElementById('etf-dash-expense').textContent = isFinite(info.expense) ? (Number(info.expense).toFixed(2) + '%') : '—';
+            document.getElementById('etf-dash-count').textContent = holdings.length || (isFinite(info.holdingsCount) ? String(info.holdingsCount) : '—');
+            document.getElementById('etf-dash-sectors').textContent = industries.length ? (industries.length + ' 大類') : '—';
+            const top10 = holdings.slice(0, 10).reduce((sum, row) => sum + row.weight, 0);
+            document.getElementById('etf-dash-top10').textContent = holdings.length ? (top10.toFixed(1) + '%') : '—';
+            document.getElementById('etf-dash-top10-bar').style.width = Math.min(top10, 100) + '%';
+            document.getElementById('etf-dash-top10-hint').textContent = top10 >= 60 ? '高度集中於龍頭權值股' : (top10 >= 35 ? '中度集中，兼具分散效果' : '均勻分散於各產業成分股');
+            const select = document.getElementById('etf-dash-sector-select');
+            select.innerHTML = '<option value="ALL">所有產業類別</option>' + industries.map((s) => '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + ' (' + Number(s.weight).toFixed(1) + '%)</option>').join('');
+            select.value = etfDashSector;
+            if (typeof syncCodePicker === 'function') syncCodePicker(select);
+        }
+        function renderEtfDashSectorChart() {
+            const canvas = document.getElementById('etf-dash-sector-chart');
+            const industries = etfIndustryRows(etfDashPack);
+            const legend = document.getElementById('etf-dash-sector-legend');
+            const pill = document.getElementById('etf-dash-sector-pill');
+            if (!canvas || typeof Chart === 'undefined') return;
+            if (etfSectorChart) { try { etfSectorChart.destroy(); } catch (e) {} etfSectorChart = null; }
+            if (!industries.length) {
+                legend.innerHTML = '<div>目前沒有產業占比。</div>';
+                return;
+            }
+            const focus = etfDashSector !== 'ALL'
+                ? (industries.find((s) => sameEtfSector(s.name, etfDashSector)) || industries[0])
+                : industries.slice().sort((a, b) => b.weight - a.weight)[0];
+            document.getElementById('etf-dash-sector-label').textContent = etfDashSector !== 'ALL' ? '已選取產業' : '最大產業';
+            document.getElementById('etf-dash-sector-name').textContent = focus.name;
+            document.getElementById('etf-dash-sector-pct').textContent = Number(focus.weight).toFixed(1) + '%';
+            etfSectorChart = new Chart(canvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: industries.map((s) => s.name),
+                    datasets: [{
+                        data: industries.map((s) => Number(s.weight) || 0),
+                        backgroundColor: industries.map((s, i) => {
+                            if (etfDashSector !== 'ALL' && !sameEtfSector(etfDashSector, s.name)) return 'rgba(226, 232, 240, 0.85)';
+                            return ETF_MORANDI[i % ETF_MORANDI.length];
+                        }),
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '74%',
+                    onClick: (_evt, elements) => {
+                        if (!elements.length) return;
+                        toggleEtfDashSector(industries[elements[0].index].name);
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => ' 佔比 ' + Number(ctx.parsed).toFixed(1) + '%' } }
+                    }
+                }
+            });
+            legend.innerHTML = industries.map((s, i) => {
+                const on = sameEtfSector(etfDashSector, s.name);
+                return '<button type="button" class="' + (on ? 'is-on' : '') + '" data-sector="' + escapeHtml(s.name) + '"><span style="display:flex;align-items:center;gap:8px;min-width:0"><i style="background:' + ETF_MORANDI[i % ETF_MORANDI.length] + '"></i><span>' + escapeHtml(s.name) + '</span></span><em>' + Number(s.weight).toFixed(1) + '%</em></button>';
+            }).join('');
+            if (etfDashSector !== 'ALL') {
+                pill.textContent = etfDashSector + ' ×';
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+        }
+        function renderEtfDashHoldingsChart() {
+            const canvas = document.getElementById('etf-dash-hold-chart');
+            const wrap = document.getElementById('etf-dash-hold-wrap');
+            const center = document.getElementById('etf-dash-hold-center');
+            const legend = document.getElementById('etf-dash-hold-legend');
+            const holdings = currentEtfHoldings();
+            if (!canvas || typeof Chart === 'undefined') return;
+            if (etfHoldingsChart) { try { etfHoldingsChart.destroy(); } catch (e) {} etfHoldingsChart = null; }
+            const topN = holdings.slice(0, 6);
+            const topSum = topN.reduce((sum, row) => sum + row.weight, 0);
+            const items = topN.map((row, i) => ({
+                label: row.name + ' (' + row.code + ')',
+                shortLabel: row.name,
+                weight: row.weight,
+                color: ETF_MORANDI[i % ETF_MORANDI.length]
+            }));
+            items.push({ label: '其餘成分股', shortLabel: '其餘成分股', weight: Math.max(0, Number((100 - topSum).toFixed(2))), color: '#E2E8F0' });
+            document.getElementById('etf-dash-hold-pct').textContent = topSum.toFixed(1) + '%';
+            if (etfDashChartMode === 'doughnut') {
+                wrap.classList.remove('is-bar');
+                center.classList.remove('hidden');
+                legend.classList.remove('hidden');
+                etfHoldingsChart = new Chart(canvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: items.map((i) => i.label),
+                        datasets: [{
+                            data: items.map((i) => i.weight),
+                            backgroundColor: items.map((i) => i.color),
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '74%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => ' 權重 ' + Number(ctx.parsed).toFixed(2) + '%' } }
+                        }
+                    }
+                });
+                legend.innerHTML = items.map((item) => '<div><span style="display:flex;align-items:center;gap:8px;min-width:0"><i style="background:' + item.color + '"></i><span>' + escapeHtml(item.label) + '</span></span><em>' + item.weight.toFixed(2) + '%</em></div>').join('');
+            } else {
+                wrap.classList.add('is-bar');
+                center.classList.add('hidden');
+                legend.classList.add('hidden');
+                etfHoldingsChart = new Chart(canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: items.map((i) => i.shortLabel),
+                        datasets: [{
+                            data: items.map((i) => i.weight),
+                            backgroundColor: items.map((i) => i.color),
+                            borderRadius: 6,
+                            barThickness: 16
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' 權重 ' + Number(ctx.parsed.x).toFixed(2) + '%' } } },
+                        scales: {
+                            x: { ticks: { callback: (v) => v + '%' }, grid: { color: 'rgba(226,232,240,0.9)' } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+        function renderEtfDashTable() {
+            const tbody = document.getElementById('etf-dash-tbody');
+            const empty = document.getElementById('etf-dash-empty');
+            const holdings = currentEtfHoldings();
+            let filtered = holdings.filter((row) => {
+                const matchSector = etfDashSector === 'ALL' || sameEtfSector(row.sector, etfDashSector);
+                const q = etfDashQuery.trim().toLowerCase();
+                const matchSearch = !q || row.name.toLowerCase().indexOf(q) >= 0 || row.code.toLowerCase().indexOf(q) >= 0 || String(row.sector).toLowerCase().indexOf(q) >= 0;
+                return matchSector && matchSearch;
+            });
+            filtered.sort((a, b) => {
+                const av = a[etfDashSort.key];
+                const bv = b[etfDashSort.key];
+                const aOk = isFinite(av);
+                const bOk = isFinite(bv);
+                if (!aOk && !bOk) return 0;
+                if (!aOk) return 1;
+                if (!bOk) return -1;
+                return etfDashSort.dir === 'asc' ? av - bv : bv - av;
+            });
+            document.getElementById('etf-dash-table-count').textContent = '共顯示 ' + filtered.length + ' / ' + holdings.length + ' 檔成分股';
+            document.getElementById('etf-dash-reset').classList.toggle('hidden', etfDashSector === 'ALL' && !etfDashQuery.trim());
+            if (!filtered.length) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            const maxWeight = holdings.reduce((m, row) => Math.max(m, row.weight), 0) || 1;
+            tbody.innerHTML = filtered.map((row, idx) => {
+                const color = etfSectorColor(etfDashPack, row.sector);
+                const bar = Math.max(4, row.weight / maxWeight * 100);
+                return '<tr>'
+                    + '<td style="text-align:center;color:#94a3b8">' + (idx + 1) + '</td>'
+                    + '<td><div class="etf-dash-name"><b>' + escapeHtml(row.name) + '</b><span>' + escapeHtml(row.code) + '</span></div></td>'
+                    + '<td><span class="etf-dash-sector"><i style="background:' + color + '"></i>' + escapeHtml(row.sector) + '</span></td>'
+                    + '<td class="is-num"><div class="etf-dash-weight"><b>' + row.weight.toFixed(2) + '%</b><div class="etf-dash-bar"><i style="width:' + bar.toFixed(1) + '%;background:' + color + '"></i></div></div></td>'
+                    + '<td class="is-num">' + (isFinite(row.price) ? row.price.toFixed(2) : '—') + '</td>'
+                    + '<td class="is-num"><span class="etf-dash-pill ' + etfChangeClass(row.change) + '">' + etfChangeText(row.change) + '</span></td>'
+                    + '</tr>';
+            }).join('');
+        }
+        function toggleEtfDashSector(name) {
+            etfDashSector = sameEtfSector(etfDashSector, name) ? 'ALL' : name;
+            const select = document.getElementById('etf-dash-sector-select');
+            if (select) select.value = etfDashSector === 'ALL' ? 'ALL' : (Array.from(select.options).some((o) => o.value === etfDashSector) ? etfDashSector : 'ALL');
+            if (select && etfDashSector !== 'ALL' && select.value === 'ALL') {
+                const hit = Array.from(select.options).find((o) => sameEtfSector(o.value, etfDashSector));
+                if (hit) {
+                    etfDashSector = hit.value;
+                    select.value = hit.value;
+                }
+            }
+            if (select && typeof syncCodePicker === 'function') syncCodePicker(select);
+            renderEtfDashSectorChart();
+            renderEtfDashTable();
+        }
+        function paintEtfDashboard() {
+            const status = document.getElementById('etf-dash-status');
+            const main = document.getElementById('etf-dash-main');
+            if (status) status.classList.add('hidden');
+            if (main) main.classList.remove('hidden');
+            renderEtfDashTabs(etfDashCode);
+            renderEtfDashHeader();
+            renderEtfDashSectorChart();
+            renderEtfDashHoldingsChart();
+            renderEtfDashTable();
+        }
+        async function openEtfDashboard(code) {
+            const seq = ++etfDashSeq;
+            etfDashCode = code;
+            etfDashSector = 'ALL';
+            etfDashQuery = '';
+            etfDashSort = { key: 'weight', dir: 'desc' };
+            const search = document.getElementById('etf-dash-search');
+            const clearBtn = document.getElementById('etf-dash-clear');
+            if (search) search.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            setEtfDashStatus('正在讀取 ' + code + ' 成分股…');
+            renderEtfDashTabs(code);
+            try {
+                const pack = await loadEtfHoldings(code);
+                if (seq !== etfDashSeq) return;
+                if (!etfStockHoldings(pack.holdings).length && !etfIndustryRows(pack).length) {
+                    setEtfDashStatus('這檔目前沒有公開的成分股資料。');
+                    return;
+                }
+                const industryMap = await loadTwIndustryMap();
+                if (seq !== etfDashSeq) return;
+                pack.holdings = etfStockHoldings(pack.holdings).map((row) => Object.assign({}, row, {
+                    sector: industryMap[row.code] || '其他'
+                }));
+                pack.quotes = pack.quotes || {};
+                etfDashPack = pack;
+                paintEtfDashboard();
+                const quoteCodes = [code].concat(pack.holdings.map((row) => row.code));
+                try {
+                    pack.quotes = await fetchTwQuoteBatch(quoteCodes);
+                } catch (e) {
+                    pack.quotes = pack.quotes || {};
+                }
+                if (seq !== etfDashSeq) return;
+                etfDashPack = pack;
+                paintEtfDashboard();
+            } catch (e) {
+                if (seq !== etfDashSeq) return;
+                setEtfDashStatus('暫時讀不到成分股，請稍後再試。');
+            }
+        }
+        function bindEtfDashEvents() {
+            if (etfDashBound) return;
+            etfDashBound = true;
+            const tabs = document.getElementById('etf-dash-tabs');
+            if (tabs) {
+                tabs.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-etf]');
+                    if (!btn) return;
+                    const code = btn.getAttribute('data-etf');
+                    if (code && code !== etfDashCode) openEtfDashboard(code);
+                });
+            }
+            const search = document.getElementById('etf-dash-search');
+            const clearBtn = document.getElementById('etf-dash-clear');
+            if (search) {
+                search.addEventListener('input', () => {
+                    etfDashQuery = search.value;
+                    if (clearBtn) clearBtn.classList.toggle('hidden', !etfDashQuery.trim());
+                    renderEtfDashTable();
+                });
+            }
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    etfDashQuery = '';
+                    if (search) search.value = '';
+                    clearBtn.classList.add('hidden');
+                    renderEtfDashTable();
+                });
+            }
+            const select = document.getElementById('etf-dash-sector-select');
+            if (select) {
+                select.addEventListener('change', () => {
+                    etfDashSector = select.value || 'ALL';
+                    if (typeof syncCodePicker === 'function') syncCodePicker(select);
+                    renderEtfDashSectorChart();
+                    renderEtfDashTable();
+                });
+            }
+            const pill = document.getElementById('etf-dash-sector-pill');
+            if (pill) pill.addEventListener('click', () => toggleEtfDashSector(etfDashSector));
+            const reset = document.getElementById('etf-dash-reset');
+            if (reset) {
+                reset.addEventListener('click', () => {
+                    etfDashSector = 'ALL';
+                    etfDashQuery = '';
+                    if (search) search.value = '';
+                    if (clearBtn) clearBtn.classList.add('hidden');
+                    if (select) select.value = 'ALL';
+                    if (select && typeof syncCodePicker === 'function') syncCodePicker(select);
+                    renderEtfDashSectorChart();
+                    renderEtfDashTable();
+                });
+            }
+            const legend = document.getElementById('etf-dash-sector-legend');
+            if (legend) {
+                legend.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-sector]');
+                    if (btn) toggleEtfDashSector(btn.getAttribute('data-sector'));
+                });
+            }
+            document.querySelectorAll('#etf-hold-modal th[data-sort]').forEach((th) => {
+                th.addEventListener('click', () => {
+                    const key = th.getAttribute('data-sort');
+                    if (etfDashSort.key === key) etfDashSort.dir = etfDashSort.dir === 'desc' ? 'asc' : 'desc';
+                    else {
+                        etfDashSort.key = key;
+                        etfDashSort.dir = 'desc';
+                    }
+                    renderEtfDashTable();
+                });
+            });
+            const doughnutBtn = document.getElementById('etf-dash-mode-doughnut');
+            const barBtn = document.getElementById('etf-dash-mode-bar');
+            if (doughnutBtn) {
+                doughnutBtn.addEventListener('click', () => {
+                    etfDashChartMode = 'doughnut';
+                    doughnutBtn.classList.add('is-on');
+                    if (barBtn) barBtn.classList.remove('is-on');
+                    renderEtfDashHoldingsChart();
+                });
+            }
+            if (barBtn) {
+                barBtn.addEventListener('click', () => {
+                    etfDashChartMode = 'bar';
+                    barBtn.classList.add('is-on');
+                    if (doughnutBtn) doughnutBtn.classList.remove('is-on');
+                    renderEtfDashHoldingsChart();
+                });
+            }
         }
         async function onTrendMiniDblClick(event) {
             const card = event.target && event.target.closest ? event.target.closest('.trend-mini') : null;
@@ -15501,30 +16591,14 @@
             const code = stripTwStockCode(card.getAttribute('data-code') || '');
             openEtfHoldModal();
             if (kind === 'gold') {
-                setEtfHoldView('黃金', '', '<p class="etf-hold-meta">黃金沒有成分股。</p>');
+                setEtfDashStatus('黃金沒有成分股。');
                 return;
             }
             if (!looksLikeTwEtf(code)) {
-                setEtfHoldView(code || '標的', '', '<p class="etf-hold-meta">這是個股，沒有成分股。</p>');
+                setEtfDashStatus('這是個股，沒有成分股。');
                 return;
             }
-            setEtfHoldView(code + ' 成分股', '正在讀取成分股…', '');
-            try {
-                const pack = await loadEtfHoldings(code);
-                if (!etfStockHoldings(pack.holdings).length && !pack.industries.length) {
-                    setEtfHoldView(code + ' 成分股', '', '<p class="etf-hold-meta">這檔目前沒有公開的成分股資料。</p>');
-                    return;
-                }
-                const bits = [];
-                const stockCount = etfStockHoldings(pack.holdings).length;
-                if (stockCount) bits.push(stockCount + ' 檔');
-                if (pack.holdDate) bits.push('持股 ' + pack.holdDate);
-                if (pack.industryDate) bits.push('產業 ' + pack.industryDate);
-                setEtfHoldView(code + ' 成分股', bits.join(' · '), renderEtfHoldBody(pack));
-                paintEtfHoldChart(pack);
-            } catch (e) {
-                setEtfHoldView(code + ' 成分股', '', '<p class="etf-hold-meta">暫時讀不到成分股，請稍後再試。</p>');
-            }
+            await openEtfDashboard(code);
         }
         function applyAppearance() {
             document.documentElement.dataset.theme = 'light';

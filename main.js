@@ -311,14 +311,74 @@ async function fetchTwLiveQuote(code) {
     return null;
 }
 
+function parseTwLiveQuoteRow(row) {
+    if (!row) return null;
+    const c = liveQuoteCode(row.c);
+    const last = Number(row.z);
+    const prev = Number(row.y);
+    const fallback = Number(row.pz);
+    const price = last > 0 ? last : (fallback > 0 ? fallback : 0);
+    if (!(price > 0) || !c) return null;
+    const d = String(row.d || '');
+    const asOf = d.length === 8 ? (d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8)) : '';
+    const changePct = prev > 0 ? ((price - prev) / prev) * 100 : null;
+    return {
+        code: c,
+        name: String(row.n || ''),
+        price,
+        prev: prev > 0 ? prev : null,
+        changePct,
+        asOf,
+        tradeTime: String(row.t || ''),
+        source: 'twse'
+    };
+}
+
+async function fetchTwMisQuotes(ex, codes) {
+    const out = {};
+    const list = (codes || []).filter(Boolean);
+    for (let i = 0; i < list.length; i += 40) {
+        const chunk = list.slice(i, i + 40);
+        const exCh = chunk.map((c) => ex + '_' + String(c).toLowerCase() + '.tw').join('|');
+        const url = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=' + exCh + '&json=1&delay=0';
+        try {
+            const res = await fetch(url, {
+                headers: {
+                    'User-Agent': 'Mozilla/5.0',
+                    Referer: 'https://mis.twse.com.tw/stock/index.jsp'
+                }
+            });
+            if (!res.ok) continue;
+            const data = await res.json();
+            (data && Array.isArray(data.msgArray) ? data.msgArray : []).forEach((row) => {
+                const quote = parseTwLiveQuoteRow(row);
+                if (quote) out[quote.code] = quote;
+            });
+        } catch (e) { /* 下一批 */ }
+    }
+    return out;
+}
+
+async function fetchTwLiveQuoteBatch(codes) {
+    const list = Array.from(new Set((Array.isArray(codes) ? codes : []).map(liveQuoteCode).filter((c) => /^[0-9]{4,6}[A-Z0-9]?$/.test(c))));
+    const found = await fetchTwMisQuotes('tse', list);
+    const missing = list.filter((c) => !found[c]);
+    if (missing.length) {
+        const otc = await fetchTwMisQuotes('otc', missing);
+        Object.keys(otc).forEach((c) => { found[c] = otc[c]; });
+    }
+    return found;
+}
+
 ipcMain.handle('quote', (_event, code) => fetchTwLiveQuote(code));
+ipcMain.handle('quote-batch', (_event, codes) => fetchTwLiveQuoteBatch(codes));
 
 function allowedPublicUrl(raw) {
     try {
         const u = new URL(String(raw || ''));
         if (u.protocol !== 'https:') return false;
-        if (u.hostname === 'www.moneydj.com' && /^\/ETF\/X\/Basic\/Basic0007b?\.xdjhtm$/i.test(u.pathname)) return true;
-        if (u.hostname === 'r.jina.ai' && /^\/https:\/\/www\.moneydj\.com\/ETF\/X\/Basic\/Basic0007b?\.xdjhtm$/i.test(u.pathname)) return true;
+        if (u.hostname === 'www.moneydj.com' && /^\/ETF\/X\/Basic\/Basic000(4|7b?)\.xdjhtm$/i.test(u.pathname)) return true;
+        if (u.hostname === 'r.jina.ai' && /^\/https:\/\/www\.moneydj\.com\/ETF\/X\/Basic\/Basic000(4|7b?)\.xdjhtm$/i.test(u.pathname)) return true;
         return false;
     } catch (e) {
         return false;
