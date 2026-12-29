@@ -1631,6 +1631,13 @@
             gap: 0.6rem;
             margin-bottom: 1rem;
         }
+        .trend-head-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
         .trend-split {
             display: inline-flex;
             flex-shrink: 0;
@@ -6502,9 +6509,15 @@
                         <h3 class="stat-label flex items-center gap-2 mb-0"><span class="live-dot"></span> <span data-i18n="chart.trend">資產成長趨勢</span></h3>
                         <p class="panel-sub" id="trend-panel-sub"></p>
                     </div>
-                    <div id="trend-split" class="trend-split hidden" role="group" aria-label="股票曲線範圍">
-                        <button type="button" id="trend-split-total" onclick="setTrendStockMode('total')">總覽</button>
-                        <button type="button" id="trend-split-each" class="is-on" onclick="setTrendStockMode('each')">各股</button>
+                    <div class="trend-head-actions">
+                        <div id="trend-bench" class="trend-split hidden" role="group" aria-label="趨勢比較">
+                            <button type="button" id="trend-bench-money" class="is-on" onclick="setTrendBenchMode('money')">金額</button>
+                            <button type="button" id="trend-bench-idx" onclick="setTrendBenchMode('bench')">對大盤</button>
+                        </div>
+                        <div id="trend-split" class="trend-split hidden" role="group" aria-label="股票曲線範圍">
+                            <button type="button" id="trend-split-total" onclick="setTrendStockMode('total')">總覽</button>
+                            <button type="button" id="trend-split-each" class="is-on" onclick="setTrendStockMode('each')">各股</button>
+                        </div>
                     </div>
                 </div>
                 <div id="trend-readout" class="chart-readout" aria-live="polite">
@@ -9520,7 +9533,13 @@
         let trendEachLayout = false;
         const TREND_WORTH = '現值';
         const TREND_COST = '本金';
+        const TREND_BENCH_PORT = '股票投組';
+        const TREND_BENCH_IDX = '加權指數';
         let trendStockView = 'each';
+        let trendBenchView = 'money';
+        try {
+            if (localStorage.getItem('WV20_TREND_BENCH') === 'bench') trendBenchView = 'bench';
+        } catch (e) {}
         let allocStockView = 'total';
         let lastChartArgs = null;
         let lastChartSig = '';
@@ -9582,6 +9601,24 @@
                 if (!ds || !chart.isDatasetVisible(chart.data.datasets.indexOf(ds))) return null;
                 return Number(ds.data[dataIndex]) || 0;
             };
+            const benchPort = findVal(TREND_BENCH_PORT);
+            const benchIdx = findVal(TREND_BENCH_IDX);
+            if (benchPort != null || benchIdx != null) {
+                const fmtIdx = (n) => (n == null || !isFinite(n)) ? '--' : n.toFixed(2);
+                const pctOf = (n) => (n == null || !isFinite(n)) ? null : (n - 100);
+                const portPct = pctOf(benchPort);
+                const idxPct = pctOf(benchIdx);
+                const excess = (portPct != null && idxPct != null) ? (portPct - idxPct) : null;
+                const pctTxt = (n) => n == null ? '--' : ((n >= 0 ? '+' : '') + n.toFixed(2) + '%');
+                el.innerHTML =
+                    '<div class="chart-readout-item"><span class="k">日期</span><span class="v">' + fmtTickDate(String(dateLbl || '')) + '</span></div>' +
+                    '<div class="chart-readout-item"><span class="k">股票投組</span><span class="v">' + (isPrivacyMode ? '****' : (fmtIdx(benchPort) + (portPct != null ? '（' + pctTxt(portPct) + '）' : ''))) + '</span></div>' +
+                    '<div class="chart-readout-item"><span class="k">加權指數</span><span class="v">' + (isPrivacyMode ? '****' : (fmtIdx(benchIdx) + (idxPct != null ? '（' + pctTxt(idxPct) + '）' : ''))) + '</span></div>' +
+                    (excess != null
+                        ? '<div class="chart-readout-item"><span class="k">超額</span><span class="v ' + (isPrivacyMode ? '' : pnlCls(excess)) + '">' + (isPrivacyMode ? '****' : pctTxt(excess)) + '</span></div>'
+                        : '');
+                return;
+            }
             const worth = findVal(TREND_WORTH);
             const cost = findVal(TREND_COST);
             const prevWorth = dataIndex > 0 ? (() => {
@@ -9942,6 +9979,33 @@
             if (next === trendStockView) return;
             trendStockView = next;
             if (lastChartArgs) renderCharts(lastChartArgs.gV, lastChartArgs.sV, lastChartArgs.cV, lastChartArgs.inc);
+        }
+        function setTrendBenchMode(mode) {
+            const next = mode === 'bench' ? 'bench' : 'money';
+            if (next === trendBenchView) return;
+            trendBenchView = next;
+            try { localStorage.setItem('WV20_TREND_BENCH', trendBenchView); } catch (e) {}
+            if (lastChartArgs) renderCharts(lastChartArgs.gV, lastChartArgs.sV, lastChartArgs.cV, lastChartArgs.inc);
+        }
+        function stockBenchEnabled(inc) {
+            return !!(inc && inc.stockWorth && stockHoldingStats().some((x) => x.worth > 0 || x.cost > 0 || x.shares > 0));
+        }
+        function syncTrendBenchUI(on) {
+            const wrap = document.getElementById('trend-bench');
+            if (wrap) wrap.classList.toggle('hidden', !on);
+            const moneyBtn = document.getElementById('trend-bench-money');
+            const idxBtn = document.getElementById('trend-bench-idx');
+            const benchOn = !!(on && trendBenchView === 'bench');
+            if (moneyBtn) {
+                moneyBtn.classList.toggle('is-on', !benchOn);
+                moneyBtn.setAttribute('aria-pressed', !benchOn ? 'true' : 'false');
+            }
+            if (idxBtn) {
+                idxBtn.classList.toggle('is-on', benchOn);
+                idxBtn.setAttribute('aria-pressed', benchOn ? 'true' : 'false');
+            }
+            const split = document.getElementById('trend-split');
+            if (split && benchOn) split.classList.add('hidden');
         }
         function renderTrendLegend(chart) {
             const el = document.getElementById('trend-legend');
@@ -10438,6 +10502,115 @@
             });
             return { labels, sData, gData, tData, worthData, sWorthData, gWorthData, codeWorthSeries, codeCostSeries, stockCodes, goldTWD_g: live.goldTWD_g };
         }
+        function stockBenchCashByDay() {
+            const byDay = {};
+            const add = (day, amt) => {
+                const d = normDay(day);
+                if (!d || !isFinite(amt) || Math.abs(amt) < 1e-9) return;
+                byDay[d] = (byDay[d] || 0) + amt;
+            };
+            const stock = btStockModel();
+            stock.lots.forEach((lot) => add(lot.date, num(lot.cost)));
+            stockSells.forEach((s) => add(s.date, -netSellProceeds(s)));
+            return byDay;
+        }
+        function buildStockBenchSeries(inc, labels) {
+            const empty = { labels: labels || [], port: [], idx: [], ready: false, portRet: null, idxRet: null, excess: null };
+            if (!stockBenchEnabled(inc) || !(labels && labels.length)) return empty;
+            const live = trendLiveMaps(inc);
+            const stock = btStockModel();
+            const today = localTodayISO();
+            const events = [];
+            stock.lots.forEach((l) => events.push(l.date));
+            stock.sells.forEach((s) => events.push(s.date));
+            const start = events.filter(Boolean).sort()[0] || '';
+            if (!start) return empty;
+            const days = btEachDay(start, today);
+            const codes = [...new Set(stock.lots.map((l) => l.code).concat(stock.sells.map((s) => s.code)))].filter(Boolean);
+            const notes = [];
+            const composed = (trendHistoryReady && start)
+                ? btComposePrices(start, today, codes, false, notes)
+                : { stockPx: {} };
+            const taiexMap = (btPriceCache['stk:TAIEX'] && btPriceCache['stk:TAIEX'].map) || {};
+            const taiexFill = btForward(taiexMap, days);
+            const cfByDay = stockBenchCashByDay();
+            const displayOf = {};
+            live.stockCodes.forEach((code) => { displayOf[stripTwStockCode(code) || code] = code; });
+            const worthByDay = {};
+            const openS = [];
+            let si = 0, ssi = 0;
+            days.forEach((day) => {
+                while (si < stock.lots.length && stock.lots[si].date <= day) openS.push({ ...stock.lots[si++] });
+                while (ssi < stock.sells.length && stock.sells[ssi].date <= day) {
+                    const ev = stock.sells[ssi++];
+                    if (ev.replay) btFifoTake(openS, ev.code, ev.shares, 'shares');
+                }
+                let sW = 0;
+                openS.forEach((lot) => {
+                    if (!(lot.shares > 1e-6)) return;
+                    const hist = composed.stockPx[lot.code] && composed.stockPx[lot.code][day];
+                    const display = displayOf[lot.code];
+                    const livePx = num(marketPrices[lot.code] || (display && marketPrices[display]) || 0);
+                    const px = trendHistoryReady && hist > 0 ? hist : livePx;
+                    sW += px > 0 ? lot.shares * px : lot.cost;
+                });
+                if (day === today) {
+                    const hasLive = live.stockCodes.some((code) => num(marketPrices[code] || marketPrices[stripTwStockCode(code)]) > 0);
+                    if (hasLive) sW = live.sW;
+                }
+                worthByDay[day] = sW;
+            });
+            const portByDay = {};
+            const idxByDay = {};
+            let started = false;
+            let prevV = 0;
+            let portIdx = 100;
+            let basePx = 0;
+            days.forEach((day) => {
+                const V = num(worthByDay[day]);
+                const cf = num(cfByDay[day]);
+                const px = num(taiexFill[day]);
+                if (!started) {
+                    if (V > 1e-6 && px > 0) {
+                        started = true;
+                        prevV = V;
+                        basePx = px;
+                        portByDay[day] = 100;
+                        idxByDay[day] = 100;
+                    }
+                    return;
+                }
+                if (prevV > 1e-6) {
+                    const growth = (V - cf) / prevV;
+                    if (isFinite(growth) && growth > 0) portIdx *= growth;
+                }
+                portByDay[day] = portIdx;
+                idxByDay[day] = (px > 0 && basePx > 0) ? (100 * px / basePx) : (idxByDay[day] || null);
+                prevV = V;
+            });
+            const portSeries = [];
+            const idxSeries = [];
+            labels.forEach((day) => {
+                portSeries.push(portByDay[day] != null ? portByDay[day] : null);
+                idxSeries.push(idxByDay[day] != null ? idxByDay[day] : null);
+            });
+            const lastPort = [...portSeries].reverse().find((v) => v != null);
+            const lastIdx = [...idxSeries].reverse().find((v) => v != null);
+            return {
+                labels,
+                port: portSeries,
+                idx: idxSeries,
+                ready: started && lastPort != null && lastIdx != null,
+                portRet: lastPort != null ? lastPort - 100 : null,
+                idxRet: lastIdx != null ? lastIdx - 100 : null,
+                excess: (lastPort != null && lastIdx != null) ? (lastPort - lastIdx) : null
+            };
+        }
+        function trendBenchPctText(n) {
+            if (n == null || !isFinite(n)) return '--';
+            if (isPrivacyMode) return '****';
+            return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+        }
         async function ensureTrendHistory() {
             const key = trendHistoryNeedKey();
             if (key !== trendHistKey) {
@@ -10463,9 +10636,13 @@
             const today = localTodayISO();
             const codes = [...new Set(stock.lots.map(l => l.code).concat(stock.sells.map(s => s.code)))].filter(Boolean);
             const wantGold = !!(gold.lots.length || gold.sells.length);
+            const wantTaiex = !!(inc.stockWorth && codes.length);
             const hasCache = codes.every(code => btMapBounds(btPriceCache['stk:' + code] && btPriceCache['stk:' + code].map).first)
-                && (!wantGold || (btMapBounds(btPriceCache.paxg && btPriceCache.paxg.map).first && btMapBounds(btPriceCache.fx && btPriceCache.fx.map).first));
-            const fresh = codes.every(code => btSeriesFresh('stk:' + code, start)) && (!wantGold || (btSeriesFresh('paxg', start) && btSeriesFresh('fx', start)));
+                && (!wantGold || (btMapBounds(btPriceCache.paxg && btPriceCache.paxg.map).first && btMapBounds(btPriceCache.fx && btPriceCache.fx.map).first))
+                && (!wantTaiex || btMapBounds(btPriceCache['stk:TAIEX'] && btPriceCache['stk:TAIEX'].map).first);
+            const fresh = codes.every(code => btSeriesFresh('stk:' + code, start))
+                && (!wantGold || (btSeriesFresh('paxg', start) && btSeriesFresh('fx', start)))
+                && (!wantTaiex || btSeriesFresh('stk:TAIEX', start));
             if (hasCache && !trendHistoryReady) {
                 trendHistoryReady = true;
                 lastChartSig = '';
@@ -10486,6 +10663,9 @@
                 await Promise.all(codes.map(async code => {
                     try { await btLoadStockCloses(code, start, false); } catch (e) {}
                 }));
+                if (wantTaiex) {
+                    try { await btLoadStockCloses('TAIEX', start, false); } catch (e) {}
+                }
                 if (wantGold) {
                     try {
                         await btLoadGoldUsd(start, false);
@@ -10508,16 +10688,19 @@
                 theme: document.documentElement.dataset.theme,
                 gold: curGoldUSD, rate: rateUSD, px: marketPrices,
                 split: trendStockView,
+                bench: trendBenchView,
                 alloc: allocStockView,
                 hist: !!trendHistoryReady,
                 histAt: Object.keys(btPriceCache).sort().map(k => k + ':' + ((btPriceCache[k] && btPriceCache[k].at) || 0)),
                 s: stockRecs.map((r) => [r.date, r.code, r.cost, r.shares, r.type, r.buyPrice]),
                 g: goldRecs.map((r) => [r.date, r.weight, r.unit, r.cost]),
-                ss: stockSells.map((r) => [r.date, r.code, r.qty, r.qtyUnit]),
+                ss: stockSells.map((r) => [r.date, r.code, r.qty, r.qtyUnit, r.sellAmount]),
                 gs: goldSells.map((r) => [r.date, r.weight, r.unit])
             });
             if (sig === lastChartSig && allocChartObj && trendPainted) {
-                setTrendLayout(trendEachLayout);
+                const benchAvail = stockBenchEnabled(inc);
+                syncTrendBenchUI(benchAvail);
+                setTrendLayout(trendEachLayout && !(benchAvail && trendBenchView === 'bench'));
                 renderAllocTargets(sV, gV, cV, inc);
                 setTimeout(() => { ensureTrendHistory(); }, 0);
                 return;
@@ -10710,9 +10893,12 @@
                     unitKind: 'gold'
                 });
             }
-            const showEach = trendStockView === 'each' && miniItems.length > 1;
+            const benchAvail = stockBenchEnabled(inc);
+            const benchOn = benchAvail && trendBenchView === 'bench';
+            syncTrendBenchUI(benchAvail);
+            const showEach = !benchOn && trendStockView === 'each' && miniItems.length > 1;
             trendEachLayout = showEach;
-            syncTrendSplitUI(miniItems.length > 1, showEach);
+            syncTrendSplitUI(!benchOn && miniItems.length > 1, showEach);
             setTrendLayout(showEach);
             if (showEach) {
                 if (trendChartObj) { trendChartObj.destroy(); trendChartObj = null; }
@@ -10739,7 +10925,35 @@
             const macLook = document.documentElement.classList.contains('mac-shell');
             const lightLook = document.documentElement.dataset.theme === 'light';
             if (lightLook) lineBase.pointHoverBorderColor = '#ffffff';
-            const trendDatasets = [
+            const benchSeries = benchOn ? buildStockBenchSeries(inc, labels) : null;
+            const trendDatasets = benchOn ? [
+                {
+                    ...lineBase,
+                    label: TREND_BENCH_PORT,
+                    data: benchSeries.port,
+                    borderColor: lightLook ? '#7eaa90' : (macLook ? '#30d158' : '#5ce1ff'),
+                    borderWidth: lightLook || macLook ? 2 : 3,
+                    fill: true,
+                    spanGaps: true,
+                    pointHoverBackgroundColor: lightLook ? '#7eaa90' : (macLook ? '#30d158' : '#5ce1ff'),
+                    backgroundColor: (c) => trendAreaGradient(
+                        c.chart.ctx,
+                        c.chart.chartArea,
+                        lightLook ? 'rgba(126, 170, 144, 0.28)' : (macLook ? 'rgba(48, 209, 88, 0.38)' : 'rgba(92, 225, 255, 0.22)'),
+                        lightLook ? 'rgba(126, 170, 144, 0)' : (macLook ? 'rgba(48, 209, 88, 0)' : 'rgba(92, 225, 255, 0)')
+                    )
+                },
+                {
+                    ...lineBase,
+                    label: TREND_BENCH_IDX,
+                    data: benchSeries.idx,
+                    borderColor: lightLook ? 'rgba(196, 180, 138, 0.95)' : (macLook ? 'rgba(255, 159, 10, 0.9)' : '#3ddc84'),
+                    borderWidth: lightLook || macLook ? 1.6 : 2.4,
+                    borderDash: lightLook || macLook ? [5, 4] : undefined,
+                    spanGaps: true,
+                    pointHoverBackgroundColor: lightLook ? '#c4b48a' : (macLook ? '#ff9f0a' : '#3ddc84')
+                }
+            ] : [
                 {
                     ...lineBase,
                     label: TREND_WORTH,
@@ -10766,6 +10980,12 @@
                 }
             ];
             resetTrendReadout();
+            const trendSub = document.getElementById('trend-panel-sub');
+            if (trendSub) {
+                trendSub.textContent = (benchOn && benchSeries && benchSeries.ready)
+                    ? ('股票投組 ' + trendBenchPctText(benchSeries.portRet) + '　加權指數 ' + trendBenchPctText(benchSeries.idxRet) + '　超額 ' + trendBenchPctText(benchSeries.excess))
+                    : '';
+            }
 
             trendChartObj = new Chart(ctxT, {
                 type: 'line',
@@ -10797,12 +11017,25 @@
                                 label: (ctx) => {
                                     const name = ctx.dataset.label || '';
                                     if (isPrivacyMode) return ' ' + name + '：****';
+                                    if (name === TREND_BENCH_PORT || name === TREND_BENCH_IDX) {
+                                        const n = Number(ctx.raw);
+                                        return ' ' + name + '：' + (isFinite(n) ? n.toFixed(2) : '--');
+                                    }
                                     return ' ' + name + '：' + fmtMoney(ctx.raw);
                                 },
                                 afterBody: (items) => {
                                     if (isPrivacyMode || !items.length) return [];
                                     const idx = items[0].dataIndex;
                                     const chart = items[0].chart;
+                                    const portDs = chart.data.datasets.find((d) => d.label === TREND_BENCH_PORT);
+                                    const idxDs = chart.data.datasets.find((d) => d.label === TREND_BENCH_IDX);
+                                    if (portDs && idxDs) {
+                                        const port = Number(portDs.data[idx]);
+                                        const mkt = Number(idxDs.data[idx]);
+                                        if (!isFinite(port) || !isFinite(mkt)) return [];
+                                        const excess = (port - 100) - (mkt - 100);
+                                        return ['', '超額 ' + ((excess >= 0 ? '+' : '') + excess.toFixed(2) + '%')];
+                                    }
                                     const worthDs = chart.data.datasets.find((d) => d.label === TREND_WORTH);
                                     const costDs = chart.data.datasets.find((d) => d.label === TREND_COST);
                                     if (!worthDs || !costDs) return [];
@@ -10835,6 +11068,7 @@
                                 font: { size: 10 },
                                 callback: (v) => {
                                     if (isPrivacyMode) return '****';
+                                    if (benchOn) return Number(v).toFixed(0);
                                     return 'NT$' + Math.round(Number(v) || 0).toLocaleString('zh-TW');
                                 }
                             },
@@ -15440,7 +15674,7 @@
             trend: {
                 title: '資產成長趨勢',
                 eq: '沿日期累計還在帳上的成本；現值用當時收盤價',
-                body: '<p>過去每一天的現值＝那個時間點還留著的股數或公克 × 當時收盤價。今天改用目前報價。</p><p>賣出依先進先出扣庫存，成本也會在賣出日降下來。還沒抓到歷史價時，暫用今天的價格。</p>'
+                body: '<p>過去每一天的現值＝那個時間點還留著的股數或公克 × 當時收盤價。今天改用目前報價。</p><p>賣出依先進先出扣庫存，成本也會在賣出日降下來。還沒抓到歷史價時，暫用今天的價格。</p><p>切到「對大盤」時，會把全部股票合成一條投組曲線，起點設為 100，再和發行量加權股價指數疊在一起。加碼與賣出不當成漲跌。現金股利領出不計入；再投入會反映在持股增加。加權指數是價格指數。</p>'
             },
             alloc: {
                 title: '資產配置',
@@ -15725,7 +15959,7 @@
                 }
                 case 'trend': {
                     if (!stockRecs.length && !goldRecs.length) return helpEmpty();
-                    return '今天計入後的現值是 ' + helpMoney(book.tV) + '，持倉成本是 ' + helpMoney(book.tHold) + '。圖上過去每一天的現值，用當時收盤價乘當時還在的數量；今天用目前報價。';
+                    return '今天計入後的現值是 ' + helpMoney(book.tV) + '，持倉成本是 ' + helpMoney(book.tHold) + '。圖上過去每一天的現值，用當時收盤價乘當時還在的數量；今天用目前報價。切到對大盤時，全部股票會合成一條曲線，和加權指數從 100 比起。';
                 }
                 case 'alloc': {
                     const base = (book.inc.stockWorth ? book.sV : 0) + (book.inc.goldWorth ? book.gV : 0);
