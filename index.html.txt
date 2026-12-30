@@ -6398,6 +6398,75 @@
                 background: #f4faf6 !important;
             }
         }
+        .settings-open {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.95rem 1.05rem;
+            text-align: left;
+            color: inherit;
+            cursor: pointer;
+            user-select: none;
+        }
+        .settings-open .settings-fold-chevron { transform: rotate(-90deg); }
+        .settings-open:hover .settings-fold-chevron { color: var(--ink); transform: translateX(2px) rotate(-90deg); }
+        html[data-theme="light"] .settings-open:focus-visible {
+            outline: 3px solid rgba(63, 138, 98, 0.35);
+            outline-offset: 2px;
+        }
+        #settings-dialog:not(.hidden) { display: flex; justify-content: center; }
+        #settings-dialog .settings-dialog-card {
+            padding: 0 !important;
+            background: #f8fcf9 !important;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 28rem;
+            max-height: 100%;
+            min-height: 0;
+            overflow: hidden;
+            outline: none;
+        }
+        .settings-dialog-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-shrink: 0;
+            padding: 1.15rem 1.25rem 1rem 1.4rem;
+            border-bottom: 1px solid var(--line);
+        }
+        .settings-dialog-head .settings-fold-title { gap: 0.3rem; }
+        .settings-dialog-head .t { font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin: 0; }
+        .settings-dialog-head .d { font-size: 0.75rem; }
+        .settings-dialog-close {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 999px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .settings-dialog-close:hover { background: rgba(63, 122, 88, 0.1); color: var(--ink); }
+        .settings-dialog-body {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 1.15rem 1.4rem 1.4rem;
+        }
+        .settings-dialog-body .settings-fold-body { padding-top: 0.9rem; }
+        html[data-theme="light"] #settings-dialog .settings-fold { background: #fff !important; box-shadow: none !important; }
+        html[data-theme="light"] .settings-dialog-body .settings-fold:hover { transform: none; }
+        @media (max-width: 640px) {
+            .settings-open { padding: 0.85rem 0.9rem; }
+            .settings-dialog-head { padding: 1rem 1rem 0.85rem 1.15rem; }
+            .settings-dialog-body { padding: 1rem 1.15rem 1.15rem; }
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -7361,132 +7430,142 @@
         </div>
         <div id="view-settings" class="hidden">
             <div class="card settings-page-panel w-full p-4 sm:p-5">
-                <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點標題展開設定</p>
+                <p class="text-[11px] text-muted mb-4" data-i18n="settings.hint">點選項目開啟設定</p>
                 <div class="settings-accordion">
-                <details class="settings-fold">
-                    <summary>
-                        <div class="settings-fold-title">
-                            <span class="t c-stock" data-i18n="data.title">資料管理</span>
-                            <span class="d" data-i18n="data.desc">匯入、匯出、清除資料</span>
-                        </div>
-                        <span class="settings-fold-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-3">匯入／匯出 JSON 備份。選不到檔案時可用下方貼上文字。</p>
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
-                            <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
-                        </div>
-                        <details class="settings-fold mt-3" style="background: rgba(44,38,30,0.02)">
-                            <summary>
-                                <div class="settings-fold-title">
-                                    <span class="t" style="letter-spacing:0.08em">進階：貼上 JSON</span>
-                                    <span class="d">無法選檔時使用</span>
-                                </div>
-                                <span class="settings-fold-chevron" aria-hidden="true"></span>
-                            </summary>
-                            <div class="settings-fold-body">
-                                <label class="stat-label text-[10px] block mb-2">備份純文字（JSON）</label>
-                                <textarea id="import-json-text" class="w-full" placeholder="貼上備份全文：須與匯出檔相同結構" spellcheck="false"></textarea>
-                                <button type="button" onclick="importFromPastedJson()" class="w-full mt-3 btn-surface py-3 rounded-xl text-xs font-bold c-sage">從文字匯入</button>
-                            </div>
-                        </details>
-                        <div class="mt-4 pt-4" style="border-top: 1px solid var(--line)">
-                            <p class="text-xs text-muted mb-3">清除後無法復原。建議先備份；管理密碼會保留。</p>
-                            <button type="button" onclick="openClearDataModal()" class="w-full btn-surface py-3 rounded-xl text-xs font-bold c-loss">清除全部資料</button>
-                        </div>
-                    </div>
-                </details>
+                <button type="button" class="settings-fold settings-open" data-pane="data" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
+                    <span class="settings-fold-title">
+                        <span class="t c-stock" data-i18n="data.title">資料管理</span>
+                        <span class="d" data-i18n="data.desc">匯入、匯出、清除資料</span>
+                    </span>
+                    <span class="settings-fold-chevron" aria-hidden="true"></span>
+                </button>
 
-                <details class="settings-fold">
-                    <summary>
-                        <div class="settings-fold-title">
-                            <span class="t c-stock">啟用資產</span>
-                            <span class="d">關閉用不到的類別</span>
-                        </div>
-                        <span class="settings-fold-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-4">啟用的資產會計入總覽與回測。關閉後從選單隱藏並排除計算，紀錄會保留。至少留一項。</p>
-                        <div class="space-y-3 text-xs">
-                            <label class="setting-switch">
-                                <input type="checkbox" id="asset-stock" checked onchange="saveAssetEnabled(this)">
-                                <span class="setting-switch-ui" aria-hidden="true"></span>
-                                <span class="setting-switch-label">股票</span>
-                                <span class="setting-switch-state" data-for="asset-stock">關</span>
-                            </label>
-                            <label class="setting-switch">
-                                <input type="checkbox" id="asset-gold" checked onchange="saveAssetEnabled(this)">
-                                <span class="setting-switch-ui" aria-hidden="true"></span>
-                                <span class="setting-switch-label">黃金</span>
-                                <span class="setting-switch-state" data-for="asset-gold">關</span>
-                            </label>
-                        </div>
-                    </div>
-                </details>
+                <button type="button" class="settings-fold settings-open" data-pane="assets" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
+                    <span class="settings-fold-title">
+                        <span class="t c-stock">啟用資產</span>
+                        <span class="d">關閉用不到的類別</span>
+                    </span>
+                    <span class="settings-fold-chevron" aria-hidden="true"></span>
+                </button>
 
-                <details class="settings-fold">
-                    <summary>
-                        <div class="settings-fold-title">
-                            <span class="t c-gold" data-i18n="priv.title">數值隱私</span>
-                            <span class="d" data-i18n="priv.desc">隱藏／顯示金額</span>
-                        </div>
-                        <span class="settings-fold-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <div class="settings-fold-body">
-                        <div class="flex items-center justify-between gap-3 mb-3">
-                            <div>
-                                <div class="text-xs font-bold mb-1">目前狀態</div>
-                                <span id="privacy-status-pill" class="privacy-status-pill is-on">數值已隱藏</span>
-                            </div>
-                        </div>
-                        <p class="text-xs text-muted mb-3">隱藏後顯示 ****，要看需輸入密碼。</p>
-                        <button type="button" id="privacy-btn" onclick="togglePrivacy()" class="w-full btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">顯示數值</button>
-                    </div>
-                </details>
+                <button type="button" class="settings-fold settings-open" data-pane="privacy" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
+                    <span class="settings-fold-title">
+                        <span class="t c-gold" data-i18n="priv.title">數值隱私</span>
+                        <span class="d" data-i18n="priv.desc">隱藏／顯示金額</span>
+                    </span>
+                    <span class="settings-fold-chevron" aria-hidden="true"></span>
+                </button>
 
-                <details class="settings-fold" id="alloc-fold">
-                    <summary>
-                        <div class="settings-fold-title">
-                            <span class="t c-gold" data-i18n="alloc.title">資產配置目標</span>
-                            <span class="d" data-i18n="alloc.desc">股票／黃金目標占比（%）</span>
-                        </div>
-                        <span class="settings-fold-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-3">合計建議 100%。</p>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div id="alloc-wrap-stock" class="flex flex-col gap-1"><label class="stat-label text-[10px]">股票</label><input type="number" id="alloc-stock" min="0" max="100" step="1"></div>
-                            <div id="alloc-wrap-gold" class="flex flex-col gap-1"><label class="stat-label text-[10px]">黃金</label><input type="number" id="alloc-gold" min="0" max="100" step="1"></div>
-                        </div>
-                        <button type="button" onclick="saveAllocTargets()" class="w-full mt-3 btn-surface py-3 rounded-xl text-xs font-bold c-gold">儲存配置目標</button>
-                    </div>
-                </details>
+                <button type="button" class="settings-fold settings-open" id="alloc-fold" data-pane="alloc" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
+                    <span class="settings-fold-title">
+                        <span class="t c-gold" data-i18n="alloc.title">資產配置目標</span>
+                        <span class="d" data-i18n="alloc.desc">股票／黃金目標占比（%）</span>
+                    </span>
+                    <span class="settings-fold-chevron" aria-hidden="true"></span>
+                </button>
 
-                <details class="settings-fold">
-                    <summary>
-                        <div class="settings-fold-title">
-                            <span class="t c-gold" data-i18n="pwd.title">管理密碼</span>
-                            <span class="d" data-i18n="pwd.desc">解除數值遮罩用</span>
-                        </div>
-                        <span class="settings-fold-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-3">修改後請記住新密碼。</p>
-                        <div class="space-y-3">
-                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">目前密碼</label><input type="password" id="pwd-current" class="w-full" placeholder="目前密碼" autocomplete="current-password"></div>
-                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">新密碼</label><input type="password" id="pwd-new" class="w-full" placeholder="新密碼" autocomplete="new-password"></div>
-                            <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">再次輸入新密碼</label><input type="password" id="pwd-new2" class="w-full" placeholder="確認新密碼" autocomplete="new-password"></div>
-                        </div>
-                        <button type="button" onclick="submitChangePassword()" class="w-full mt-4 btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">修改密碼</button>
-                    </div>
-                </details>
+                <button type="button" class="settings-fold settings-open" data-pane="password" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
+                    <span class="settings-fold-title">
+                        <span class="t c-gold" data-i18n="pwd.title">管理密碼</span>
+                        <span class="d" data-i18n="pwd.desc">解除數值遮罩用</span>
+                    </span>
+                    <span class="settings-fold-chevron" aria-hidden="true"></span>
+                </button>
             </div>
             </div>
         </div>
 
     </div>
     </div>
+    </div>
+
+    <div id="settings-dialog" class="fixed inset-0 z-[100] hidden flex-col items-center modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title">
+        <div class="card settings-dialog-card" tabindex="-1">
+            <div class="settings-dialog-head">
+                <div class="settings-fold-title">
+                    <h2 id="settings-dialog-title" class="t"></h2>
+                    <span id="settings-dialog-desc" class="d"></span>
+                </div>
+                <button type="button" class="settings-dialog-close" onclick="closeSettingsDialog()" aria-label="關閉">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+            <div class="settings-dialog-body">
+                <div class="settings-dialog-pane hidden" data-pane="data">
+                    <p class="text-xs text-muted mb-3">匯入／匯出 JSON 備份。選不到檔案時可用下方貼上文字。</p>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="document.getElementById('import-file').click()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold c-stock">選擇檔案匯入</button>
+                        <button type="button" onclick="exportAllData()" class="flex-1 btn-surface py-3 rounded-xl text-xs font-bold">備份全部</button>
+                    </div>
+                    <details class="settings-fold mt-3" style="background: rgba(44,38,30,0.02)">
+                        <summary>
+                            <div class="settings-fold-title">
+                                <span class="t" style="letter-spacing:0.08em">進階：貼上 JSON</span>
+                                <span class="d">無法選檔時使用</span>
+                            </div>
+                            <span class="settings-fold-chevron" aria-hidden="true"></span>
+                        </summary>
+                        <div class="settings-fold-body">
+                            <label class="stat-label text-[10px] block mb-2">備份純文字（JSON）</label>
+                            <textarea id="import-json-text" class="w-full" placeholder="貼上備份全文：須與匯出檔相同結構" spellcheck="false"></textarea>
+                            <button type="button" onclick="importFromPastedJson()" class="w-full mt-3 btn-surface py-3 rounded-xl text-xs font-bold c-sage">從文字匯入</button>
+                        </div>
+                    </details>
+                    <div class="mt-4 pt-4" style="border-top: 1px solid var(--line)">
+                        <p class="text-xs text-muted mb-3">清除後無法復原。建議先備份；管理密碼會保留。</p>
+                        <button type="button" onclick="openClearDataModal()" class="w-full btn-surface py-3 rounded-xl text-xs font-bold c-loss">清除全部資料</button>
+                    </div>
+                </div>
+
+                <div class="settings-dialog-pane hidden" data-pane="assets">
+                    <p class="text-xs text-muted mb-4">啟用的資產會計入總覽與回測。關閉後從選單隱藏並排除計算，紀錄會保留。至少留一項。</p>
+                    <div class="space-y-3 text-xs">
+                        <label class="setting-switch">
+                            <input type="checkbox" id="asset-stock" checked onchange="saveAssetEnabled(this)">
+                            <span class="setting-switch-ui" aria-hidden="true"></span>
+                            <span class="setting-switch-label">股票</span>
+                            <span class="setting-switch-state" data-for="asset-stock">關</span>
+                        </label>
+                        <label class="setting-switch">
+                            <input type="checkbox" id="asset-gold" checked onchange="saveAssetEnabled(this)">
+                            <span class="setting-switch-ui" aria-hidden="true"></span>
+                            <span class="setting-switch-label">黃金</span>
+                            <span class="setting-switch-state" data-for="asset-gold">關</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-dialog-pane hidden" data-pane="privacy">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div>
+                            <div class="text-xs font-bold mb-1">目前狀態</div>
+                            <span id="privacy-status-pill" class="privacy-status-pill is-on">數值已隱藏</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted mb-3">隱藏後顯示 ****，要看需輸入密碼。</p>
+                    <button type="button" id="privacy-btn" onclick="togglePrivacy()" class="w-full btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">顯示數值</button>
+                </div>
+
+                <div class="settings-dialog-pane hidden" data-pane="alloc">
+                    <p class="text-xs text-muted mb-3">合計建議 100%。</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div id="alloc-wrap-stock" class="flex flex-col gap-1"><label class="stat-label text-[10px]">股票</label><input type="number" id="alloc-stock" min="0" max="100" step="1"></div>
+                        <div id="alloc-wrap-gold" class="flex flex-col gap-1"><label class="stat-label text-[10px]">黃金</label><input type="number" id="alloc-gold" min="0" max="100" step="1"></div>
+                    </div>
+                    <button type="button" onclick="saveAllocTargets()" class="w-full mt-3 btn-surface py-3 rounded-xl text-xs font-bold c-gold">儲存配置目標</button>
+                </div>
+
+                <div class="settings-dialog-pane hidden" data-pane="password">
+                    <p class="text-xs text-muted mb-3">修改後請記住新密碼。</p>
+                    <div class="space-y-3">
+                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">目前密碼</label><input type="password" id="pwd-current" class="w-full" placeholder="目前密碼" autocomplete="current-password"></div>
+                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">新密碼</label><input type="password" id="pwd-new" class="w-full" placeholder="新密碼" autocomplete="new-password"></div>
+                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">再次輸入新密碼</label><input type="password" id="pwd-new2" class="w-full" placeholder="確認新密碼" autocomplete="new-password"></div>
+                    </div>
+                    <button type="button" onclick="submitChangePassword()" class="w-full mt-4 btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">修改密碼</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="stock-edit-modal" class="fixed inset-0 z-[102] hidden flex-col items-stretch overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="stock-edit-modal-title" onclick="if(event.target===this)closeStockEditModal()">
@@ -7625,7 +7704,7 @@
                 'on': '開',
                 'off': '關',
                 'settings.title': '系統設定',
-                'settings.hint': '點標題展開設定',
+                'settings.hint': '點選項目開啟設定',
                 'data.title': '資料管理',
                 'data.desc': '匯入、匯出、清除資料',
                 'priv.title': '數值隱私',
@@ -8781,10 +8860,71 @@
             });
             const ta = document.getElementById('import-json-text');
             if (ta) ta.value = '';
+            closeSettingsDialog();
         }
         function initSettingsAccordion() {
-            document.querySelectorAll('#view-settings details.settings-fold').forEach(el => { el.open = false; });
+            closeSettingsDialog();
         }
+        let settingsDialogOpener = null;
+        function settingsDialogOpen() {
+            const dlg = document.getElementById('settings-dialog');
+            return !!dlg && !dlg.classList.contains('hidden');
+        }
+        function openSettingsDialog(btn) {
+            const dlg = document.getElementById('settings-dialog');
+            if (!dlg || !btn) return;
+            const key = btn.dataset.pane;
+            const title = btn.querySelector('.t');
+            const desc = btn.querySelector('.d');
+            const head = document.getElementById('settings-dialog-title');
+            head.textContent = title ? title.textContent : '';
+            head.className = title ? title.className : 't';
+            document.getElementById('settings-dialog-desc').textContent = desc ? desc.textContent : '';
+            dlg.querySelectorAll('.settings-dialog-pane').forEach((pane) => {
+                pane.classList.toggle('hidden', pane.dataset.pane !== key);
+            });
+            if (key === 'alloc') syncAllocToUI();
+            if (key === 'assets') syncAssetToUI();
+            settingsDialogOpener = btn;
+            dlg.classList.remove('hidden');
+            dlg.querySelector('.settings-dialog-body').scrollTop = 0;
+            dlg.querySelector('.settings-dialog-card').focus({ preventScroll: true });
+        }
+        function closeSettingsDialog() {
+            const dlg = document.getElementById('settings-dialog');
+            if (!dlg) return;
+            const wasOpen = settingsDialogOpen();
+            dlg.classList.add('hidden');
+            dlg.querySelectorAll('details.settings-fold').forEach(el => { el.open = false; });
+            ['pwd-current', 'pwd-new', 'pwd-new2', 'import-json-text'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const opener = settingsDialogOpener;
+            settingsDialogOpener = null;
+            if (wasOpen && opener && currentView === 'settings') opener.focus({ preventScroll: true });
+        }
+        (function bindSettingsDialog() {
+            const dlg = document.getElementById('settings-dialog');
+            if (!dlg) return;
+            // 按下與放開都在背景才關閉，避免在輸入框拖曳選字時誤關
+            let downOnBackdrop = false;
+            dlg.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === dlg; });
+            dlg.addEventListener('click', (e) => {
+                if (downOnBackdrop && e.target === dlg) closeSettingsDialog();
+                downOnBackdrop = false;
+            });
+            dlg.addEventListener('keydown', (e) => {
+                if (e.key !== 'Tab') return;
+                const items = Array.from(dlg.querySelectorAll('button, input, textarea, summary'))
+                    .filter((el) => !el.disabled && !el.closest('.hidden, details:not([open]) > .settings-fold-body'));
+                if (!items.length) return;
+                const first = items[0], last = items[items.length - 1];
+                const at = document.activeElement;
+                if (e.shiftKey && (at === first || !items.includes(at))) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+            });
+        })();
         function submitChangePassword() {
             const cur = document.getElementById('pwd-current').value;
             const n1 = document.getElementById('pwd-new').value;
@@ -8938,6 +9078,7 @@
             else if (editM && !editM.classList.contains('hidden')) closeStockEditModal();
             else if (clearM && !clearM.classList.contains('hidden')) closeClearDataModal();
             else if (p && !p.classList.contains('hidden')) closePrivacyPasswordModal();
+            else if (settingsDialogOpen()) closeSettingsDialog();
         });
 
         function fNum(val, isPrice = true) {
