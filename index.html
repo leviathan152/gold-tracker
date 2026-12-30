@@ -190,8 +190,7 @@
         body.asset-off-gold #view-overview .stat-card.gold,
         body.asset-off-stock .header-mark-dot.stock,
         body.asset-off-gold .header-mark-dot.gold,
-        body.asset-off-stock #inc-block-stock,
-        body.asset-off-gold #inc-block-gold,
+        body.asset-single #inc-fold,
         body.asset-off-stock #alloc-wrap-stock,
         body.asset-off-gold #alloc-wrap-gold,
         body.asset-single #alloc-vs-label,
@@ -7427,7 +7426,7 @@
                     </div>
                 </details>
 
-                <details class="settings-fold">
+                <details class="settings-fold" id="inc-fold">
                     <summary>
                         <div class="settings-fold-title">
                             <span class="t c-sage" data-i18n="inc.title">總覽計入設定</span>
@@ -7436,38 +7435,20 @@
                         <span class="settings-fold-chevron" aria-hidden="true"></span>
                     </summary>
                     <div class="settings-fold-body">
-                        <p class="text-xs text-muted mb-4">決定是否計入總覽現值與報酬率。</p>
+                        <p class="text-xs text-muted mb-4">開啟後，該資產的現值、成本、損益與報酬率會一起計入總覽。至少留一項。</p>
                         <div class="space-y-3 text-xs">
-                            <div id="inc-block-stock" class="rounded-xl border p-3 space-y-2" style="border-color: var(--line); background: var(--paper)">
-                                <div class="font-bold c-stock mb-1">股票</div>
-                                <label class="setting-switch">
-                                    <input type="checkbox" id="inc-stock-worth" onchange="saveIncludeFlags(this)">
-                                    <span class="setting-switch-ui" aria-hidden="true"></span>
-                                    <span class="setting-switch-label">計入總資產現值</span>
-                                    <span class="setting-switch-state" data-for="inc-stock-worth">關</span>
-                                </label>
-                                <label class="setting-switch">
-                                    <input type="checkbox" id="inc-stock-perf" onchange="saveIncludeFlags(this)">
-                                    <span class="setting-switch-ui" aria-hidden="true"></span>
-                                    <span class="setting-switch-label">計入總成本與總報酬率</span>
-                                    <span class="setting-switch-state" data-for="inc-stock-perf">關</span>
-                                </label>
-                            </div>
-                            <div id="inc-block-gold" class="rounded-xl border p-3 space-y-2" style="border-color: var(--line); background: var(--paper)">
-                                <div class="font-bold c-gold mb-1">黃金</div>
-                                <label class="setting-switch">
-                                    <input type="checkbox" id="inc-gold-worth" onchange="saveIncludeFlags(this)">
-                                    <span class="setting-switch-ui" aria-hidden="true"></span>
-                                    <span class="setting-switch-label">計入總資產現值</span>
-                                    <span class="setting-switch-state" data-for="inc-gold-worth">關</span>
-                                </label>
-                                <label class="setting-switch">
-                                    <input type="checkbox" id="inc-gold-perf" onchange="saveIncludeFlags(this)">
-                                    <span class="setting-switch-ui" aria-hidden="true"></span>
-                                    <span class="setting-switch-label">計入總成本與總報酬率</span>
-                                    <span class="setting-switch-state" data-for="inc-gold-perf">關</span>
-                                </label>
-                            </div>
+                            <label class="setting-switch">
+                                <input type="checkbox" id="inc-stock-worth" checked onchange="saveIncludeFlags(this)">
+                                <span class="setting-switch-ui" aria-hidden="true"></span>
+                                <span class="setting-switch-label">股票</span>
+                                <span class="setting-switch-state" data-for="inc-stock-worth">關</span>
+                            </label>
+                            <label class="setting-switch">
+                                <input type="checkbox" id="inc-gold-worth" checked onchange="saveIncludeFlags(this)">
+                                <span class="setting-switch-ui" aria-hidden="true"></span>
+                                <span class="setting-switch-label">黃金</span>
+                                <span class="setting-switch-state" data-for="inc-gold-worth">關</span>
+                            </label>
                         </div>
                     </div>
                 </details>
@@ -7772,10 +7753,15 @@
         try { localStorage.removeItem(K_COLL); localStorage.removeItem(K_COLL_SELL); } catch (e) {}
         let marketPrices = JSON.parse(localStorage.getItem(K_PRC)) || {};
         let priceMeta = JSON.parse(localStorage.getItem(K_PRC_META) || '{}') || {};
-        let includeFlags = { ...defaultInc, ...JSON.parse(localStorage.getItem(K_INC) || '{}') };
-        Object.keys(defaultInc).forEach(k => { if (includeFlags[k] === undefined) includeFlags[k] = defaultInc[k]; });
-        includeFlags.collWorth = false;
-        includeFlags.collPerf = false;
+        /** 每項資產只有一個計入開關：成本與報酬跟著現值走，舊版拆開的設定也一併對齊 */
+        function normalizeInc(raw) {
+            const src = raw && typeof raw === 'object' ? raw : {};
+            let stock = src.stockWorth === undefined ? defaultInc.stockWorth : !!src.stockWorth;
+            let gold = src.goldWorth === undefined ? defaultInc.goldWorth : !!src.goldWorth;
+            if (!stock && !gold) { stock = true; gold = true; }
+            return { stockWorth: stock, stockPerf: stock, goldWorth: gold, goldPerf: gold, collWorth: false, collPerf: false };
+        }
+        let includeFlags = normalizeInc(JSON.parse(localStorage.getItem(K_INC) || '{}'));
         let assetOn = { ...defaultAssets };
         try {
             const savedAssets = JSON.parse(localStorage.getItem(K_ASSET) || '{}');
@@ -7877,10 +7863,12 @@
             return !!(assetOn && assetOn[kind]);
         }
         function activeInc() {
-            const inc = { ...includeFlags, collWorth: false, collPerf: false };
-            if (!assetEnabled('stock')) { inc.stockWorth = false; inc.stockPerf = false; }
-            if (!assetEnabled('gold')) { inc.goldWorth = false; inc.goldPerf = false; }
-            return inc;
+            // 只啟用一項資產時，總覽固定計入該項
+            if (!assetEnabled('stock') || !assetEnabled('gold')) {
+                const stock = assetEnabled('stock'), gold = assetEnabled('gold');
+                return { stockWorth: stock, stockPerf: stock, goldWorth: gold, goldPerf: gold, collWorth: false, collPerf: false };
+            }
+            return normalizeInc(includeFlags);
         }
         function computeAssetWorth() {
             const goldTWD_g = currentGoldTwdPerGram();
@@ -8769,6 +8757,7 @@
                 alert('至少要保留一項資產可以操作。');
                 return;
             }
+            const reopened = (stock && !assetEnabled('stock')) || (gold && !assetEnabled('gold'));
             assetOn = { stock, gold };
             try { localStorage.setItem(K_ASSET, JSON.stringify(assetOn)); } catch (e) {}
             refreshAssetSwitchLabels();
@@ -8783,6 +8772,8 @@
             lastChartSig = '';
             applyAssetVisibility();
             updateUI();
+            // 停用期間沒抓報價，重新啟用要立刻補抓
+            if (reopened) fetchAllPrices().catch((e) => console.error(e));
         }
         function applyAssetVisibility() {
             const stockOn = assetEnabled('stock');
@@ -8802,13 +8793,11 @@
         }
         function syncIncludeToUI() {
             document.getElementById('inc-stock-worth').checked = !!includeFlags.stockWorth;
-            document.getElementById('inc-stock-perf').checked = !!includeFlags.stockPerf;
             document.getElementById('inc-gold-worth').checked = !!includeFlags.goldWorth;
-            document.getElementById('inc-gold-perf').checked = !!includeFlags.goldPerf;
             refreshIncludeSwitchLabels();
         }
         function refreshIncludeSwitchLabels() {
-            ['inc-stock-worth', 'inc-stock-perf', 'inc-gold-worth', 'inc-gold-perf'].forEach((id) => {
+            ['inc-stock-worth', 'inc-gold-worth'].forEach((id) => {
                 const input = document.getElementById(id);
                 const state = document.querySelector('.setting-switch-state[data-for="' + id + '"]');
                 if (!input || !state) return;
@@ -8820,14 +8809,14 @@
             document.getElementById('alloc-gold').value = allocTargets.gold;
         }
         function saveIncludeFlags(el) {
-            includeFlags = {
-                stockWorth: document.getElementById('inc-stock-worth').checked,
-                stockPerf: document.getElementById('inc-stock-perf').checked,
-                goldWorth: document.getElementById('inc-gold-worth').checked,
-                goldPerf: document.getElementById('inc-gold-perf').checked,
-                collWorth: false,
-                collPerf: false
-            };
+            const stockWorth = document.getElementById('inc-stock-worth').checked;
+            const goldWorth = document.getElementById('inc-gold-worth').checked;
+            if (!stockWorth && !goldWorth) {
+                syncIncludeToUI();
+                alert('總覽至少要計入一項資產。');
+                return;
+            }
+            includeFlags = normalizeInc({ stockWorth, goldWorth });
             localStorage.setItem(K_INC, JSON.stringify(includeFlags));
             refreshIncludeSwitchLabels();
             if (el && el.closest) {
@@ -9184,8 +9173,9 @@
             if (inc.goldWorth) tot += gV;
             if (inc.collWorth) tot += cV;
             const built = buildAllocSlices(sV, gV, cV, inc);
-            syncAllocSplitUI(built.multiStock, built.detail);
-            const showBoth = !built.detail && assetEnabled('stock') && assetEnabled('gold');
+            const bothIncluded = !!(inc.stockWorth && inc.goldWorth);
+            syncAllocSplitUI(built.multiStock, built.detail, bothIncluded);
+            const showBoth = !built.detail && bothIncluded;
             const rows = built.slices.map((s) => ({
                 key: s.key,
                 name: s.name,
@@ -9452,9 +9442,7 @@
             setText('total-all-cost', fNum(tHoldNet));
             setText('total-all-dividend', fNum(tDivAll));
             setText('total-all-worth', fNum(tV));
-            let tUnreal = 0;
-            if (inc.stockWorth) tUnreal += sV - sHoldNet;
-            if (inc.goldWorth) tUnreal += gV - gC;
+            const tUnreal = tV - tHoldNet;
             const tXirr = xirr(buildTotalCashflows(sV, gV, cV, inc));
             setUnrealText('total-unreal', tUnreal);
             const tRealEl = document.getElementById('total-realized');
@@ -9462,8 +9450,9 @@
                 tRealEl.innerText = fNum(tReal);
                 setSignedClass('total-realized', tReal);
             }
-            setText('total-all-perf', fNum(tPerf, false));
-            setSignedClass('total-all-perf', tPerf);
+            const hasPerfBasis = tHoldNet + tSoldCost > 0;
+            setText('total-all-perf', hasPerfBasis || isPrivacyMode ? fNum(tPerf, false) : '--');
+            setSignedClass('total-all-perf', hasPerfBasis ? tPerf : null);
             setText('total-xirr', fXirr(tXirr));
             setSignedClass('total-xirr', tXirr && (typeof tXirr === 'number' ? tXirr : tXirr.rate));
             const sideBase = Math.max(0, (inc.stockWorth ? sV : 0) + (inc.goldWorth ? gV : 0));
@@ -9943,7 +9932,7 @@
             }
             return { slices, multiStock: stocks.length > 1, detail, stockTotal };
         }
-        function syncAllocSplitUI(multi, detailOn) {
+        function syncAllocSplitUI(multi, detailOn, bothIncluded) {
             const wrap = document.getElementById('alloc-split');
             if (wrap) wrap.classList.toggle('hidden', !multi);
             const totalBtn = document.getElementById('alloc-split-total');
@@ -9959,7 +9948,7 @@
             const sub = document.getElementById('alloc-sub');
             if (sub) sub.textContent = '';
             const vs = document.getElementById('alloc-vs-label');
-            if (vs) vs.classList.toggle('hidden', !!detailOn);
+            if (vs) vs.classList.toggle('hidden', !!detailOn || !bothIncluded);
             const panel = document.querySelector('#view-overview .alloc-panel');
             if (panel) panel.classList.toggle('is-detail', !!detailOn);
         }
@@ -11564,9 +11553,7 @@
             if (data.prices) { marketPrices = data.prices; touched = true; }
             if (data.priceMeta && typeof data.priceMeta === 'object') { priceMeta = data.priceMeta; touched = true; }
             if (data.includeFlags && typeof data.includeFlags === 'object') {
-                includeFlags = { ...defaultInc, ...data.includeFlags };
-                includeFlags.collWorth = false;
-                includeFlags.collPerf = false;
+                includeFlags = normalizeInc(data.includeFlags);
                 touched = true;
             }
             if (data.allocTargets && typeof data.allocTargets === 'object') {
@@ -15653,7 +15640,7 @@
             },
             'total-cost': {
                 title: '持倉成本',
-                eq: '股票持倉淨成本 ＋ 黃金持倉成本（只算還在手上的）',
+                eq: '股票持倉淨成本 ＋ 黃金持倉成本（只算有計入、還在手上的）',
                 body: '<p>股票買入用登錄成本。股利再投入只算「成本 − 配發股利」，少於 0 就當 0。現金股利成本是 0。</p><p>黃金用購入總額，工費算在裡面。</p><p>已賣出的部位不算在這裡。現值 − 持倉成本 ＝ 未實現損益。總報酬率的分母另外加上已賣出的買入成本。</p>'
             },
             'total-perf': {
@@ -15679,7 +15666,7 @@
             alloc: {
                 title: '資產配置',
                 eq: '這一塊現值 ÷ 淨值',
-                body: '<p>淨值是有計入的股票現值加黃金現值。切到細項時，圓環改成各檔股票的現值。</p><p>目標占比只在股票和黃金都開啟時拿來對照。建議兩者合計 100%。</p>'
+                body: '<p>淨值是有計入的股票現值加黃金現值。切到細項時，圓環改成各檔股票的現值。</p><p>目標占比只在股票和黃金都計入總覽時拿來對照。建議兩者合計 100%。</p>'
             },
             'stock-worth': {
                 title: '股票現值',
@@ -15890,9 +15877,7 @@
             let tHold = 0, tReal = 0, tSold = 0;
             if (inc.stockPerf) { tHold += sHoldNet; tReal += sSellSum; tSold += sSoldCost; }
             if (inc.goldPerf) { tHold += gC; tReal += gSellSum; tSold += gSoldCost; }
-            let tUnreal = 0;
-            if (inc.stockWorth) tUnreal += sV - sHoldNet;
-            if (inc.goldWorth) tUnreal += gV - gC;
+            const tUnreal = tV - tHold;
             const sFlows = buildStockCashflows(sV);
             const tFlows = buildTotalCashflows(sV, gV, 0, inc);
             return {
@@ -15915,18 +15900,18 @@
                     const parts = [];
                     if (book.inc.stockWorth) parts.push('股票 ' + helpMoney(book.sV));
                     if (book.inc.goldWorth) parts.push('黃金 ' + helpMoney(book.gV));
-                    if (!parts.length) return '股票和黃金都沒打開計入現值，總覽這格是 ' + helpMoney(0) + '。';
+                    if (!parts.length) return '股票和黃金都沒計入，總覽這格是 ' + helpMoney(0) + '。';
                     let line = parts.join(' ＋ ') + ' ＝ ' + helpMoney(book.tV) + '。';
                     const off = [];
                     if (stockRecs.length && !book.inc.stockWorth) off.push('股票');
                     if (goldRecs.length && !book.inc.goldWorth) off.push('黃金');
-                    if (off.length) line += off.join('、') + '沒打開計入現值，所以沒加進去。';
+                    if (off.length) line += off.join('、') + '沒計入總覽，所以沒加進去。';
                     return line;
                 }
                 case 'dividend': {
                     if (!stockRecs.length) return helpEmpty();
                     let line = '股利欄位相加是 ' + helpMoney(book.sD) + '。';
-                    if (!book.inc.stockPerf) line += ' 總覽沒把股票計入成本與報酬，畫面上的累計股利會是 ' + helpMoney(0) + '。';
+                    if (!book.inc.stockPerf) line += ' 股票沒計入總覽，畫面上的累計股利會是 ' + helpMoney(0) + '。';
                     return line;
                 }
                 case 'total-cost': {
@@ -15936,12 +15921,13 @@
                     if (book.inc.goldPerf) parts.push('黃金 ' + helpMoney(book.gC));
                     let line = parts.length
                         ? parts.join(' ＋ ') + ' ＝ ' + helpMoney(book.tHold) + '。'
-                        : '成本與報酬都沒計入，總覽這格是 ' + helpMoney(0) + '。';
+                        : '股票和黃金都沒計入，總覽這格是 ' + helpMoney(0) + '。';
                     if (drip) line += ' 一筆再投入：成本 ' + helpMoney(num(drip.cost)) + ' − 股利 ' + helpMoney(num(drip.dividend)) + ' ＝ ' + helpMoney(netHoldingCashCost(drip)) + '。';
                     return line;
                 }
                 case 'total-perf': {
                     if (!stockRecs.length && !goldRecs.length && !stockSells.length && !goldSells.length) return helpEmpty();
+                    if (!(book.tHold + book.tSold > 0)) return '計入的資產還沒有成本，總報酬率顯示 --。';
                     return '（' + helpMoney(book.tV) + ' ＋ ' + helpMoney(book.tReal) + ' − ' + helpMoney(book.tHold) + '）÷（' + helpMoney(book.tHold) + ' ＋ ' + helpMoney(book.tSold) + '）＝ ' + helpPct(book.tPerf) + '。';
                 }
                 case 'unreal': {
@@ -15949,7 +15935,7 @@
                     const parts = [];
                     if (book.inc.stockWorth) parts.push('股票 ' + helpMoney(book.sV) + ' − ' + helpMoney(book.sHoldNet));
                     if (book.inc.goldWorth) parts.push('黃金 ' + helpMoney(book.gV) + ' − ' + helpMoney(book.gC));
-                    if (!parts.length) return '現值都沒計入，未實現是 ' + helpMoney(0) + '。';
+                    if (!parts.length) return '股票和黃金都沒計入，未實現是 ' + helpMoney(0) + '。';
                     return parts.join('，') + '，合計 ' + helpMoney(book.tUnreal) + '。';
                 }
                 case 'xirr': {
