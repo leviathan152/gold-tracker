@@ -2295,61 +2295,61 @@
             font-weight: 700;
             padding: 0.375rem 0.75rem;
         }
-        #view-salary .sal-kicker {
+        :is(#view-salary, #entry-dialog) .sal-kicker {
             margin: 0.95rem 0 0.4rem;
             font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             color: var(--ink);
         }
-        #view-salary .sal-slip-grid {
+        :is(#view-salary, #entry-dialog) .sal-slip-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 0.65rem 0.7rem;
         }
-        #view-salary .sal-slip-grid.is-pair {
+        :is(#view-salary, #entry-dialog) .sal-slip-grid.is-pair {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             max-width: 36rem;
         }
-        #view-salary .sal-slip-grid.is-when {
+        :is(#view-salary, #entry-dialog) .sal-slip-grid.is-when {
             grid-template-columns: repeat(3, minmax(0, 1fr));
             max-width: 42rem;
         }
-        #view-salary .sal-slip-grid + .sal-slip-grid { margin-top: 0.65rem; }
-        #view-salary .sal-more summary {
+        :is(#view-salary, #entry-dialog) .sal-slip-grid + .sal-slip-grid { margin-top: 0.65rem; }
+        :is(#view-salary, #entry-dialog) .sal-more summary {
             cursor: pointer;
             color: var(--muted);
             font-size: 0.75rem;
             font-weight: 750;
             margin: 0.9rem 0 0.45rem;
         }
-        #view-salary .sal-sum {
+        :is(#view-salary, #entry-dialog) .sal-sum {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 0.45rem;
             margin-top: 0.9rem;
         }
-        #view-salary .sal-sum.is-raise { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        #view-salary .sal-sum div {
+        :is(#view-salary, #entry-dialog) .sal-sum.is-raise { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        :is(#view-salary, #entry-dialog) .sal-sum div {
             border-radius: 12px;
             padding: 0.55rem 0.7rem;
             background: rgba(127, 154, 138, 0.08);
             min-width: 0;
         }
-        #view-salary .sal-sum span {
+        :is(#view-salary, #entry-dialog) .sal-sum span {
             display: block;
             color: var(--muted);
             font-size: 0.68rem;
             font-weight: 700;
         }
-        #view-salary .sal-sum b {
+        :is(#view-salary, #entry-dialog) .sal-sum b {
             display: block;
             margin-top: 0.12rem;
             font-size: 0.92rem;
             font-weight: 750;
             font-variant-numeric: tabular-nums;
         }
-        #view-salary .sal-sum .is-real { background: rgba(90, 140, 110, 0.16); }
+        :is(#view-salary, #entry-dialog) .sal-sum .is-real { background: rgba(90, 140, 110, 0.16); }
         #view-salary .sal-legacy-row {
             display: flex;
             align-items: center;
@@ -2363,11 +2363,11 @@
         #view-salary .sal-table.is-pay { min-width: 860px; }
         #view-salary .sal-table.is-raise { min-width: 520px; }
         @media (max-width: 860px) {
-            #view-salary .sal-slip-grid,
-            #view-salary .sal-slip-grid.is-pair,
-            #view-salary .sal-sum,
-            #view-salary .sal-sum.is-raise { grid-template-columns: 1fr 1fr; max-width: none; }
-            #view-salary .sal-sum .is-real { grid-column: 1 / -1; }
+            :is(#view-salary, #entry-dialog) .sal-slip-grid,
+            :is(#view-salary, #entry-dialog) .sal-slip-grid.is-pair,
+            :is(#view-salary, #entry-dialog) .sal-sum,
+            :is(#view-salary, #entry-dialog) .sal-sum.is-raise { grid-template-columns: 1fr 1fr; max-width: none; }
+            :is(#view-salary, #entry-dialog) .sal-sum .is-real { grid-column: 1 / -1; }
         }
         .sal-head-row {
             display: flex;
@@ -2489,7 +2489,7 @@
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 0.7rem 0.75rem;
         }
-        #view-salary .sal-field {
+        :is(#view-salary, #entry-dialog) .sal-field {
             display: flex;
             flex-direction: column;
             gap: 0.28rem;
@@ -2498,8 +2498,8 @@
             font-size: 0.72rem;
             font-weight: 700;
         }
-        #view-salary .sal-field input,
-        #view-salary .sal-field select { width: 100%; }
+        :is(#view-salary, #entry-dialog) .sal-field input,
+        :is(#view-salary, #entry-dialog) .sal-field select { width: 100%; }
         #view-salary select {
             color: var(--ink) !important;
             background-color: rgba(255, 255, 255, 0.92) !important;
@@ -2520,15 +2520,15 @@
             background: #10182e;
             color: #e8eefc;
         }
-        #view-salary .sal-preview,
-        #view-salary .sal-hint {
+        :is(#view-salary, #entry-dialog) .sal-preview,
+        :is(#view-salary, #entry-dialog) .sal-hint {
             margin: 0.7rem 0 0;
             color: var(--muted);
             font-size: 0.74rem;
             line-height: 1.5;
         }
-        #view-salary .sal-preview:empty,
-        #view-salary .sal-hint:empty { display: none; }
+        :is(#view-salary, #entry-dialog) .sal-preview:empty,
+        :is(#view-salary, #entry-dialog) .sal-hint:empty { display: none; }
         #view-salary .sal-months-head {
             display: flex;
             align-items: flex-end;
@@ -6464,6 +6464,149 @@
             .settings-dialog-head { padding: 1rem 1rem 0.85rem 1.15rem; }
             .settings-dialog-body { padding: 1rem 1.15rem 1.15rem; }
         }
+        /* 登錄視窗 */
+        .record-find.has-add { align-items: center; gap: 0.5rem; flex-shrink: 0; margin-bottom: 0.6rem; }
+        .record-find.has-add input { min-width: 0; height: 2.4rem; }
+        .entry-add, .entry-save {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+            height: 2.4rem;
+            padding: 0 1.1rem;
+            border: 0;
+            border-radius: 12px;
+            background: #2f6246;
+            color: #fff;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .entry-add:hover, .entry-save:hover { background: #254f38; }
+        .entry-add:active, .entry-save:active { transform: scale(0.97); }
+        #view-salary .sal-sub-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+        #view-salary .sal-sub-row:has(#sp-scope-wrap.hidden) { grid-template-columns: minmax(0, 1fr) auto; }
+        #view-salary .sal-sub-row .entry-add { height: auto; min-height: 2.25rem; }
+
+        .entry-dialog:not(.hidden) { display: flex; align-items: center; justify-content: center; }
+        .entry-dialog[id] .entry-dialog-card {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 34rem;
+            max-height: 100%;
+            min-height: 0;
+            padding: 0 !important;
+            overflow: hidden;
+            background: #fbfdfb !important;
+            outline: none;
+            transition: max-width 0.25s var(--ease-out);
+        }
+        #entry-dialog[data-entry="pay"] .entry-dialog-card { max-width: 46rem; }
+        .entry-dialog[id] .stat-label { color: var(--ink-soft) !important; font-size: 0.75rem !important; letter-spacing: 0; margin: 0; }
+        .entry-dialog[id] input, .entry-dialog[id] input::placeholder { text-align: left !important; }
+        .entry-dialog .settings-dialog-head .t { color: var(--ink); }
+        .entry-top { flex-shrink: 0; padding: 1rem 1.4rem 0; }
+        .entry-top.hidden, .entry-pane.hidden, .entry-seg.hidden, .entry-more.hidden { display: none !important; }
+        .entry-seg {
+            display: flex;
+            gap: 0.2rem;
+            padding: 0.25rem;
+            border-radius: 13px;
+            background: rgba(63, 122, 88, 0.09);
+        }
+        .entry-seg button {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 0.5rem 0.4rem;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--ink-soft);
+            font-size: 0.8rem;
+            font-weight: 650;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+        .entry-seg button.is-on { background: #fff; color: #2f6246; box-shadow: 0 1px 4px rgba(36, 78, 56, 0.16); }
+        .entry-seg button.hidden { display: none; }
+        .entry-seg.is-sub { background: transparent; padding: 0; gap: 0.35rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .entry-seg.is-sub button { flex: 0 0 auto; padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid rgba(63, 122, 88, 0.2); font-size: 0.75rem; }
+        .entry-seg.is-sub button.is-on { background: #e2f0e7; border-color: #8fbc9f; box-shadow: none; }
+        .entry-dialog .entry-native { display: none !important; }
+        .entry-pane { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+        .entry-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.4rem 1.1rem; }
+        .entry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem 0.8rem; }
+        .entry-fields > div { min-width: 0; gap: 0.35rem; }
+        .entry-fields > .is-wide { grid-column: 1 / -1; }
+        @media (min-width: 520px) { .entry-fields > .is-wide:not(#stock-cost-wrap):not(#stock-div-field):not(#es-stock-cost-wrap):not(#es-stock-div-field) { grid-column: auto; } }
+        .entry-dialog label.stat-label, .entry-dialog .stock-lots-head .stat-label, #entry-dialog .sal-field { color: var(--ink-soft); font-size: 0.75rem; font-weight: 650; }
+        .entry-dialog input:not([type="hidden"]):not(.date-pick-native),
+        .entry-dialog .code-pick-btn, .entry-dialog .date-pick-btn { width: 100%; min-width: 0; height: 2.6rem; font-size: 0.85rem !important; padding-left: 0.8rem; padding-right: 0.7rem; }
+        #sp-form-card input { height: 2.4rem !important; }
+        .entry-note { margin: 0.8rem 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--muted); }
+        .entry-dialog .stock-lots { margin-top: 1rem; padding-top: 0.9rem; }
+        .entry-dialog .stock-lots.is-single .lot-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .entry-dialog .stock-lots.is-single .lot-remove { display: none; }
+        .entry-dialog .lot-row { margin-bottom: 0.6rem; }
+        .entry-dialog .lot-remove { height: 2.6rem; }
+        .entry-dialog .lot-sum { margin-top: 0.7rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: rgba(63, 122, 88, 0.08); font-size: 0.75rem; line-height: 1.6; }
+        .entry-preview { margin-top: 1rem; padding: 0.75rem 0.95rem; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(63, 122, 88, 0.06); display: grid; gap: 0.4rem; }
+        .entry-preview:empty { display: none; }
+        .entry-preview div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 0.78rem; color: var(--ink-soft); }
+        .entry-preview b { color: var(--ink); font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+        .entry-foot { flex-shrink: 0; display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; padding: 0.85rem 1.4rem 1.1rem; }
+        .entry-save { min-width: 7rem; height: 2.6rem; padding: 0 1.3rem; }
+        .entry-cancel, .entry-more { height: 2.6rem; padding: 0 1rem; border-radius: 12px; font-size: 0.8rem; font-weight: 650; color: var(--ink-soft); background: transparent; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+        .entry-cancel:hover { background: rgba(63, 122, 88, 0.08); }
+        .entry-more { border-color: rgba(63, 122, 88, 0.25); color: #2f6246; }
+        .entry-more:hover { background: #e7f3eb; }
+        .entry-pin { flex-shrink: 0; padding: 0.7rem 1.4rem 0; border-top: 1px solid var(--line-strong); background: #f4f9f5; }
+        .entry-pin + .entry-foot { background: #f4f9f5; }
+        #entry-dialog .sal-slip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #entry-dialog .sal-slip-grid.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+        #entry-dialog .sal-slip-grid.is-one { grid-template-columns: 1fr; }
+        #entry-dialog .sal-kicker { margin: 1.3rem 0 0.55rem; font-size: 0.8rem; }
+        #entry-dialog .sal-hint.is-lead { margin: -0.3rem 0 0.6rem; }
+        #entry-dialog .sal-sum { margin-top: 1rem; }
+        #entry-dialog .entry-pin .sal-sum { margin-top: 0; }
+        #entry-dialog .entry-pin .sal-sum b { font-size: 0.85rem; }
+        #entry-dialog #sp-preview { display: none; }
+        #entry-dialog .sal-sum.is-raise { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #entry-dialog .sal-sum.is-raise .is-real { grid-column: auto; }
+        @media (max-width: 860px) {
+            #view-salary .sal-sub-row { grid-template-columns: minmax(0, 1fr) auto; }
+            #view-salary .sal-sub-row:has(#sp-scope-wrap.hidden) { grid-template-columns: minmax(0, 1fr); }
+            #view-salary .sal-sub-row .asset-subnav { grid-column: 1 / -1; }
+            #view-salary .sal-sub-row .entry-add { min-height: 2.5rem; }
+        }
+        @media (max-width: 640px) {
+            .record-find.has-add input { flex: 1; width: auto; }
+            .entry-top { padding: 0.85rem 1.1rem 0; }
+            .entry-scroll { padding: 0.9rem 1.1rem 1rem; }
+            .entry-foot { padding: 0.75rem 1.1rem 1rem; }
+            .entry-pin { padding: 0.6rem 1.1rem 0; }
+            .entry-save { flex: 1; min-width: 0; }
+            .entry-cancel, .entry-more { padding: 0 0.7rem; }
+            .entry-dialog input:not([type="hidden"]):not(.date-pick-native),
+            .entry-dialog .code-pick-btn, .entry-dialog .date-pick-btn { height: 2.75rem; font-size: 16px !important; }
+            #sp-form-card input { height: 2.6rem !important; }
+            .entry-dialog .lot-remove { height: 2.75rem; }
+            #entry-dialog .sal-slip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #entry-dialog .sal-slip-grid.is-one { grid-template-columns: 1fr; }
+            #entry-dialog .entry-pin .sal-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+            #entry-dialog .entry-pin .sal-sum div { padding: 0.35rem 0.5rem; }
+            #entry-dialog .entry-pin .sal-sum .is-real { grid-column: span 2; }
+            #entry-dialog .entry-pin .sal-sum b { font-size: 0.78rem; }
+            #entry-dialog .sal-sum.is-raise div { padding: 0.5rem; }
+            #entry-dialog .sal-sum.is-raise b { font-size: 0.78rem; }
+            .entry-seg.is-sub button { padding: 0.35rem 0.7rem; }
+        }
     </style>
 </head>
 <body data-view="overview">
@@ -6662,49 +6805,13 @@
 
         <div id="section-stock" class="hidden">
             <div class="asset-subnav flex gap-2 mb-2 flex-wrap">
-                <button type="button" id="sub-stock-hold" onclick="switchStockSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-stock">持倉登錄</button>
+                <button type="button" id="sub-stock-hold" onclick="switchStockSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-stock">持倉紀錄</button>
                 <button type="button" id="sub-stock-sell" onclick="switchStockSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
                 <button type="button" id="sub-stock-sum" onclick="switchStockSub('sum')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">成分股</button>
                 <button type="button" id="sub-stock-div" onclick="switchStockSub('div')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">股利年表</button>
             </div>
             <div id="stock-panel-hold">
-            <div id="stock-input-card" class="card entry-card">
-                <div class="entry-stack">
-                <div class="entry-row">
-                    <div class="entry-grid">
-                    <input type="hidden" id="stock-edit-idx" value="-1">
-                    <div class="flex flex-col gap-1">
-                        <label class="stat-label text-[10px]" for="stock-code">標的代號</label>
-                        <div class="flex gap-2">
-                            <select id="stock-code" class="w-full flex-1">
-                                <option value="">選擇代號</option>
-                            </select>
-                            <button type="button" onclick="promptAddStockCode('stock-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號">＋</button>
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">購買日期</label><input type="date" id="stock-date"></div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">交易類型</label><select id="stock-type" onchange="toggleStockDiv()"><option value="buy">買入</option><option value="dividend">股利再投入</option><option value="cash_div">現金股利</option></select></div>
-                    <div class="flex flex-col gap-1" id="stock-shares-wrap"><label class="stat-label text-[10px]">股數</label><input type="number" id="stock-shares"></div>
-                    <div class="flex flex-col gap-1" id="stock-price-wrap"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" id="stock-buy-price"></div>
-                    <div class="flex flex-col gap-1" id="stock-cost-wrap"><label class="stat-label text-[10px]">總投入成本</label><input type="number" id="stock-cost" placeholder="空白則單價×股數"></div>
-                    <div id="stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="stock-div-amount" oninput="refreshLotSummary('stock')" title="再投入只填一次。整股、零股用＋分成多筆成交，成本會加總。"></div>
-                    </div>
-                    <div class="entry-actions">
-                        <button id="stock-btn" onclick="saveStock()" class="btn-primary font-bold tracking-wide">確認登錄</button>
-                    </div>
-                </div>
-                <div id="stock-lots-panel" class="stock-lots hidden">
-                    <div class="stock-lots-head">
-                        <span class="stat-label text-[10px]">成交明細</span>
-                        <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('stock', null, true)" title="再加一筆成交">＋</button>
-                    </div>
-                    <div id="stock-lots-list"></div>
-                    <p id="stock-lots-sum" class="lot-sum"></p>
-                </div>
-                </div>
-                <p class="entry-hint">成本空白＝單價×股數。整股／零股可按＋分開。</p>
-            </div>
-            <div class="record-find"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"></div>
+            <div class="record-find has-add"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"><button type="button" class="entry-add" data-entry-open="stock" aria-haspopup="dialog" onclick="openEntryDialog('stock')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增紀錄</span></button></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[820px]">
@@ -6717,33 +6824,7 @@
             </div>
             </div>
             <div id="stock-panel-sell" class="hidden">
-                <div id="stock-sell-input-card" class="card entry-card panel-sell">
-                    <p class="entry-hint" style="margin-top:0;margin-bottom:0.4rem">賣出依 FIFO 扣除；成本空白則自動計算。</p>
-                    <div class="entry-row">
-                    <div class="entry-grid">
-                        <input type="hidden" id="stock-sell-edit-idx" value="-1">
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">賣出日期</label><input type="date" id="stock-sell-date"></div>
-                        <div class="flex flex-col gap-1">
-                            <label class="stat-label text-[10px]" for="stock-sell-code">標的代號</label>
-                            <div class="flex gap-2">
-                                <select id="stock-sell-code" class="w-full flex-1">
-                                    <option value="">選擇代號</option>
-                                </select>
-                                <button type="button" onclick="promptAddStockCode('stock-sell-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號">＋</button>
-                            </div>
-                        </div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">賣出數量</label><input type="number" step="0.001" id="stock-sell-qty"></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">數量單位</label><select id="stock-sell-unit"><option value="share">股</option><option value="lot">張（1000 股）</option></select></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">賣出金額</label><input type="number" step="0.01" id="stock-sell-amount"></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">買入成本</label><input type="number" step="0.01" id="stock-sell-cost" title="空白＝FIFO 自動" placeholder="空白＝自動"></div>
-                    </div>
-                    <div class="entry-actions">
-                        <button type="button" onclick="saveStockSell()" class="btn-sell font-bold tracking-wide">確認賣出</button>
-                        <button type="button" id="stock-sell-cancel" onclick="clearStockSellForm()" class="hidden btn-surface font-bold">取消</button>
-                    </div>
-                    </div>
-                </div>
-                <div class="record-find"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"></div>
+                <div class="record-find has-add"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"><button type="button" class="entry-add" data-entry-open="stockSell" aria-haspopup="dialog" onclick="openEntryDialog('stockSell')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增賣出</span></button></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -6987,29 +7068,11 @@
 
         <div id="section-gold" class="hidden">
             <div class="asset-subnav flex gap-2 mb-2">
-                <button type="button" id="sub-gold-hold" onclick="switchGoldSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-gold">持倉登錄</button>
+                <button type="button" id="sub-gold-hold" onclick="switchGoldSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-gold">持倉紀錄</button>
                 <button type="button" id="sub-gold-sell" onclick="switchGoldSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
             </div>
             <div id="gold-panel-hold">
-            <div id="gold-input-card" class="card entry-card">
-                <div class="entry-row">
-                    <div class="entry-grid">
-                    <input type="hidden" id="gold-edit-idx" value="-1">
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">資產名稱</label><input type="text" id="gold-name" placeholder="實體金條/黃金存摺"></div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">購買日期</label><input type="date" id="gold-date"></div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">持有重量</label><input type="number" step="0.001" id="gold-weight"></div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">單位</label><select id="gold-unit"><option value="g">公克</option><option value="ts">台錢</option></select></div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">總購入成本</label><input type="number" id="gold-cost" placeholder="實付總額"></div>
-                    <div class="flex flex-col gap-1"><label class="stat-label text-[10px]" title="購買當日每公克金價（新台幣）">購入金價／公克</label><input type="number" step="0.01" id="gold-buy-price-g" placeholder="NT$/公克"></div>
-                    </div>
-                    <div class="entry-actions">
-                        <button id="gold-btn" onclick="saveGold()" class="btn-gold font-bold tracking-wide">登錄黃金</button>
-                        <button id="gold-cancel" onclick="clearGoldForm()" class="hidden btn-surface font-bold">取消</button>
-                    </div>
-                </div>
-                <p class="entry-hint">工費＝購入成本 −（公克 × 金價）。未填金價時顯示 —。</p>
-            </div>
-            <div class="record-find"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"></div>
+            <div class="record-find has-add"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"><button type="button" class="entry-add" data-entry-open="gold" aria-haspopup="dialog" onclick="openEntryDialog('gold')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增紀錄</span></button></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[900px]">
@@ -7031,25 +7094,7 @@
             </div>
             </div>
             <div id="gold-panel-sell" class="hidden">
-                <div id="gold-sell-input-card" class="card entry-card panel-sell">
-                    <p class="entry-hint" style="margin-top:0;margin-bottom:0.4rem">賣出依 FIFO 扣除；成本空白則自動計算。</p>
-                    <div class="entry-row">
-                    <div class="entry-grid">
-                        <input type="hidden" id="gold-sell-edit-idx" value="-1">
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">賣出日期</label><input type="date" id="gold-sell-date"></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">備註名稱</label><input type="text" id="gold-sell-name" placeholder="選填"></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">賣出重量</label><input type="number" step="0.001" id="gold-sell-qty"></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">單位</label><select id="gold-sell-unit"><option value="g">公克</option><option value="ts">台錢</option></select></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">賣出金額</label><input type="number" step="0.01" id="gold-sell-amount"></div>
-                        <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">買入成本</label><input type="number" step="0.01" id="gold-sell-cost" placeholder="空白＝自動"></div>
-                    </div>
-                    <div class="entry-actions">
-                        <button type="button" onclick="saveGoldSell()" class="btn-sell font-bold tracking-wide">確認賣出</button>
-                        <button type="button" id="gold-sell-cancel" onclick="clearGoldSellForm()" class="hidden btn-surface font-bold">取消</button>
-                    </div>
-                    </div>
-                </div>
-                <div class="record-find"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"></div>
+                <div class="record-find has-add"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"><button type="button" class="entry-add" data-entry-open="goldSell" aria-haspopup="dialog" onclick="openEntryDialog('goldSell')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增賣出</span></button></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -7141,6 +7186,7 @@
                 <div class="sal-scope-field" id="sp-scope-wrap">
                     <select id="sp-scope-select" class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="年份"></select>
                 </div>
+                <button type="button" class="entry-add" id="sal-add" data-entry-open="pay" aria-haspopup="dialog" onclick="openEntryDialog('pay')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增薪水</span></button>
             </div>
             <div id="sal-panel-pay">
                 <section class="ov-kpis sal-kpis" aria-label="薪水摘要">
@@ -7216,60 +7262,6 @@
                         <div class="sal-chart is-flow" id="sp-flow-wrap"><canvas id="salary-flow-chart"></canvas></div>
                         <div class="sal-flow-cols" id="sp-flow-grid"></div>
                         <div class="sal-flow-foot" id="sp-flow-foot"></div>
-                    </div>
-                </section>
-                <section class="card entry-card sal-fold" id="sp-form-card">
-                    <button type="button" class="sal-fold-toggle" id="sp-form-toggle" onclick="toggleSalaryFold('form')" aria-expanded="false" aria-controls="sp-form-body">
-                        <span class="sal-fold-copy">
-                            <span class="sal-fold-title">
-                                <span class="stat-label" id="sp-form-title">新增薪水</span>
-                                <span class="sal-fold-chevron" aria-hidden="true"></span>
-                            </span>
-                        </span>
-                    </button>
-                    <div class="sal-fold-body" id="sp-form-body" hidden>
-                    <div id="sp-form" oninput="refreshSalaryPayPreview()" onchange="refreshSalaryPayPreview()">
-                        <div class="sal-slip-grid is-when">
-                            <label class="sal-field">民國年
-                                <select id="sp-year" onchange="onSalaryPayWhen()"></select>
-                            </label>
-                            <label class="sal-field">月份
-                                <select id="sp-month" onchange="onSalaryPayWhen()"></select>
-                            </label>
-                            <label class="sal-field">這張單
-                                <select id="sp-kind">
-                                    <option value="pay">薪水</option>
-                                    <option value="bonus">年終</option>
-                                </select>
-                            </label>
-                        </div>
-                        <p class="sal-hint" id="sp-raise-hint">年終另發時，選年終並用同一個月份。</p>
-                        <p class="sal-kicker">固定項目</p>
-                        <div class="sal-slip-grid" id="sp-struct"></div>
-                        <p class="sal-kicker">獎金與加班</p>
-                        <div class="sal-slip-grid" id="sp-extra"></div>
-                        <p class="sal-kicker">差旅</p>
-                        <p class="sal-hint">真實淨額＝發薪領到 − 差旅 − 先墊。差旅和先墊不算賺到的薪水。</p>
-                        <div class="sal-slip-grid is-pair" id="sp-travel-fields"></div>
-                        <p class="sal-kicker">扣款</p>
-                        <div class="sal-slip-grid" id="sp-deduct"></div>
-                        <details class="sal-more" id="sp-more">
-                            <summary>其他欄位</summary>
-                            <div class="sal-slip-grid" id="sp-more-earn"></div>
-                            <div class="sal-slip-grid" id="sp-more-deduct"></div>
-                        </details>
-                        <div class="sal-sum" aria-live="polite">
-                            <div><span>應發</span><b id="sp-sum-gross">—</b></div>
-                            <div><span>應扣</span><b id="sp-sum-deduct">—</b></div>
-                            <div><span>發薪領到</span><b id="sp-sum-paid">—</b></div>
-                            <div><span>先墊</span><b id="sp-sum-advance">—</b></div>
-                            <div class="is-real"><span>真實淨額</span><b id="sp-sum-earned">—</b></div>
-                        </div>
-                        <p class="sal-preview" id="sp-preview"></p>
-                    </div>
-                    <div class="sal-actions">
-                        <button type="button" class="sal-save" id="sp-save" onclick="saveSalaryPay()">儲存這個月</button>
-                    </div>
                     </div>
                 </section>
                 <section class="card hidden" id="sal-legacy">
@@ -7367,35 +7359,6 @@
                         <p class="sal-chart-empty" id="sr-chart-empty">尚無資料</p>
                         <div class="sal-chart hidden" id="sr-chart-wrap"><canvas id="salary-raise-chart"></canvas></div>
                         <p class="sal-chart-note" id="sr-chart-note"></p>
-                    </div>
-                </section>
-                <section class="card entry-card" id="sr-form-card">
-                    <div class="sal-head">
-                        <h3 class="stat-label mb-0" id="sr-form-title">新增調薪</h3>
-                    </div>
-                    <div id="sr-form" oninput="refreshSalaryRaisePreview()" onchange="refreshSalaryRaisePreview()">
-                        <div class="sal-slip-grid is-pair">
-                            <label class="sal-field">生效年
-                                <select id="sr-year" onchange="refreshSalaryRaisePreview()"></select>
-                            </label>
-                            <label class="sal-field">生效月
-                                <select id="sr-month" onchange="refreshSalaryRaisePreview()"></select>
-                            </label>
-                        </div>
-                        <div class="sal-slip-grid is-pair">
-                            <label class="sal-field">調整後月薪
-                                <input id="sr-base" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="調薪後的月薪">
-                            </label>
-                        </div>
-                        <div class="sal-sum is-raise" aria-live="polite">
-                            <div><span>調整後月薪</span><b id="sr-sum-pack">—</b></div>
-                            <div><span>調了多少</span><b id="sr-sum-diff">—</b></div>
-                            <div class="is-real"><span>加薪幅度</span><b id="sr-sum-pct">—</b></div>
-                        </div>
-                        <p class="sal-preview" id="sr-preview"></p>
-                    </div>
-                    <div class="sal-actions">
-                        <button type="button" class="sal-save" id="sr-save" onclick="saveSalaryRaise()">儲存調薪</button>
                     </div>
                 </section>
                 <section class="card">
@@ -7567,42 +7530,225 @@
         </div>
     </div>
 
-    <div id="stock-edit-modal" class="fixed inset-0 z-[102] hidden flex-col items-stretch overflow-y-auto modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="stock-edit-modal-title" onclick="if(event.target===this)closeStockEditModal()">
-        <div class="card max-w-3xl w-full p-6 mx-auto mt-4 modal-panel-bottom-space shrink-0" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-4 mb-4">
-                <h2 id="stock-edit-modal-title" class="stat-label c-stock">修改股票持倉</h2>
-                <button type="button" onclick="closeStockEditModal()" class="text-muted hover:text-ink text-xl leading-none px-1" aria-label="關閉">✕</button>
+    <div id="entry-dialog" class="entry-dialog fixed inset-0 z-[100] hidden modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="entry-dialog-title">
+        <div class="card entry-dialog-card" tabindex="-1">
+            <div class="settings-dialog-head">
+                <div class="settings-fold-title">
+                    <h2 id="entry-dialog-title" class="t"></h2>
+                    <span id="entry-dialog-desc" class="d"></span>
+                </div>
+                <button type="button" class="settings-dialog-close" onclick="closeEntryDialog()" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
-            <input type="hidden" id="es-stock-edit-idx" value="-1">
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div class="flex flex-col gap-1">
-                    <label class="stat-label text-[10px]" for="es-stock-code">標的代號</label>
-                    <div class="flex gap-2">
-                        <select id="es-stock-code" class="w-full flex-1">
-                            <option value="">選擇代號</option>
-                        </select>
-                        <button type="button" onclick="promptAddStockCode('es-stock-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增代號">＋</button>
+            <div class="entry-top" id="entry-top">
+                <div class="entry-seg" role="group" aria-label="紀錄類別">
+                    <button type="button" data-group="stock" onclick="pickEntryGroup('stock')">股票</button>
+                    <button type="button" data-group="gold" onclick="pickEntryGroup('gold')">黃金</button>
+                    <button type="button" data-group="salary" onclick="pickEntryGroup('salary')">薪資</button>
+                </div>
+            </div>
+            <div id="stock-input-card" class="entry-pane hidden" data-entry="stock">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="stock-type" role="group" aria-label="紀錄類型"><button type="button" data-val="buy" onclick="pickEntryType(this)">買入</button><button type="button" data-val="sell" onclick="pickEntryType(this)">賣出</button><button type="button" data-val="dividend" onclick="pickEntryType(this)">股利再投入</button><button type="button" data-val="cash_div" onclick="pickEntryType(this)">現金股利</button></div>
+                    <select id="stock-type" class="entry-native" onchange="toggleStockDiv()" tabindex="-1" aria-hidden="true"><option value="buy">買入</option><option value="dividend">股利再投入</option><option value="cash_div">現金股利</option></select>
+                    <div class="entry-fields">
+                    <input type="hidden" id="stock-edit-idx" value="-1">
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-code">標的代號</label><div class="flex gap-2"><select id="stock-code" class="w-full flex-1"><option value="">選擇代號</option></select><button type="button" onclick="promptAddStockCode('stock-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號" aria-label="新增代號">＋</button></div></div>
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label">日期</label><input type="date" id="stock-date"></div>
+                    <div id="stock-shares-wrap" class="flex flex-col gap-1"><label class="stat-label" for="stock-shares">股數</label><input type="number" id="stock-shares"></div>
+                    <div id="stock-price-wrap" class="flex flex-col gap-1"><label class="stat-label" for="stock-buy-price">成交單價</label><input type="number" step="0.01" id="stock-buy-price"></div>
+                    <div id="stock-cost-wrap" class="flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-cost">總投入成本</label><input type="number" id="stock-cost" placeholder="空白則單價×股數"></div>
+                    <div id="stock-div-field" class="hidden flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-div-amount">配發股利</label><input type="number" id="stock-div-amount" oninput="refreshLotSummary('stock')" title="再投入只填一次。整股、零股用＋分成多筆成交，成本會加總。"></div>
+                    </div>
+                    <div id="stock-lots-panel" class="stock-lots hidden">
+                        <div class="stock-lots-head">
+                            <span class="stat-label">成交明細</span>
+                            <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('stock', null, true)" title="再加一筆成交">＋ 加一筆</button>
+                        </div>
+                        <div id="stock-lots-list"></div>
+                        <p id="stock-lots-sum" class="lot-sum"></p>
+                    </div>
+                    <div class="entry-preview" id="entry-preview-stock" aria-live="polite"></div>
+                </div>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="cancelEntryDialog()">取消</button>
+                    <button type="button" id="stock-btn" class="entry-save" onclick="saveStock()">確認登錄</button>
+                </div>
+            </div>
+            <div id="stock-sell-input-card" class="entry-pane hidden" data-entry="stockSell">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="stock-sell-seg" role="group" aria-label="紀錄類型"><button type="button" data-val="buy" onclick="pickEntryType(this)">買入</button><button type="button" data-val="sell" onclick="pickEntryType(this)">賣出</button><button type="button" data-val="dividend" onclick="pickEntryType(this)">股利再投入</button><button type="button" data-val="cash_div" onclick="pickEntryType(this)">現金股利</button></div>
+                    <div class="entry-fields">
+                    <input type="hidden" id="stock-sell-edit-idx" value="-1">
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-sell-code">標的代號</label><div class="flex gap-2"><select id="stock-sell-code" class="w-full flex-1"><option value="">選擇代號</option></select><button type="button" onclick="promptAddStockCode('stock-sell-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號" aria-label="新增代號">＋</button></div></div>
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label">賣出日期</label><input type="date" id="stock-sell-date"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="stock-sell-qty">賣出數量</label><input type="number" step="0.001" id="stock-sell-qty"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label">數量單位</label><select id="stock-sell-unit"><option value="share">股</option><option value="lot">張（1000 股）</option></select></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="stock-sell-amount">賣出金額</label><input type="number" step="0.01" id="stock-sell-amount"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="stock-sell-cost">買入成本</label><input type="number" step="0.01" id="stock-sell-cost" title="空白＝FIFO 自動" placeholder="空白＝自動"></div>
+                    </div>
+                    <p class="entry-note">賣出依先進先出扣除庫存；成本空白則自動計算。</p>
+                    <div class="entry-preview" id="entry-preview-stockSell" aria-live="polite"></div>
+                </div>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="cancelEntryDialog()">取消</button>
+                    <button type="button" id="stock-sell-btn" class="entry-save" onclick="saveStockSell()">確認賣出</button>
+                </div>
+            </div>
+            <div id="gold-input-card" class="entry-pane hidden" data-entry="gold">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="gold-seg" role="group" aria-label="紀錄類型"><button type="button" data-val="buy" onclick="pickEntryType(this)">買入</button><button type="button" data-val="sell" onclick="pickEntryType(this)">賣出</button></div>
+                    <div class="entry-fields">
+                    <input type="hidden" id="gold-edit-idx" value="-1">
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label" for="gold-name">資產名稱</label><input type="text" id="gold-name" placeholder="實體金條/黃金存摺"></div>
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label">購買日期</label><input type="date" id="gold-date"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="gold-weight">持有重量</label><input type="number" step="0.001" id="gold-weight"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label">單位</label><select id="gold-unit"><option value="g">公克</option><option value="ts">台錢</option></select></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="gold-cost">總購入成本</label><input type="number" id="gold-cost" placeholder="實付總額"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="gold-buy-price-g">購入金價／公克</label><input type="number" step="0.01" id="gold-buy-price-g" placeholder="NT$/公克" title="購買當日每公克金價（新台幣）"></div>
+                    </div>
+                    <p class="entry-note">工費＝購入成本 −（公克 × 金價）。未填金價時不計算。</p>
+                    <div class="entry-preview" id="entry-preview-gold" aria-live="polite"></div>
+                </div>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="cancelEntryDialog()">取消</button>
+                    <button type="button" id="gold-btn" class="entry-save" onclick="saveGold()">登錄黃金</button>
+                </div>
+            </div>
+            <div id="gold-sell-input-card" class="entry-pane hidden" data-entry="goldSell">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="gold-sell-seg" role="group" aria-label="紀錄類型"><button type="button" data-val="buy" onclick="pickEntryType(this)">買入</button><button type="button" data-val="sell" onclick="pickEntryType(this)">賣出</button></div>
+                    <div class="entry-fields">
+                    <input type="hidden" id="gold-sell-edit-idx" value="-1">
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label">賣出日期</label><input type="date" id="gold-sell-date"></div>
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label" for="gold-sell-name">備註名稱</label><input type="text" id="gold-sell-name" placeholder="選填"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="gold-sell-qty">賣出重量</label><input type="number" step="0.001" id="gold-sell-qty"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label">單位</label><select id="gold-sell-unit"><option value="g">公克</option><option value="ts">台錢</option></select></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="gold-sell-amount">賣出金額</label><input type="number" step="0.01" id="gold-sell-amount"></div>
+                    <div class="flex flex-col gap-1"><label class="stat-label" for="gold-sell-cost">買入成本</label><input type="number" step="0.01" id="gold-sell-cost" placeholder="空白＝自動"></div>
+                    </div>
+                    <p class="entry-note">賣出依先進先出扣除庫存；成本空白則自動計算。</p>
+                    <div class="entry-preview" id="entry-preview-goldSell" aria-live="polite"></div>
+                </div>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="cancelEntryDialog()">取消</button>
+                    <button type="button" id="gold-sell-btn" class="entry-save" onclick="saveGoldSell()">確認賣出</button>
+                </div>
+            </div>
+            <div id="sp-form-card" class="entry-pane hidden" data-entry="pay">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="sp-kind" role="group" aria-label="紀錄類型"><button type="button" data-val="pay" onclick="pickEntryType(this)">薪水</button><button type="button" data-val="bonus" onclick="pickEntryType(this)">年終</button><button type="button" data-val="raise" onclick="pickEntryType(this)">調薪</button></div>
+                    <div id="sp-form" oninput="refreshSalaryPayPreview()" onchange="refreshSalaryPayPreview()">
+                        <div class="sal-slip-grid is-pair">
+                            <label class="sal-field">民國年
+                                <select id="sp-year" onchange="onSalaryPayWhen()"></select>
+                            </label>
+                            <label class="sal-field">月份
+                                <select id="sp-month" onchange="onSalaryPayWhen()"></select>
+                            </label>
+                            <select class="entry-native" tabindex="-1" aria-hidden="true" id="sp-kind"><option value="pay">薪水</option><option value="bonus">年終</option></select>
+                        </div>
+                        <p class="sal-hint" id="sp-raise-hint">年終另發時，選年終並用同一個月份。</p>
+                        <p class="sal-kicker">固定項目</p>
+                        <div class="sal-slip-grid" id="sp-struct"></div>
+                        <p class="sal-kicker">獎金與加班</p>
+                        <div class="sal-slip-grid" id="sp-extra"></div>
+                        <p class="sal-kicker">差旅</p>
+                        <p class="sal-hint is-lead">真實淨額＝發薪領到 − 差旅 − 先墊。差旅和先墊不算賺到的薪水。</p>
+                        <div class="sal-slip-grid is-pair" id="sp-travel-fields"></div>
+                        <p class="sal-kicker">扣款</p>
+                        <div class="sal-slip-grid" id="sp-deduct"></div>
+                        <details class="sal-more" id="sp-more">
+                            <summary>其他欄位</summary>
+                            <div class="sal-slip-grid" id="sp-more-earn"></div>
+                            <div class="sal-slip-grid" id="sp-more-deduct"></div>
+                        </details>
                     </div>
                 </div>
-                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">購買日期</label><input type="date" id="es-stock-date"></div>
-                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">交易類型</label><select id="es-stock-type" onchange="toggleEditStockDiv()"><option value="buy">買入</option><option value="dividend">股利再投入</option><option value="cash_div">現金股利</option></select></div>
-                <div class="flex flex-col gap-1" id="es-stock-shares-wrap"><label class="stat-label text-[10px]">股數</label><input type="number" id="es-stock-shares"></div>
-                <div class="flex flex-col gap-1" id="es-stock-price-wrap"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" id="es-stock-buy-price"></div>
-                <div class="flex flex-col gap-1" id="es-stock-cost-wrap"><label class="stat-label text-[10px]">總投入成本</label><input type="number" id="es-stock-cost" placeholder="空白則單價×股數"></div>
-                <div id="es-stock-div-field" class="hidden flex flex-col gap-1"><label class="stat-label text-[10px] c-sage">配發股利</label><input type="number" id="es-stock-div-amount" oninput="refreshLotSummary('es')"></div>
-            </div>
-            <div id="es-stock-lots-panel" class="stock-lots hidden">
-                <div class="stock-lots-head">
-                    <span class="stat-label text-[10px]">成交明細</span>
-                    <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('es', null, true)" title="再加一筆成交">＋</button>
+                <div class="entry-pin">
+                    <div class="sal-sum" aria-live="polite">
+                        <div><span>應發</span><b id="sp-sum-gross">—</b></div>
+                        <div><span>應扣</span><b id="sp-sum-deduct">—</b></div>
+                        <div><span>發薪領到</span><b id="sp-sum-paid">—</b></div>
+                        <div><span>先墊</span><b id="sp-sum-advance">—</b></div>
+                        <div class="is-real"><span>真實淨額</span><b id="sp-sum-earned">—</b></div>
+                    </div>
+                    <p class="sal-preview" id="sp-preview"></p>
                 </div>
-                <div id="es-stock-lots-list"></div>
-                <p id="es-stock-lots-sum" class="lot-sum"></p>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="cancelEntryDialog()">取消</button>
+                    <button type="button" class="entry-more" id="sp-save-next" onclick="saveSalaryPay(true)">存檔並記下個月</button>
+                    <button type="button" id="sp-save" class="entry-save" onclick="saveSalaryPay()">儲存這個月</button>
+                </div>
             </div>
-            <p class="text-[10px] text-muted mt-3">整股／零股可按＋分開。</p>
-            <div class="flex gap-3 mt-5">
-                <button type="button" onclick="saveStockEditModal()" class="flex-1 btn-primary py-3 rounded-xl font-bold text-sm">儲存修改</button>
-                <button type="button" onclick="closeStockEditModal()" class="btn-surface px-8 rounded-xl font-bold">取消</button>
+            <div id="sr-form-card" class="entry-pane hidden" data-entry="raise">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="sr-seg" role="group" aria-label="紀錄類型"><button type="button" data-val="pay" onclick="pickEntryType(this)">薪水</button><button type="button" data-val="bonus" onclick="pickEntryType(this)">年終</button><button type="button" data-val="raise" onclick="pickEntryType(this)">調薪</button></div>
+                    <div id="sr-form" oninput="refreshSalaryRaisePreview()" onchange="refreshSalaryRaisePreview()">
+                        <div class="sal-slip-grid is-pair">
+                            <label class="sal-field">生效年
+                                <select id="sr-year" onchange="refreshSalaryRaisePreview()"></select>
+                            </label>
+                            <label class="sal-field">生效月
+                                <select id="sr-month" onchange="refreshSalaryRaisePreview()"></select>
+                            </label>
+                        </div>
+                        <div class="sal-slip-grid is-one">
+                            <label class="sal-field">調整後月薪
+                                <input id="sr-base" type="number" inputmode="decimal" step="any" autocomplete="off" placeholder="調薪後的月薪">
+                            </label>
+                        </div>
+                        <div class="sal-sum is-raise" aria-live="polite">
+                            <div><span>調整後月薪</span><b id="sr-sum-pack">—</b></div>
+                            <div><span>調了多少</span><b id="sr-sum-diff">—</b></div>
+                            <div class="is-real"><span>加薪幅度</span><b id="sr-sum-pct">—</b></div>
+                        </div>
+                        <p class="sal-preview" id="sr-preview"></p>
+                    </div>
+                </div>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="cancelEntryDialog()">取消</button>
+                    <button type="button" id="sr-save" class="entry-save" onclick="saveSalaryRaise()">儲存調薪</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="stock-edit-modal" class="entry-dialog fixed inset-0 z-[100] hidden modal-overlay-safe" role="dialog" aria-modal="true" aria-labelledby="stock-edit-modal-title">
+        <div class="card entry-dialog-card" tabindex="-1">
+            <div class="settings-dialog-head">
+                <div class="settings-fold-title">
+                    <h2 id="stock-edit-modal-title" class="t">修改股票紀錄</h2>
+                    <span id="stock-edit-desc" class="d">儲存後會更新總覽的現值、成本與配置</span>
+                </div>
+                <button type="button" class="settings-dialog-close" onclick="closeStockEditModal()" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div id="stock-edit-card" class="entry-pane" data-entry="stockEdit">
+                <div class="entry-scroll">
+                    <div class="entry-seg is-sub" data-seg="es-stock-type" role="group" aria-label="紀錄類型"><button type="button" data-val="buy" onclick="pickEntryType(this)">買入</button><button type="button" data-val="dividend" onclick="pickEntryType(this)">股利再投入</button><button type="button" data-val="cash_div" onclick="pickEntryType(this)">現金股利</button></div>
+                    <select id="es-stock-type" class="entry-native" onchange="toggleEditStockDiv()" tabindex="-1" aria-hidden="true"><option value="buy">買入</option><option value="dividend">股利再投入</option><option value="cash_div">現金股利</option></select>
+                    <div class="entry-fields">
+                    <input type="hidden" id="es-stock-edit-idx" value="-1">
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label" for="es-stock-code">標的代號</label><div class="flex gap-2"><select id="es-stock-code" class="w-full flex-1"><option value="">選擇代號</option></select><button type="button" onclick="promptAddStockCode('es-stock-code')" class="btn-surface px-3 rounded-xl text-sm font-bold shrink-0" title="新增並記錄代號" aria-label="新增代號">＋</button></div></div>
+                    <div class="flex flex-col gap-1 is-wide"><label class="stat-label">日期</label><input type="date" id="es-stock-date"></div>
+                    <div id="es-stock-shares-wrap" class="flex flex-col gap-1"><label class="stat-label" for="es-stock-shares">股數</label><input type="number" id="es-stock-shares"></div>
+                    <div id="es-stock-price-wrap" class="flex flex-col gap-1"><label class="stat-label" for="es-stock-buy-price">成交單價</label><input type="number" step="0.01" id="es-stock-buy-price"></div>
+                    <div id="es-stock-cost-wrap" class="flex flex-col gap-1 is-wide"><label class="stat-label" for="es-stock-cost">總投入成本</label><input type="number" id="es-stock-cost" placeholder="空白則單價×股數"></div>
+                    <div id="es-stock-div-field" class="hidden flex flex-col gap-1 is-wide"><label class="stat-label" for="es-stock-div-amount">配發股利</label><input type="number" id="es-stock-div-amount" oninput="refreshLotSummary('es')" title="再投入只填一次。整股、零股用＋分成多筆成交，成本會加總。"></div>
+                    </div>
+                    <div id="es-stock-lots-panel" class="stock-lots hidden">
+                        <div class="stock-lots-head">
+                            <span class="stat-label">成交明細</span>
+                            <button type="button" class="btn-surface px-3 py-1.5 rounded-xl text-xs font-bold" onclick="addStockLotRow('es', null, true)" title="再加一筆成交">＋ 加一筆</button>
+                        </div>
+                        <div id="es-stock-lots-list"></div>
+                        <p id="es-stock-lots-sum" class="lot-sum"></p>
+                    </div>
+                    <div class="entry-preview" id="entry-preview-stockEdit" aria-live="polite"></div>
+                </div>
+                <div class="entry-foot">
+                    <button type="button" class="entry-cancel" onclick="closeStockEditModal()">取消</button>
+                    <button type="button" class="entry-save" onclick="saveStockEditModal()">儲存修改</button>
+                </div>
             </div>
         </div>
     </div>
@@ -7966,7 +8112,7 @@
         function isCodeSelect(el) { return !!(el && CODE_SELECT_IDS[el.id]); }
         let codePickState = null;
         function enhanceAllSelects() {
-            document.querySelectorAll('select').forEach(syncCodePicker);
+            document.querySelectorAll('select:not(.entry-native)').forEach(syncCodePicker);
         }
         function getCodePop() {
             let pop = document.getElementById('code-pick-pop');
@@ -8066,7 +8212,7 @@
             return wrap;
         }
         function syncCodePicker(el) {
-            if (!el) return;
+            if (!el || el.classList.contains('entry-native')) return;
             const wrap = ensureCodePicker(el);
             if (!wrap) return;
             const btn = wrap.querySelector('.code-pick-btn');
@@ -8094,6 +8240,7 @@
             });
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
+                    if (codePickState || datePickState) e.preventDefault();
                     closeAllCodePickers();
                     closeDatePicker();
                 }
@@ -8404,6 +8551,7 @@
                 syncCodePicker(el);
             }
             if (targetId === 'market-code') onMarketCodeChange();
+            refreshEntryPreview();
         }
         function manageStockCodes() {
             const list = collectStockCodes();
@@ -9075,10 +9223,11 @@
             const clearM = document.getElementById('clear-data-modal');
             const p = document.getElementById('privacy-modal');
             if (divAlertM && !divAlertM.classList.contains('hidden')) closeDivAlertModal();
-            else if (editM && !editM.classList.contains('hidden')) closeStockEditModal();
+            else if (editM && !editM.classList.contains('hidden')) { if (!e.defaultPrevented) closeStockEditModal(); }
             else if (clearM && !clearM.classList.contains('hidden')) closeClearDataModal();
             else if (p && !p.classList.contains('hidden')) closePrivacyPasswordModal();
             else if (settingsDialogOpen()) closeSettingsDialog();
+            else if (entryKey && !e.defaultPrevented) closeEntryDialog();
         });
 
         function fNum(val, isPrice = true) {
@@ -11330,7 +11479,7 @@
 
         function saveStock() {
             if (!assetEnabled('stock')) return;
-            // 上方表單僅用於新增
+            // 這個表單僅用於新增
             document.getElementById('stock-edit-idx').value = '-1';
             const type = document.getElementById('stock-type').value;
             const code = document.getElementById('stock-code').value.toUpperCase();
@@ -11360,7 +11509,7 @@
             }
             rememberStockCode(r.code);
             stockRecs.push(r);
-            saveAll(); clearStockForm(); updateUI();
+            saveAll(); clearStockForm(); entrySaved('stock'); updateUI();
         }
 
         function toggleEditStockDiv() {
@@ -11382,12 +11531,16 @@
         function openStockEditModal() {
             const el = document.getElementById('stock-edit-modal');
             el.classList.remove('hidden');
-            el.classList.add('flex');
+            syncEntrySegs();
+            refreshEntryPreview();
+            el.querySelector('.entry-scroll').scrollTop = 0;
+            el.querySelector('.entry-dialog-card').focus({ preventScroll: true });
         }
         function closeStockEditModal() {
             const el = document.getElementById('stock-edit-modal');
+            closeAllCodePickers();
+            closeDatePicker();
             el.classList.add('hidden');
-            el.classList.remove('flex');
             document.getElementById('es-stock-edit-idx').value = '-1';
         }
         function saveStockEditModal() {
@@ -11441,7 +11594,7 @@
                 buyPriceG: buyPriceG > 0 ? buyPriceG : null
             };
             if (idx === -1) goldRecs.push(r); else goldRecs[idx] = r;
-            saveAll(); clearGoldForm(); updateUI();
+            saveAll(); clearGoldForm(); entrySaved('gold'); updateUI();
         }
 
         function saveColl() {
@@ -11495,7 +11648,7 @@
                 autoCost: costRaw === ''
             };
             if (idx === -1) stockSells.push(r); else stockSells[idx] = r;
-            saveAll(); clearStockSellForm(); updateUI();
+            saveAll(); clearStockSellForm(); entrySaved('stockSell'); updateUI();
         }
 
         function saveGoldSell() {
@@ -11526,7 +11679,7 @@
                 autoCost: costRaw === ''
             };
             if (idx === -1) goldSells.push(r); else goldSells[idx] = r;
-            saveAll(); clearGoldSellForm(); updateUI();
+            saveAll(); clearGoldSellForm(); entrySaved('goldSell'); updateUI();
         }
 
         function saveCollSell() {
@@ -11753,9 +11906,8 @@
             syncDatePicker(document.getElementById('gold-date'));
             document.getElementById('gold-cost').value = r.cost;
             document.getElementById('gold-buy-price-g').value = r.buyPriceG != null ? r.buyPriceG : '';
-            document.getElementById('gold-input-card').classList.add('editing-mode');
-            document.getElementById('gold-cancel').classList.remove('hidden');
             switchGoldSub('hold');
+            openEntryDialog('gold', true);
         }
         function editColl(i) {
             const r = collRecs[i];
@@ -11786,9 +11938,8 @@
             syncCodePicker(document.getElementById('stock-sell-unit'));
             document.getElementById('stock-sell-amount').value = r.sellAmount;
             document.getElementById('stock-sell-cost').value = r.buyCost;
-            document.getElementById('stock-sell-input-card').classList.add('editing-mode');
-            document.getElementById('stock-sell-cancel').classList.remove('hidden');
             switchStockSub('sell');
+            openEntryDialog('stockSell', true);
         }
         function editGoldSell(i) {
             const r = goldSells[i];
@@ -11801,9 +11952,8 @@
             syncCodePicker(document.getElementById('gold-sell-unit'));
             document.getElementById('gold-sell-amount').value = r.sellAmount;
             document.getElementById('gold-sell-cost').value = r.buyCost;
-            document.getElementById('gold-sell-input-card').classList.add('editing-mode');
-            document.getElementById('gold-sell-cancel').classList.remove('hidden');
             switchGoldSub('sell');
+            openEntryDialog('goldSell', true);
         }
         function editCollSell(i) {
             const r = collSells[i];
@@ -11840,7 +11990,6 @@
         function clearGoldForm() {
             document.getElementById('gold-edit-idx').value = "-1";
             document.getElementById('gold-input-card').classList.remove('editing-mode');
-            document.getElementById('gold-cancel').classList.add('hidden');
             ['gold-name','gold-weight','gold-cost','gold-date','gold-buy-price-g'].forEach(id => document.getElementById(id).value = "");
             syncDatePicker(document.getElementById('gold-date'));
         }
@@ -11853,7 +12002,6 @@
         function clearStockSellForm() {
             document.getElementById('stock-sell-edit-idx').value = "-1";
             document.getElementById('stock-sell-input-card').classList.remove('editing-mode');
-            document.getElementById('stock-sell-cancel').classList.add('hidden');
             ['stock-sell-code','stock-sell-qty','stock-sell-amount','stock-sell-cost'].forEach(id => document.getElementById(id).value = "");
             syncCodePicker(document.getElementById('stock-sell-code'));
             syncCodePicker(document.getElementById('stock-sell-unit'));
@@ -11861,7 +12009,6 @@
         function clearGoldSellForm() {
             document.getElementById('gold-sell-edit-idx').value = "-1";
             document.getElementById('gold-sell-input-card').classList.remove('editing-mode');
-            document.getElementById('gold-sell-cancel').classList.add('hidden');
             ['gold-sell-name','gold-sell-qty','gold-sell-amount','gold-sell-cost'].forEach(id => document.getElementById(id).value = "");
         }
         function clearCollSellForm() {
@@ -11870,6 +12017,283 @@
             document.getElementById('coll-sell-cancel').classList.add('hidden');
             ['coll-sell-name','coll-sell-qty','coll-sell-amount','coll-sell-cost','coll-sell-fee','coll-sell-tax'].forEach(id => document.getElementById(id).value = "");
         }
+
+        /* 登錄視窗：股票、黃金、薪資共用 */
+        const ENTRY_FORMS = {
+            stock: { group: 'stock', view: 'stock', sub: 'hold', date: 'stock-date', btn: 'stock-btn', add: '確認登錄', desc: '登錄後會更新總覽的現值、成本與配置', clear: () => clearStockForm() },
+            stockSell: { group: 'stock', view: 'stock', sub: 'sell', date: 'stock-sell-date', btn: 'stock-sell-btn', add: '確認賣出', edit: '修改股票賣出', desc: '登錄後會扣除庫存並計入已實現損益', clear: () => clearStockSellForm() },
+            gold: { group: 'gold', view: 'gold', sub: 'hold', date: 'gold-date', btn: 'gold-btn', add: '登錄黃金', edit: '修改黃金紀錄', desc: '登錄後會更新總覽的現值、成本與配置', clear: () => clearGoldForm() },
+            goldSell: { group: 'gold', view: 'gold', sub: 'sell', date: 'gold-sell-date', btn: 'gold-sell-btn', add: '確認賣出', edit: '修改黃金賣出', desc: '登錄後會扣除庫存並計入已實現損益', clear: () => clearGoldSellForm() },
+            pay: { group: 'salary', view: 'salary', sub: 'pay', desc: '儲存後會更新薪資摘要與圖表', clear: () => clearSalaryPayForm() },
+            raise: { group: 'salary', view: 'salary', sub: 'raise', desc: '儲存後會更新調薪紀錄與圖表', clear: () => clearSalaryRaiseForm() }
+        };
+        const ENTRY_GROUP_START = { stock: 'stock', gold: 'gold', salary: 'pay' };
+        const entryGroupLast = {};
+        let entryKey = '';
+        let entryEditing = false;
+        let entryOpener = null;
+
+        function entryVal(id) {
+            const el = document.getElementById(id);
+            return el ? el.value : '';
+        }
+        function entryTypeOf(seg) {
+            const id = seg.dataset.seg;
+            if (id === 'stock-sell-seg' || id === 'gold-sell-seg') return 'sell';
+            if (id === 'gold-seg') return 'buy';
+            if (id === 'sr-seg') return 'raise';
+            return entryVal(id);
+        }
+        function syncEntrySegs() {
+            document.querySelectorAll('[data-seg]').forEach((seg) => {
+                const cur = entryTypeOf(seg);
+                const pane = seg.closest('.entry-pane');
+                const editing = entryEditing && pane && pane.dataset.entry === entryKey;
+                // 編輯時只能在同一種紀錄內切換類型
+                const canSwitch = seg.dataset.seg === 'sp-kind';
+                seg.classList.toggle('hidden', editing && !canSwitch);
+                seg.querySelectorAll('button').forEach((b) => {
+                    const on = b.dataset.val === cur;
+                    b.classList.toggle('is-on', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    b.classList.toggle('hidden', editing && b.dataset.val === 'raise');
+                });
+            });
+            const next = document.getElementById('sp-save-next');
+            if (next) next.classList.toggle('hidden', entryEditing);
+        }
+        function showEntryPane(key, title) {
+            const dlg = document.getElementById('entry-dialog');
+            const spec = ENTRY_FORMS[key];
+            closeAllCodePickers();
+            closeDatePicker();
+            entryKey = key;
+            if (!entryEditing) entryGroupLast[spec.group] = key;
+            dlg.dataset.entry = key;
+            document.getElementById('entry-dialog-title').textContent = entryEditing ? (title || spec.edit || '修改紀錄') : '新增紀錄';
+            document.getElementById('entry-dialog-desc').textContent = spec.desc;
+            document.getElementById('entry-top').classList.toggle('hidden', entryEditing);
+            dlg.querySelectorAll('[data-group]').forEach((b) => {
+                const g = b.dataset.group;
+                const on = g === spec.group;
+                b.classList.toggle('hidden', g !== 'salary' && !assetEnabled(g));
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            dlg.querySelectorAll('.entry-pane').forEach((pane) => {
+                const on = pane.dataset.entry === key;
+                pane.classList.toggle('hidden', !on);
+                if (on) pane.querySelector('.entry-scroll').scrollTop = 0;
+            });
+            if (spec.btn) document.getElementById(spec.btn).textContent = entryEditing ? '儲存修改' : spec.add;
+            if (spec.date && !entryEditing) {
+                const d = document.getElementById(spec.date);
+                if (d && !d.value) { d.value = localTodayISO(); syncDatePicker(d); }
+            }
+            if (spec.group === 'salary') {
+                ensureSalaryFields();
+                ensureSalaryMonthSelect('sp-month');
+                ensureSalaryMonthSelect('sr-month');
+                fillSalaryYearSelect('sp-year');
+                fillSalaryYearSelect('sr-year');
+                ensureSalaryDefaults();
+                onSalaryPayWhen();
+                refreshSalaryRaisePreview();
+            }
+            syncEntrySegs();
+            refreshEntryPreview();
+        }
+        function openEntryDialog(key, editing, title) {
+            const dlg = document.getElementById('entry-dialog');
+            const spec = ENTRY_FORMS[key];
+            if (!dlg || !spec) return;
+            if (spec.group !== 'salary' && !assetEnabled(spec.group)) return;
+            entryOpener = document.activeElement;
+            entryEditing = !!editing;
+            dlg.classList.remove('hidden');
+            showEntryPane(key, title);
+            dlg.querySelector('.entry-dialog-card').focus({ preventScroll: true });
+        }
+        function hideEntryDialog() {
+            const dlg = document.getElementById('entry-dialog');
+            closeAllCodePickers();
+            closeDatePicker();
+            dlg.classList.add('hidden');
+            entryKey = '';
+            entryEditing = false;
+            const opener = entryOpener;
+            entryOpener = null;
+            if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+        }
+        /** 關掉視窗時保留還沒送出的新增內容；編輯中的內容直接放棄 */
+        function closeEntryDialog() {
+            if (!entryKey) return;
+            if (entryEditing) ENTRY_FORMS[entryKey].clear();
+            hideEntryDialog();
+        }
+        function cancelEntryDialog() {
+            if (!entryKey) return;
+            ENTRY_FORMS[entryKey].clear();
+            hideEntryDialog();
+        }
+        function entrySaved(key) {
+            if (entryKey !== key) return;
+            const spec = ENTRY_FORMS[key];
+            const wasNew = !entryEditing;
+            hideEntryDialog();
+            if (!wasNew) return;
+            if (currentView !== spec.view) switchView(spec.view);
+            if (spec.view === 'stock' && stockSub !== spec.sub) switchStockSub(spec.sub);
+            if (spec.view === 'gold' && goldSub !== spec.sub) switchGoldSub(spec.sub);
+            if (spec.view === 'salary' && salarySub !== spec.sub) switchSalarySub(spec.sub);
+        }
+        function pickEntryGroup(group) {
+            if (!entryKey || entryEditing || ENTRY_FORMS[entryKey].group === group) return;
+            showEntryPane(entryGroupLast[group] || ENTRY_GROUP_START[group]);
+        }
+        function pickEntryType(btn) {
+            const seg = btn.closest('[data-seg]');
+            const val = btn.dataset.val;
+            const setSel = (id, v) => {
+                const el = document.getElementById(id);
+                el.value = v;
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+            if (seg.dataset.seg === 'es-stock-type') {
+                setSel('es-stock-type', val);
+            } else {
+                const group = ENTRY_FORMS[entryKey].group;
+                let key = entryKey;
+                if (group === 'stock') key = val === 'sell' ? 'stockSell' : 'stock';
+                else if (group === 'gold') key = val === 'sell' ? 'goldSell' : 'gold';
+                else key = val === 'raise' ? 'raise' : 'pay';
+                if (key !== entryKey) {
+                    if (entryEditing) return;
+                    // 在買入和賣出之間切換時沿用已選的代號
+                    if (group === 'stock') {
+                        const from = entryVal(entryKey === 'stock' ? 'stock-code' : 'stock-sell-code');
+                        const to = document.getElementById(key === 'stock' ? 'stock-code' : 'stock-sell-code');
+                        if (from && !to.value) { to.value = from; syncCodePicker(to); }
+                    }
+                    showEntryPane(key);
+                }
+                if (key === 'stock') setSel('stock-type', val);
+                if (key === 'pay') setSel('sp-kind', val);
+            }
+            syncEntrySegs();
+            refreshEntryPreview();
+            const pane = entryKey ? document.querySelector('#entry-dialog .entry-pane:not(.hidden)') : seg;
+            const active = pane && pane.querySelector('[data-seg] button.is-on');
+            if (active) active.focus({ preventScroll: true });
+        }
+
+        /** 在副本上試算 FIFO 成本，不動到真正的持倉 */
+        function previewFifo(isStock, code, qty, prev) {
+            const keepS = stockRecs, keepG = goldRecs;
+            try {
+                if (isStock) {
+                    stockRecs = keepS.map(cloneRec);
+                    if (prev && prev.deductSnap) restoreStockSnap(prev.code, prev.deductSnap.map(cloneRec));
+                    return fifoDeductStock(code, qty);
+                }
+                goldRecs = keepG.map(cloneRec);
+                if (prev && prev.deductSnap) restoreGoldSnap(prev.deductSnap.map(cloneRec));
+                return fifoDeductGold(qty);
+            } finally {
+                stockRecs = keepS;
+                goldRecs = keepG;
+            }
+        }
+        function entryPreviewRows(key) {
+            const money = (n) => fNum(Number(n) || 0);
+            const signed = (n) => (isPrivacyMode ? '****' : (Math.round(n) > 0 ? '+' : '') + money(n));
+            const tone = (n) => (isPrivacyMode || !Math.round(n) ? '' : pnlCls(n));
+            const rows = [];
+            if (key === 'stock' || key === 'stockEdit') {
+                const pre = key === 'stock' ? 'stock' : 'es-stock';
+                if (entryVal(pre + '-type') !== 'buy') return rows;
+                const shares = num(entryVal(pre + '-shares'));
+                const r = resolveStockCost('buy', shares, entryVal(pre + '-buy-price'), entryVal(pre + '-cost'), '');
+                if (!(r.cost > 0)) return rows;
+                rows.push(['總投入成本', money(r.cost)]);
+                if (shares > 0) rows.push(['每股成本', isPrivacyMode ? '****' : 'NT$' + (r.cost / shares).toLocaleString('zh-TW', { maximumFractionDigits: 2 })]);
+                const px = num(marketPrices[entryVal(pre + '-code').toUpperCase()]);
+                if (px > 0 && shares > 0) {
+                    const gain = px * shares - r.cost;
+                    rows.push(['目前市值', money(px * shares)]);
+                    rows.push(['未實現損益', signed(gain), tone(gain)]);
+                }
+                return rows;
+            }
+            if (key === 'gold') {
+                const r = { weight: num(entryVal('gold-weight')), unit: entryVal('gold-unit'), cost: num(entryVal('gold-cost')), buyPriceG: num(entryVal('gold-buy-price-g')) };
+                const grams = goldToGrams(r.weight, r.unit);
+                if (!(grams > 0)) return rows;
+                if (r.unit === 'ts') rows.push(['換算重量', isPrivacyMode ? '****' : grams.toLocaleString('zh-TW', { maximumFractionDigits: 3 }) + ' 公克']);
+                if (r.cost > 0) {
+                    rows.push(['每公克成本', money(r.cost / grams)]);
+                    const labor = goldLaborCost(r);
+                    if (labor != null) rows.push(['工費', money(labor)]);
+                }
+                const px = currentGoldTwdPerGram();
+                if (px > 0) rows.push(['預估現值', money(grams * px)]);
+                return rows;
+            }
+            if (key === 'stockSell' || key === 'goldSell') {
+                const isStock = key === 'stockSell';
+                const pre = isStock ? 'stock-sell-' : 'gold-sell-';
+                const code = isStock ? entryVal(pre + 'code').toUpperCase() : '';
+                const qty = isStock ? stockQtyToShares(entryVal(pre + 'qty'), entryVal(pre + 'unit')) : goldToGrams(entryVal(pre + 'qty'), entryVal(pre + 'unit'));
+                if (!(qty > 0) || (isStock && !code)) return rows;
+                const idx = parseInt(entryVal(pre + 'edit-idx'), 10);
+                const prev = idx >= 0 ? (isStock ? stockSells : goldSells)[idx] : null;
+                let auto = prev ? num(prev.buyCost) : 0;
+                if (idx === -1 || (prev && prev.deductSnap)) {
+                    const fifo = previewFifo(isStock, code, qty, prev);
+                    if (!fifo.ok) return [['庫存不足', isStock ? '賣出數量超過持有股數' : '賣出重量超過持有重量', 'c-drop']];
+                    auto = fifo.buyCost;
+                }
+                const costRaw = entryVal(pre + 'cost');
+                const cost = costRaw === '' ? auto : num(costRaw);
+                rows.push([costRaw === '' ? '買入成本（自動）' : '買入成本', money(cost)]);
+                const amountRaw = entryVal(pre + 'amount');
+                if (amountRaw !== '') {
+                    const gain = num(amountRaw) - cost;
+                    rows.push(['已實現損益', signed(gain), tone(gain)]);
+                    if (cost > 0) rows.push(['報酬率', fNum(gain / cost * 100, false), tone(gain)]);
+                }
+            }
+            return rows;
+        }
+        function refreshEntryPreview() {
+            const editM = document.getElementById('stock-edit-modal');
+            const key = entryKey || (editM && !editM.classList.contains('hidden') ? 'stockEdit' : '');
+            const box = key && document.getElementById('entry-preview-' + key);
+            if (!box) return;
+            box.innerHTML = entryPreviewRows(key).map(([k, v, cls]) => '<div><span>' + k + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>').join('');
+        }
+        document.querySelectorAll('.entry-dialog').forEach((dlg) => {
+            const close = dlg.id === 'entry-dialog' ? closeEntryDialog : closeStockEditModal;
+            let downOnBackdrop = false;
+            dlg.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === dlg && !codePickState && !datePickState; });
+            dlg.addEventListener('click', (e) => {
+                if (downOnBackdrop && e.target === dlg) close();
+                downOnBackdrop = false;
+                if (e.target.closest('.lot-remove, .stock-lots-head button')) refreshEntryPreview();
+            });
+            dlg.addEventListener('input', refreshEntryPreview);
+            dlg.addEventListener('change', refreshEntryPreview);
+            dlg.addEventListener('keydown', (e) => {
+                if (e.key !== 'Tab') return;
+                const items = Array.from(dlg.querySelectorAll('button, input, summary'))
+                    .filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length && !el.closest('details:not([open]) > div'));
+                if (!items.length) return;
+                const first = items[0], last = items[items.length - 1];
+                const at = document.activeElement;
+                if (e.shiftKey && (at === first || !items.includes(at))) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+            });
+        });
 
         function fmtPriceTime(iso) {
             if (!iso) return '尚未標記時間';
@@ -13242,7 +13666,7 @@
             const hint = document.getElementById('sp-raise-hint');
             if (hint) hint.textContent = '已存 ' + salaryMonthText(year, month) + '。' + hint.textContent;
         }
-        function saveSalaryPay() {
+        function saveSalaryPay(next) {
             const rec = salaryReadPayForm();
             if (!rec.year || !rec.month) {
                 alert('請選擇年月。');
@@ -13277,9 +13701,17 @@
             const travelNote = (travel != null && travel !== 0) ? '差旅費 ' + salaryMoneyText(travel) + ' 已記入。' : '';
             const kind = salaryKindOf(row);
             salaryAfterPaySave(rec.year, rec.month);
+            if (next === true && !wasEdit) {
+                syncEntrySegs();
+                const scroller = document.querySelector('#sp-form-card .entry-scroll');
+                if (scroller) scroller.scrollTop = 0;
+                renderSalary();
+                return;
+            }
+            entrySaved('pay');
             renderSalary();
             if (wasEdit) {
-                alert('已更新 ' + when + '。' + travelNote + '表單已淨空。');
+                alert('已更新 ' + when + '。' + travelNote);
             } else {
                 alert('已儲存 ' + when + '。' + travelNote);
             }
@@ -13299,15 +13731,11 @@
             salarySync(mEl);
             salarySync(kindEl);
             salaryWritePayForm(rec);
-            const title = document.getElementById('sp-form-title');
-            if (title) title.textContent = '編輯 ' + salarySlipLabel(rec);
+            const title = { textContent: '編輯 ' + salarySlipLabel(rec) };
             const btn = document.getElementById('sp-save');
             if (btn) btn.textContent = '更新這個月';
             refreshSalaryPayPreview();
-            const formBody = document.getElementById('sp-form-body');
-            if (formBody && formBody.hasAttribute('hidden')) toggleSalaryFold('form');
-            const card = document.getElementById('sp-form-card');
-            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            openEntryDialog('pay', true, title ? title.textContent : '');
         }
         function deleteSalaryPay(id) {
             const rec = salaryById(salaryPays, id);
@@ -13352,6 +13780,7 @@
             salaryPayChartSig = '';
             saveSalaryStore();
             clearSalaryRaiseForm();
+            entrySaved('raise');
             renderSalary();
             alert((wasEdit ? '已更新 ' : '已儲存 ') + savedLabel + ' 的調薪，月薪 ' + salaryMoneyText(savedBase) + '。');
         }
@@ -13367,13 +13796,11 @@
             salarySync(yEl);
             salarySync(mEl);
             salaryWriteRaiseForm(rec);
-            const title = document.getElementById('sr-form-title');
-            if (title) title.textContent = '編輯 ' + salaryMonthText(rec.year, rec.month || 1);
+            const title = { textContent: '編輯 ' + salaryMonthText(rec.year, rec.month || 1) + ' 調薪' };
             const btn = document.getElementById('sr-save');
             if (btn) btn.textContent = '更新調薪';
             refreshSalaryRaisePreview();
-            const card = document.getElementById('sr-form-card');
-            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            openEntryDialog('raise', true, title ? title.textContent : '');
         }
         function deleteSalaryRaise(id) {
             const rec = salaryById(salaryRaises, id);
@@ -13479,7 +13906,6 @@
         function toggleSalaryFold(kind) {
             const spec = {
                 raise: { body: 'sr-chart-body', card: 'sr-chart-card', btn: 'sr-chart-toggle' },
-                form: { body: 'sp-form-body', card: 'sp-form-card', btn: 'sp-form-toggle' },
                 list: { body: 'sp-list-body', card: 'sp-list-card', btn: 'sp-list-toggle' }
             }[kind];
             if (!spec) return;
@@ -14424,7 +14850,7 @@
             const body = document.getElementById('sr-list');
             if (!body) return;
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="5" class="text-center text-faint" style="text-align:center">還沒有調薪。上方填生效月份和調整後月薪。</td></tr>';
+                body.innerHTML = '<tr><td colspan="5" class="text-center text-faint" style="text-align:center">還沒有調薪。按「新增調薪」填生效月份和調整後月薪。</td></tr>';
                 return;
             }
             let html = '';
@@ -14522,6 +14948,13 @@
             if (raiseBtn) raiseBtn.className = salarySub === 'raise' ? on : off;
             const scopeWrap = document.getElementById('sp-scope-wrap');
             if (scopeWrap) scopeWrap.classList.toggle('hidden', salarySub !== 'pay');
+            const addBtn = document.getElementById('sal-add');
+            if (addBtn) {
+                const key = salarySub === 'raise' ? 'raise' : 'pay';
+                addBtn.dataset.entryOpen = key;
+                addBtn.setAttribute('onclick', "openEntryDialog('" + key + "')");
+                addBtn.querySelector('span:not(.btn-ripple-host)').textContent = key === 'raise' ? '新增調薪' : '新增薪水';
+            }
             salaryPayChartSig = '';
             salaryRaiseChartSig = '';
             salaryFlowChartSig = '';
@@ -14703,6 +15136,7 @@
             const subEl = document.getElementById('page-sub');
             if (titleEl) titleEl.textContent = pair[0];
             if (subEl) subEl.textContent = pair[1];
+            if (entryKey) closeEntryDialog();
             if (t === 'settings') openSettingsModal();
             else closeSettingsModal();
             closeSidebar();
@@ -15275,7 +15709,7 @@
         async function calcHoldingPeriodDividends() {
             const holdings = getHoldingSharesByCode().filter(h => looksLikeTwStock(h.code));
             if (!holdings.length) {
-                alert('目前沒有台股持倉可計算。請先在「持倉登錄」加入股票。');
+                alert('目前沒有台股持倉可計算。請先在「持倉紀錄」加入股票。');
                 renderExpectDividendRows([]);
                 return;
             }
