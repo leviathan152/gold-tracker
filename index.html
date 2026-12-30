@@ -3414,8 +3414,8 @@
             display: flex;
             flex-direction: column;
         }
-        #section-stock > .flex.gap-2,
-        #section-gold > .flex.gap-2 {
+        #section-stock > .asset-sub-row,
+        #section-gold > .asset-sub-row {
             margin-bottom: 0.5rem;
             flex-shrink: 0;
         }
@@ -3573,8 +3573,8 @@
                 overflow: visible;
                 overscroll-behavior: auto;
             }
-            #section-stock > .asset-subnav,
-            #section-gold > .asset-subnav {
+            #section-stock > .asset-sub-row > .asset-subnav,
+            #section-gold > .asset-sub-row > .asset-subnav {
                 display: grid !important;
                 grid-template-columns: 1fr 1fr !important;
                 gap: 0.4rem;
@@ -3720,8 +3720,8 @@
             width: 100%;
             gap: 0.45rem;
         }
-        #section-stock > .asset-subnav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        #section-gold > .asset-subnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #section-stock > .asset-sub-row > .asset-subnav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #section-gold > .asset-sub-row > .asset-subnav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .asset-subnav button {
             width: 100%;
             min-width: 0;
@@ -6464,6 +6464,26 @@
             .settings-dialog-head { padding: 1rem 1rem 0.85rem 1.15rem; }
             .settings-dialog-body { padding: 1rem 1.15rem 1.15rem; }
         }
+        /* 分頁按鈕與搜尋同一排 */
+        .asset-sub-row { display: flex; align-items: stretch; gap: 0.45rem; }
+        .asset-sub-row > .asset-subnav { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+        .asset-sub-row > .record-find { display: none; flex: 0 1 16rem; min-width: 10rem; margin: 0; }
+        #section-stock:has(> #stock-panel-hold:not(.hidden)) .asset-sub-row > .record-find:has(#find-stock),
+        #section-stock:has(> #stock-panel-sell:not(.hidden)) .asset-sub-row > .record-find:has(#find-stock-sell),
+        #section-gold:has(> #gold-panel-hold:not(.hidden)) .asset-sub-row > .record-find:has(#find-gold),
+        #section-gold:has(> #gold-panel-sell:not(.hidden)) .asset-sub-row > .record-find:has(#find-gold-sell) { display: flex; }
+        .asset-sub-row > .record-find input { flex: 1; width: 100%; min-width: 0; height: auto !important; min-height: 0 !important; padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
+        @media (max-width: 860px) {
+            #section-stock > .asset-sub-row { flex-wrap: wrap; }
+            #section-stock > .asset-sub-row > .asset-subnav { flex-basis: 100%; }
+            #section-stock > .asset-sub-row > .record-find { flex-basis: 100%; min-height: 2.4rem; }
+        }
+        @media (max-width: 560px) {
+            #section-gold > .asset-sub-row { flex-wrap: wrap; }
+            #section-gold > .asset-sub-row > .asset-subnav { flex-basis: 100%; }
+            #section-gold > .asset-sub-row > .record-find { flex-basis: 100%; min-height: 2.4rem; }
+        }
+
         /* 登錄視窗 */
         .entry-save {
             display: inline-flex;
@@ -6796,14 +6816,17 @@
         </div>
 
         <div id="section-stock" class="hidden">
-            <div class="asset-subnav flex gap-2 mb-2 flex-wrap">
-                <button type="button" id="sub-stock-hold" onclick="switchStockSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-stock">持倉紀錄</button>
-                <button type="button" id="sub-stock-sell" onclick="switchStockSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
-                <button type="button" id="sub-stock-sum" onclick="switchStockSub('sum')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">成分股</button>
-                <button type="button" id="sub-stock-div" onclick="switchStockSub('div')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">股利年表</button>
+            <div class="asset-sub-row">
+                <div class="asset-subnav flex gap-2 mb-2 flex-wrap">
+                    <button type="button" id="sub-stock-hold" onclick="switchStockSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-stock">持倉紀錄</button>
+                    <button type="button" id="sub-stock-sell" onclick="switchStockSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
+                    <button type="button" id="sub-stock-sum" onclick="switchStockSub('sum')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">成分股</button>
+                    <button type="button" id="sub-stock-div" onclick="switchStockSub('div')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">股利年表</button>
+                </div>
+                <div class="record-find"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"></div>
+                <div class="record-find"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"></div>
             </div>
             <div id="stock-panel-hold">
-            <div class="record-find"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[820px]">
@@ -6816,7 +6839,6 @@
             </div>
             </div>
             <div id="stock-panel-sell" class="hidden">
-                <div class="record-find"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -7059,12 +7081,15 @@
         </div>
 
         <div id="section-gold" class="hidden">
-            <div class="asset-subnav flex gap-2 mb-2">
-                <button type="button" id="sub-gold-hold" onclick="switchGoldSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-gold">持倉紀錄</button>
-                <button type="button" id="sub-gold-sell" onclick="switchGoldSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
+            <div class="asset-sub-row">
+                <div class="asset-subnav flex gap-2 mb-2">
+                    <button type="button" id="sub-gold-hold" onclick="switchGoldSub('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-on-gold">持倉紀錄</button>
+                    <button type="button" id="sub-gold-sell" onclick="switchGoldSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
+                </div>
+                <div class="record-find"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"></div>
+                <div class="record-find"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"></div>
             </div>
             <div id="gold-panel-hold">
-            <div class="record-find"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[900px]">
@@ -7086,7 +7111,6 @@
             </div>
             </div>
             <div id="gold-panel-sell" class="hidden">
-                <div class="record-find"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -14956,7 +14980,7 @@
         }
         const surfaceTimers = new WeakMap();
         function motionTargets(root) {
-            const sel = '.kpi-card, .ov-charts > .card, .ov-stats > .card, .asset-subnav, .entry-card, .record-table, .bt-board, .settings-fold, .help-card';
+            const sel = '.kpi-card, .ov-charts > .card, .ov-stats > .card, .asset-sub-row, .asset-subnav:not(.asset-sub-row > *), .entry-card, .record-table, .bt-board, .settings-fold, .help-card';
             const seen = new Set();
             const out = [];
             root.querySelectorAll(sel).forEach((el) => {
