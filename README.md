@@ -78,7 +78,7 @@ UI 與操作
 股票：持倉／賣出／彙總／股利 四個子頁
 黃金：持倉與賣出
 報表：期間已實現＋未實現
-設定：備份、計入開關、隱私、配置目標、密碼、匯出
+設定：備份、啟用資產、隱私、配置目標、密碼、匯出
 手機用左上漢堡選單；`#sidebar-backdrop` 點擊關閉。
 總覽
 資產成長趨勢（`#trendChart`）：依交易日期累計成本與現值。游標十字線＋讀數列（當日淨值、投入、漲跌）。圖例可開關系列。有股票持倉時可切「對大盤」，把全部股票投組與發行量加權股價指數從 100 疊在一起比較。
@@ -118,7 +118,7 @@ UI 與操作
 期間類型：月或年。列出股票／黃金的期間已實現、目前未實現、合計。
 設定
 匯入／匯出 JSON 備份；可貼上文字還原
-總覽計入：股票／黃金各一個開關，現值、成本、損益與報酬率一起計入，至少留一項（只啟用一項資產時固定計入該項）
+啟用資產：股票／黃金各一個開關，至少留一項。啟用的資產會一起計入現值、成本、損益與報酬率；關閉後從選單隱藏並排除計算，紀錄保留
 隱私開關（顯示需密碼）
 配置目標（股票％＋黃金％，建議合計 100）
 修改管理密碼
@@ -299,7 +299,7 @@ t\_i    = (日期\_i − 最早日期) / 365.25 年
 `WV20\_PRC`	股價快取 `{ 代號: 價格 }`
 `WV20\_PRC\_META`	股價更新時間與來源
 `WV20\_CODES`	已記錄代號清單
-`WV20\_INC`	總覽計入開關
+`WV20\_ASSET`	啟用的資產類別
 `WV20\_ALLOC`	配置目標％
 `WV20\_PRIV`	是否隱私模式
 `WV20\_PWD`	管理密碼
@@ -309,11 +309,11 @@ t\_i    = (日期\_i − 最早日期) / 365.25 年
 `WV20\_DIV\_CACHE`	股利年表快取
 `WV20\_DIV\_META`	股利快取時間戳（逾 12 小時視為過期）
 `WV20\_DIV\_LAST`	上次查詢股利代號
-舊版 `WV20\_LANG` / `WV20\_THEME` / `WV20\_FONT` 啟動時會清掉。
+舊版 `WV20\_INC` / `WV20\_LANG` / `WV20\_THEME` / `WV20\_FONT` 啟動時會清掉。
 股票紀錄欄位：`code, date, type(buy|dividend|cash\_div), shares, buyPrice, cost, dividend`  
 賣出：`code, date, qty, qtyUnit(share|lot), sellAmount, buyCost`  
 黃金：`name, date, weight, unit(g|ts), cost, buyPriceG`
-備份 JSON 含 `stocks, gold, coll, stockSells, goldSells, collSells, prices, priceMeta, includeFlags, allocTargets, stockCodes` 等；匯入後呼叫 `saveAll()` 與 `updateUI()`。
+備份 JSON 含 `stocks, gold, coll, stockSells, goldSells, collSells, prices, priceMeta, assetEnabled, allocTargets, stockCodes` 等；匯入後呼叫 `saveAll()` 與 `updateUI()`。
 ---
 外部資料來源
 來源	用途
