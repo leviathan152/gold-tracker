@@ -4038,9 +4038,10 @@
             color: var(--ink);
             background: color-mix(in srgb, var(--sage) 16%, transparent);
         }
-        #view-help .help-group { margin-bottom: 0.95rem; }
+        #view-help .help-group { margin-bottom: 0.75rem; }
+        #view-help .help-group:last-child { margin-bottom: 0; }
         #view-help .help-group > h2 {
-            margin: 0.1rem 0 0.45rem;
+            margin: 0.1rem 0 0.5rem;
             font-size: 0.78rem;
             font-weight: 800;
             letter-spacing: 0.06em;
@@ -4048,47 +4049,45 @@
         #view-help .help-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 0.45rem;
+            gap: 0.32rem;
         }
         @media (min-width: 960px) {
             #view-help .help-grid {
                 grid-template-columns: 1fr 1fr;
-                align-items: start;
+                gap: 0.38rem 0.5rem;
             }
         }
-        #view-help .help-card { padding: 0.85rem 0.95rem; }
-        #view-help .help-card h3 {
-            margin: 0;
-            font-size: 0.92rem;
-            font-weight: 750;
-        }
-        #view-help .help-eq {
-            margin: 0.35rem 0 0;
-            font-size: 0.78rem;
+        #settings-dialog .help-eq {
+            margin: 0 0 0.85rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            font-size: 0.85rem;
             font-weight: 700;
-            line-height: 1.45;
+            line-height: 1.55;
             color: var(--ink);
         }
-        #view-help .help-body p {
-            margin: 0.35rem 0 0;
-            color: var(--muted);
-            font-size: 0.75rem;
-            line-height: 1.6;
+        #settings-dialog .help-body p {
+            margin: 0 0 0.6rem;
+            color: var(--ink-soft);
+            font-size: 0.8rem;
+            line-height: 1.7;
         }
-        #view-help .help-body strong { color: var(--ink); font-weight: 700; }
-        #view-help .help-try {
-            margin: 0.55rem 0 0;
-            padding: 0.5rem 0.65rem;
-            border-radius: 0.65rem;
+        #settings-dialog .help-body strong { color: var(--ink); font-weight: 700; }
+        #settings-dialog .help-try {
+            margin: 0.9rem 0 0;
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.75rem;
             background: color-mix(in srgb, var(--sage) 14%, transparent);
             color: var(--ink);
-            font-size: 0.75rem;
-            line-height: 1.55;
+            font-size: 0.8rem;
+            line-height: 1.65;
         }
-        #view-help .help-try b {
+        #settings-dialog .help-try b {
             display: block;
-            margin-bottom: 0.15rem;
-            font-size: 0.66rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.7rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             color: var(--muted);
@@ -6410,8 +6409,6 @@
             cursor: pointer;
             user-select: none;
         }
-        .settings-open .settings-fold-chevron { transform: rotate(-90deg); }
-        .settings-open:hover .settings-fold-chevron { color: var(--ink); transform: translateX(2px) rotate(-90deg); }
         html[data-theme="light"] .settings-open:focus-visible {
             outline: 3px solid rgba(63, 138, 98, 0.35);
             outline-offset: 2px;
@@ -7426,6 +7423,7 @@
         </div>
         <div id="view-help" class="hidden">
             <p class="help-note" id="help-privacy-note" hidden>持倉金額目前隱藏。到設定解開之後，試算會改用你的金額。股利頁查到的殖利率仍會顯示。</p>
+            <p class="text-[11px] text-muted mb-4">點選項目查看計算說明</p>
             <div id="help-list"></div>
         </div>
         <div id="view-settings" class="hidden">
@@ -7437,7 +7435,6 @@
                         <span class="t c-stock" data-i18n="data.title">資料管理</span>
                         <span class="d" data-i18n="data.desc">匯入、匯出、清除資料</span>
                     </span>
-                    <span class="settings-fold-chevron" aria-hidden="true"></span>
                 </button>
 
                 <button type="button" class="settings-fold settings-open" data-pane="assets" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
@@ -7445,7 +7442,6 @@
                         <span class="t c-stock">啟用資產</span>
                         <span class="d">關閉用不到的類別</span>
                     </span>
-                    <span class="settings-fold-chevron" aria-hidden="true"></span>
                 </button>
 
                 <button type="button" class="settings-fold settings-open" data-pane="privacy" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
@@ -7453,7 +7449,6 @@
                         <span class="t c-gold" data-i18n="priv.title">數值隱私</span>
                         <span class="d" data-i18n="priv.desc">隱藏／顯示金額</span>
                     </span>
-                    <span class="settings-fold-chevron" aria-hidden="true"></span>
                 </button>
 
                 <button type="button" class="settings-fold settings-open" id="alloc-fold" data-pane="alloc" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
@@ -7461,7 +7456,6 @@
                         <span class="t c-gold" data-i18n="alloc.title">資產配置目標</span>
                         <span class="d" data-i18n="alloc.desc">股票／黃金目標占比（%）</span>
                     </span>
-                    <span class="settings-fold-chevron" aria-hidden="true"></span>
                 </button>
 
                 <button type="button" class="settings-fold settings-open" data-pane="password" aria-haspopup="dialog" onclick="openSettingsDialog(this)">
@@ -7469,7 +7463,6 @@
                         <span class="t c-gold" data-i18n="pwd.title">管理密碼</span>
                         <span class="d" data-i18n="pwd.desc">解除數值遮罩用</span>
                     </span>
-                    <span class="settings-fold-chevron" aria-hidden="true"></span>
                 </button>
             </div>
             </div>
@@ -7563,6 +7556,12 @@
                         <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">再次輸入新密碼</label><input type="password" id="pwd-new2" class="w-full" placeholder="確認新密碼" autocomplete="new-password"></div>
                     </div>
                     <button type="button" onclick="submitChangePassword()" class="w-full mt-4 btn-gold py-3 rounded-xl text-xs font-bold tracking-wide">修改密碼</button>
+                </div>
+
+                <div class="settings-dialog-pane hidden" data-pane="help">
+                    <p class="help-eq" id="help-dialog-eq"></p>
+                    <div class="help-body" id="help-dialog-body"></div>
+                    <p class="help-try"><b>用目前資料</b><span id="help-dialog-try"></span></p>
                 </div>
             </div>
         </div>
@@ -8879,12 +8878,13 @@
             const head = document.getElementById('settings-dialog-title');
             head.textContent = title ? title.textContent : '';
             head.className = title ? title.className : 't';
-            document.getElementById('settings-dialog-desc').textContent = desc ? desc.textContent : '';
+            document.getElementById('settings-dialog-desc').textContent = btn.dataset.group || (desc ? desc.textContent : '');
             dlg.querySelectorAll('.settings-dialog-pane').forEach((pane) => {
                 pane.classList.toggle('hidden', pane.dataset.pane !== key);
             });
             if (key === 'alloc') syncAllocToUI();
             if (key === 'assets') syncAssetToUI();
+            if (key === 'help') fillHelpDialog(btn.dataset.help);
             settingsDialogOpener = btn;
             dlg.classList.remove('hidden');
             dlg.querySelector('.settings-dialog-body').scrollTop = 0;
@@ -8902,7 +8902,7 @@
             });
             const opener = settingsDialogOpener;
             settingsDialogOpener = null;
-            if (wasOpen && opener && currentView === 'settings') opener.focus({ preventScroll: true });
+            if (wasOpen && opener && !opener.closest('.hidden')) opener.focus({ preventScroll: true });
         }
         (function bindSettingsDialog() {
             const dlg = document.getElementById('settings-dialog');
@@ -16163,6 +16163,15 @@
                     return '';
             }
         }
+        function fillHelpDialog(id) {
+            const spec = FORMULAS[id];
+            if (!spec) return;
+            document.getElementById('help-dialog-eq').textContent = spec.eq;
+            document.getElementById('help-dialog-body').innerHTML = spec.body;
+            const out = document.getElementById('help-dialog-try');
+            out.dataset.helpTry = id;
+            out.textContent = formulaTry(id, formulaBook());
+        }
         function renderHelp() {
             const host = document.getElementById('help-list');
             if (!host) return;
@@ -16172,24 +16181,24 @@
                 const extra = Object.keys(FORMULAS).filter(id => !used.has(id));
                 const groups = HELP_GROUPS.map(g => [g[0], g[1].slice()]);
                 if (extra.length) groups[0][1] = groups[0][1].concat(extra);
+                const tones = { '總覽': 'c-stock', '股票': 'c-stock', '賣出': 'c-gold', '黃金': 'c-gold', '股利': 'c-sage' };
                 host.innerHTML = groups.map(([title, ids]) => {
                     const cards = ids.map(id => {
                         const spec = FORMULAS[id];
                         if (!spec) return '';
-                        return '<article class="card help-card">'
-                            + '<h3>' + escapeHtml(spec.title) + '</h3>'
-                            + '<p class="help-eq">' + escapeHtml(spec.eq) + '</p>'
-                            + '<div class="help-body">' + spec.body + '</div>'
-                            + '<p class="help-try"><b>用目前資料</b><span data-help-try="' + id + '"></span></p>'
-                            + '</article>';
+                        return '<button type="button" class="settings-fold settings-open" data-pane="help" data-help="' + id + '" data-group="' + escapeHtml(title) + '" aria-haspopup="dialog" onclick="openSettingsDialog(this)">'
+                            + '<span class="settings-fold-title">'
+                            + '<span class="t ' + (tones[title] || 'c-stock') + '">' + escapeHtml(spec.title) + '</span>'
+                            + '<span class="d">' + escapeHtml(spec.eq) + '</span>'
+                            + '</span></button>';
                     }).join('');
-                    return '<section class="help-group"><h2 class="stat-label">' + escapeHtml(title) + '</h2><div class="help-grid">' + cards + '</div></section>';
+                    return '<section class="card settings-page-panel help-group w-full p-4 sm:p-5"><h2 class="stat-label">' + escapeHtml(title) + '</h2><div class="help-grid">' + cards + '</div></section>';
                 }).join('');
             }
-            const book = formulaBook();
-            host.querySelectorAll('[data-help-try]').forEach(el => {
-                el.textContent = formulaTry(el.getAttribute('data-help-try'), book);
-            });
+            const out = document.getElementById('help-dialog-try');
+            if (out && out.dataset.helpTry && settingsDialogOpen()) {
+                out.textContent = formulaTry(out.dataset.helpTry, formulaBook());
+            }
             const note = document.getElementById('help-privacy-note');
             if (note) note.hidden = !isPrivacyMode;
         }
