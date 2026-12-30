@@ -6465,27 +6465,15 @@
             .settings-dialog-body { padding: 1rem 1.15rem 1.15rem; }
         }
         /* 登錄視窗 */
-        #nav-add-pay {
-            width: calc(100% - 1.2rem);
-            margin: 0.1rem 0 0 1.2rem;
-            padding: 0.42rem 0.6rem 0.42rem 0.75rem;
-            gap: 0.35rem;
-            font-size: 0.8rem;
-            color: #2f6246 !important;
+        #nav-add-entry {
+            width: 100%;
+            margin-top: 0.3rem;
+            background: #2f6246 !important;
+            color: #fff !important;
+            font-weight: 650;
             white-space: nowrap;
         }
-        #nav-add-pay::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0.35rem;
-            bottom: 0.35rem;
-            width: 2px;
-            border-radius: 2px;
-            background: rgba(63, 122, 88, 0.25);
-        }
-        #nav-add-pay svg { width: 1rem; height: 1rem; }
-        #nav-add-pay:hover { background: #e2f0e7 !important; }
+        #nav-add-entry:hover { background: #254f38 !important; color: #fff !important; }
         .record-find.has-add { align-items: center; gap: 0.5rem; flex-shrink: 0; margin-bottom: 0.6rem; }
         .record-find.has-add input { min-width: 0; height: 2.4rem; }
         .entry-add, .entry-save {
@@ -6657,9 +6645,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.2" width="18" height="11.6" rx="2"/><circle cx="12" cy="12" r="2.25"/></svg>
                 薪資
             </button>
-            <button type="button" id="nav-add-pay" class="app-nav-btn nav-sub-action" aria-haspopup="dialog" onclick="closeSidebar(); openEntryDialog('pay')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
-                新增薪水
+            <button type="button" id="nav-add-entry" class="app-nav-btn" aria-haspopup="dialog" title="新增股票、黃金或薪資紀錄" onclick="openQuickEntry()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                新增紀錄
             </button>
             <p class="sidebar-kicker">資產</p>
             <button type="button" class="app-nav-btn" data-view="stock" onclick="switchView('stock')">
@@ -12171,6 +12159,15 @@
             if (spec.view === 'stock' && stockSub !== spec.sub) switchStockSub(spec.sub);
             if (spec.view === 'gold' && goldSub !== spec.sub) switchGoldSub(spec.sub);
             if (spec.view === 'salary' && salarySub !== spec.sub) switchSalarySub(spec.sub);
+        }
+        /** 側邊選單的新增：先開目前頁面對應的類別，其他頁面從第一個啟用的資產開始 */
+        function openQuickEntry() {
+            closeSidebar();
+            let key = ['stock', 'gold', 'salary'].filter((g) => g === 'salary' || assetEnabled(g)).map((g) => ENTRY_GROUP_START[g])[0];
+            if (currentView === 'stock') key = stockSub === 'sell' ? 'stockSell' : 'stock';
+            else if (currentView === 'gold') key = goldSub === 'sell' ? 'goldSell' : 'gold';
+            else if (currentView === 'salary') key = salarySub === 'raise' ? 'raise' : 'pay';
+            openEntryDialog(key);
         }
         function pickEntryGroup(group) {
             if (!entryKey || entryEditing || ENTRY_FORMS[entryKey].group === group) return;
