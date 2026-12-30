@@ -6465,9 +6465,7 @@
             .settings-dialog-body { padding: 1rem 1.15rem 1.15rem; }
         }
         /* 登錄視窗 */
-        .record-find.has-add { align-items: center; gap: 0.5rem; flex-shrink: 0; margin-bottom: 0.6rem; }
-        .record-find.has-add input { min-width: 0; height: 2.4rem; }
-        .entry-add, .entry-save {
+        .entry-save {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -6486,11 +6484,8 @@
             cursor: pointer;
             transition: background 0.2s, transform 0.2s;
         }
-        .entry-add:hover, .entry-save:hover { background: #254f38; }
-        .entry-add:active, .entry-save:active { transform: scale(0.97); }
-        #view-salary .sal-sub-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
-        #view-salary .sal-sub-row:has(#sp-scope-wrap.hidden) { grid-template-columns: minmax(0, 1fr) auto; }
-        #view-salary .sal-sub-row .entry-add { height: auto; min-height: 2.25rem; }
+        .entry-save:hover { background: #254f38; }
+        .entry-save:active { transform: scale(0.97); }
 
         .entry-dialog:not(.hidden) { display: flex; align-items: center; justify-content: center; }
         .entry-dialog[id] .entry-dialog-card {
@@ -6579,14 +6574,7 @@
         #entry-dialog #sp-preview { display: none; }
         #entry-dialog .sal-sum.is-raise { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         #entry-dialog .sal-sum.is-raise .is-real { grid-column: auto; }
-        @media (max-width: 860px) {
-            #view-salary .sal-sub-row { grid-template-columns: minmax(0, 1fr) auto; }
-            #view-salary .sal-sub-row:has(#sp-scope-wrap.hidden) { grid-template-columns: minmax(0, 1fr); }
-            #view-salary .sal-sub-row .asset-subnav { grid-column: 1 / -1; }
-            #view-salary .sal-sub-row .entry-add { min-height: 2.5rem; }
-        }
         @media (max-width: 640px) {
-            .record-find.has-add input { flex: 1; width: auto; }
             .entry-top { padding: 0.85rem 1.1rem 0; }
             .entry-scroll { padding: 0.9rem 1.1rem 1rem; }
             .entry-foot { padding: 0.75rem 1.1rem 1rem; }
@@ -6815,7 +6803,7 @@
                 <button type="button" id="sub-stock-div" onclick="switchStockSub('div')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">股利年表</button>
             </div>
             <div id="stock-panel-hold">
-            <div class="record-find has-add"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"><button type="button" class="entry-add" data-entry-open="stock" aria-haspopup="dialog" onclick="openEntryDialog('stock')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增紀錄</span></button></div>
+            <div class="record-find"><input type="search" id="find-stock" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stock', this.value)"></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[820px]">
@@ -6828,7 +6816,7 @@
             </div>
             </div>
             <div id="stock-panel-sell" class="hidden">
-                <div class="record-find has-add"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"><button type="button" class="entry-add" data-entry-open="stockSell" aria-haspopup="dialog" onclick="openEntryDialog('stockSell')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增賣出</span></button></div>
+                <div class="record-find"><input type="search" id="find-stock-sell" placeholder="搜尋代號或日期" autocomplete="off" oninput="setRecordFind('stockSell', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -7076,7 +7064,7 @@
                 <button type="button" id="sub-gold-sell" onclick="switchGoldSub('sell')" class="px-3 py-1.5 rounded-xl text-xs font-bold sub-off">賣出／已實現</button>
             </div>
             <div id="gold-panel-hold">
-            <div class="record-find has-add"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"><button type="button" class="entry-add" data-entry-open="gold" aria-haspopup="dialog" onclick="openEntryDialog('gold')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增紀錄</span></button></div>
+            <div class="record-find"><input type="search" id="find-gold" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('gold', this.value)"></div>
             <div class="card overflow-hidden p-0 record-table">
                 <div class="table-scroll">
                 <table class="w-full text-xs text-left min-w-[900px]">
@@ -7098,7 +7086,7 @@
             </div>
             </div>
             <div id="gold-panel-sell" class="hidden">
-                <div class="record-find has-add"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"><button type="button" class="entry-add" data-entry-open="goldSell" aria-haspopup="dialog" onclick="openEntryDialog('goldSell')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增賣出</span></button></div>
+                <div class="record-find"><input type="search" id="find-gold-sell" placeholder="搜尋名稱或日期" autocomplete="off" oninput="setRecordFind('goldSell', this.value)"></div>
                 <div class="card overflow-hidden p-0 record-table">
                     <div class="table-scroll">
                     <table class="w-full text-xs text-left min-w-[720px]">
@@ -7190,7 +7178,6 @@
                 <div class="sal-scope-field" id="sp-scope-wrap">
                     <select id="sp-scope-select" class="sp-scope-select" onchange="setSalaryPayScope(this.value)" aria-label="年份"></select>
                 </div>
-                <button type="button" class="entry-add" id="sal-add" data-entry-open="pay" aria-haspopup="dialog" onclick="openEntryDialog('pay')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增薪水</span></button>
             </div>
             <div id="sal-panel-pay">
                 <section class="ov-kpis sal-kpis" aria-label="薪水摘要">
@@ -14863,7 +14850,7 @@
             const body = document.getElementById('sr-list');
             if (!body) return;
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="5" class="text-center text-faint" style="text-align:center">還沒有調薪。按「新增調薪」填生效月份和調整後月薪。</td></tr>';
+                body.innerHTML = '<tr><td colspan="5" class="text-center text-faint" style="text-align:center">還沒有調薪。按選單的「新增」填生效月份和調整後月薪。</td></tr>';
                 return;
             }
             let html = '';
@@ -14961,13 +14948,6 @@
             if (raiseBtn) raiseBtn.className = salarySub === 'raise' ? on : off;
             const scopeWrap = document.getElementById('sp-scope-wrap');
             if (scopeWrap) scopeWrap.classList.toggle('hidden', salarySub !== 'pay');
-            const addBtn = document.getElementById('sal-add');
-            if (addBtn) {
-                const key = salarySub === 'raise' ? 'raise' : 'pay';
-                addBtn.dataset.entryOpen = key;
-                addBtn.setAttribute('onclick', "openEntryDialog('" + key + "')");
-                addBtn.querySelector('span:not(.btn-ripple-host)').textContent = key === 'raise' ? '新增調薪' : '新增薪水';
-            }
             salaryPayChartSig = '';
             salaryRaiseChartSig = '';
             salaryFlowChartSig = '';
@@ -15722,7 +15702,7 @@
         async function calcHoldingPeriodDividends() {
             const holdings = getHoldingSharesByCode().filter(h => looksLikeTwStock(h.code));
             if (!holdings.length) {
-                alert('目前沒有台股持倉可計算。請先在「持倉紀錄」加入股票。');
+                alert('目前沒有台股持倉可計算。請先按選單的「新增」加入股票。');
                 renderExpectDividendRows([]);
                 return;
             }
