@@ -7571,7 +7571,7 @@
                     <div class="flex flex-col gap-1 is-wide"><label class="stat-label">日期</label><input type="date" id="stock-date"></div>
                     <div id="stock-shares-wrap" class="flex flex-col gap-1"><label class="stat-label" for="stock-shares">股數</label><input type="number" id="stock-shares"></div>
                     <div id="stock-price-wrap" class="flex flex-col gap-1"><label class="stat-label" for="stock-buy-price">成交單價</label><input type="number" step="0.01" id="stock-buy-price"></div>
-                    <div id="stock-cost-wrap" class="flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-cost">總投入成本</label><input type="number" id="stock-cost" placeholder="空白則單價×股數"></div>
+                    <div id="stock-cost-wrap" class="flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-cost">總投入成本（必填）</label><input type="number" step="0.01" min="0" id="stock-cost" required placeholder="證券 App 總成本（含交易成本）"></div>
                     <div id="stock-div-field" class="hidden flex flex-col gap-1 is-wide"><label class="stat-label" for="stock-div-amount">配發股利</label><input type="number" id="stock-div-amount" oninput="refreshLotSummary('stock')" title="再投入只填一次。整股、零股用＋分成多筆成交，成本會加總。"></div>
                     </div>
                     <div id="stock-lots-panel" class="stock-lots hidden">
@@ -7747,7 +7747,7 @@
                     <div class="flex flex-col gap-1 is-wide"><label class="stat-label">日期</label><input type="date" id="es-stock-date"></div>
                     <div id="es-stock-shares-wrap" class="flex flex-col gap-1"><label class="stat-label" for="es-stock-shares">股數</label><input type="number" id="es-stock-shares"></div>
                     <div id="es-stock-price-wrap" class="flex flex-col gap-1"><label class="stat-label" for="es-stock-buy-price">成交單價</label><input type="number" step="0.01" id="es-stock-buy-price"></div>
-                    <div id="es-stock-cost-wrap" class="flex flex-col gap-1 is-wide"><label class="stat-label" for="es-stock-cost">總投入成本</label><input type="number" id="es-stock-cost" placeholder="空白則單價×股數"></div>
+                    <div id="es-stock-cost-wrap" class="flex flex-col gap-1 is-wide"><label class="stat-label" for="es-stock-cost">總投入成本（必填）</label><input type="number" step="0.01" min="0" id="es-stock-cost" required placeholder="證券 App 總成本（含交易成本）"></div>
                     <div id="es-stock-div-field" class="hidden flex flex-col gap-1 is-wide"><label class="stat-label" for="es-stock-div-amount">配發股利</label><input type="number" id="es-stock-div-amount" oninput="refreshLotSummary('es')" title="再投入只填一次。整股、零股用＋分成多筆成交，成本會加總。"></div>
                     </div>
                     <div id="es-stock-lots-panel" class="stock-lots hidden">
@@ -11333,7 +11333,7 @@
             return `<div class="lot-row">
                 <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">股數</label><input type="number" step="any" data-lot="shares" value="${sh}" oninput="refreshLotSummaryFromEl(this)"></div>
                 <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">成交單價</label><input type="number" step="0.01" data-lot="price" value="${px}" oninput="refreshLotSummaryFromEl(this)"></div>
-                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">投入成本</label><input type="number" step="0.01" data-lot="cost" value="${cost}" placeholder="空白＝單價×股數" oninput="refreshLotSummaryFromEl(this)"></div>
+                <div class="flex flex-col gap-1"><label class="stat-label text-[10px]">投入成本（必填）</label><input type="number" step="0.01" min="0" data-lot="cost" value="${cost}" required placeholder="含交易成本" title="證券 App 上這筆成交的總成本（含交易成本）" oninput="refreshLotSummaryFromEl(this)"></div>
                 <button type="button" class="lot-remove" onclick="removeStockLotRow(this)" aria-label="移除此筆" title="移除此筆">✕</button>
             </div>`;
         }
@@ -11392,9 +11392,7 @@
         function normalizeLot(raw) {
             const shares = num(raw.shares);
             let buyPrice = num(raw.buyPrice);
-            const costBlank = raw.cost === '' || raw.cost == null;
-            let cost = costBlank ? shares * buyPrice : num(raw.cost);
-            cost = money2(cost);
+            const cost = money2(num(raw.cost));
             if (!(buyPrice > 0) && shares > 0 && cost > 0) buyPrice = cost / shares;
             return { shares, buyPrice, cost };
         }
@@ -11422,6 +11420,10 @@
                 return;
             }
             const sum = summarizeLots(lots);
+            if (lots.some(l => !(l.cost > 0))) {
+                sumEl.textContent = Math.round(sum.shares).toLocaleString('zh-TW') + ' 股 · 請填證券 App 上含交易成本的投入成本';
+                return;
+            }
             const div = num(divEl && divEl.value);
             const pocket = Math.max(0, sum.cost - div);
             const pocketText = pocket > 0.5
@@ -11448,7 +11450,7 @@
             for (let i = 0; i < raw.length; i++) {
                 const n = normalizeLot(raw[i]);
                 if (!(n.shares > 0)) { alert('每一筆成交都要填股數。'); return null; }
-                if (!(n.cost > 0)) { alert('每一筆請填成交單價或投入成本。'); return null; }
+                if (!(n.cost > 0)) { alert('每一筆成交都要填投入成本，也就是證券 App 上含交易成本的總金額。'); return null; }
                 lots.push({ shares: n.shares, buyPrice: n.buyPrice, cost: n.cost });
             }
             const sum = summarizeLots(lots);
@@ -11480,15 +11482,8 @@
             if (type === 'cash_div') {
                 return { shares: 0, cost: 0, dividend: divN, buyPrice: 0 };
             }
-            let cost = costRaw === '' || costRaw == null ? NaN : num(costRaw);
-            if (isNaN(cost) || costRaw === '') {
-                cost = num(shares) * num(buyPrice);
-            }
-            if (type === 'dividend') {
-                // 成本與股利可分開：券商常會多扣一點；空白成本時先用單價×股數，再不行才用股利額
-                if (!(cost > 0) && divN > 0) cost = divN;
-                return { shares: num(shares), cost, dividend: divN, buyPrice: num(buyPrice) };
-            }
+            // 成本一律用證券 App 上含交易成本的總金額，不由單價推算
+            const cost = num(costRaw);
             return { shares: num(shares), cost, dividend: 0, buyPrice: num(buyPrice) };
         }
 
@@ -11507,6 +11502,12 @@
                 r = { code, date, type, shares: built.shares, buyPrice: built.buyPrice, cost: built.cost, dividend: built.dividend };
                 if (built.lots) r.lots = built.lots;
             } else {
+                const costEl = document.getElementById('stock-cost');
+                if (type === 'buy' && !(num(costEl.value) > 0)) {
+                    alert('請填總投入成本，也就是證券 App 上含交易成本的總金額。');
+                    costEl.focus();
+                    return;
+                }
                 const resolved = resolveStockCost(
                     type,
                     document.getElementById('stock-shares').value,
@@ -11572,6 +11573,12 @@
                 r = { code, date, type, shares: built.shares, buyPrice: built.buyPrice, cost: built.cost, dividend: built.dividend };
                 if (built.lots) r.lots = built.lots;
             } else {
+                const costEl = document.getElementById('es-stock-cost');
+                if (type === 'buy' && !(num(costEl.value) > 0)) {
+                    alert('請填總投入成本，也就是證券 App 上含交易成本的總金額。');
+                    costEl.focus();
+                    return;
+                }
                 const resolved = resolveStockCost(
                     type,
                     document.getElementById('es-stock-shares').value,
@@ -12239,7 +12246,6 @@
                 const shares = num(entryVal(pre + '-shares'));
                 const r = resolveStockCost('buy', shares, entryVal(pre + '-buy-price'), entryVal(pre + '-cost'), '');
                 if (!(r.cost > 0)) return rows;
-                rows.push(['總投入成本', money(r.cost)]);
                 if (shares > 0) rows.push(['每股成本', isPrivacyMode ? '****' : 'NT$' + (r.cost / shares).toLocaleString('zh-TW', { maximumFractionDigits: 2 })]);
                 const px = num(marketPrices[entryVal(pre + '-code').toUpperCase()]);
                 if (px > 0 && shares > 0) {
@@ -16152,7 +16158,7 @@
             'total-perf': {
                 title: '總報酬率',
                 eq: '（現值 ＋ 已實現損益 − 持倉成本）÷（持倉成本 ＋ 已賣出成本）',
-                body: '<p>這是全程報酬，不是年化。<strong>分子不加現金股利。</strong></p><p>和證券公司的庫存報酬率不一樣，再投入怎麼計成本是主因。證券公司把股息再投入當成一筆新買進，成交金額（通常含手續費）整筆進成本。這裡只把「多掏的差額」算進成本；股利全數再投入時，這批股票成本接近 0，現值幾乎都算獲利，所以百分比會比證券公司高。</p><p>另外三點：證券公司的庫存頁多半只看還在手上的市值對買進成本，已領現金股利通常不在那個百分比裡。這裡有把賣出獲利算進去，但現金股利不加回。證券公司的成本含手續費；這裡用你登錄的成本。</p>'
+                body: '<p>這是全程報酬，不是年化。<strong>分子不加現金股利。</strong></p><p>和證券公司的庫存報酬率不一樣，再投入怎麼計成本是主因。證券公司把股息再投入當成一筆新買進，成交金額（通常含手續費）整筆進成本。這裡只把「多掏的差額」算進成本；股利全數再投入時，這批股票成本接近 0，現值幾乎都算獲利，所以百分比會比證券公司高。</p><p>另外三點：證券公司的庫存頁多半只看還在手上的市值對買進成本，已領現金股利通常不在那個百分比裡。這裡有把賣出獲利算進去，但現金股利不加回。成本用你登錄的金額，也就是證券 App 上含交易成本的總成本。</p>'
             },
             unreal: {
                 title: '未實現損益',
@@ -16192,7 +16198,7 @@
             'stock-perf': {
                 title: '股票總報酬率',
                 eq: '（現值 ＋ 已實現 − 持倉淨成本）÷（持倉淨成本 ＋ 已賣出成本）',
-                body: '<p>不含現金股利，但含已賣出的獲利。</p><p><strong>和證券公司不一樣，主要就是再投入成本。</strong>證券公司把再投入成交整筆（含手續費）當成新買進。這裡只計「成本 − 配發股利」的差額，全數再投入時成本接近 0，報酬率會比較高。</p><p>證券公司的庫存頁通常也不把已領現金股利放進那個百分比（含息要另看），而且多半不含已賣出部位。手續費則是證券公司一定扣、這裡看你記帳時有沒有填進成本。</p>'
+                body: '<p>不含現金股利，但含已賣出的獲利。</p><p><strong>和證券公司不一樣，主要就是再投入成本。</strong>證券公司把再投入成交整筆（含手續費）當成新買進。這裡只計「成本 − 配發股利」的差額，全數再投入時成本接近 0，報酬率會比較高。</p><p>證券公司的庫存頁通常也不把已領現金股利放進那個百分比（含息要另看），而且多半不含已賣出部位。手續費這裡也算在內，登錄時填的就是證券 App 上含交易成本的總成本。</p>'
             },
             'stock-xirr': {
                 title: '股票年化報酬率',
